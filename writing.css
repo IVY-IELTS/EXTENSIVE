@@ -1,3 +1,4 @@
+:root{color-scheme:only light}
 :root{--red:#BB0000;--deep:#8E0000;--soft:#FBE3E3;--tint:#FFF6F6;--bg:#F4F3F1;--card:#fff;--ink:#1D1D22;--mut:#5F6170;--line:#E4DEDA;--ok:#0D7A44;--oks:#E2F7EA;--gold:#FFD166}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.6 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:clip}

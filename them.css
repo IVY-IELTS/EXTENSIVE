@@ -1,3 +1,4 @@
+:root{color-scheme:only light}
 /* Phần thêm cho Extensive: Pre/Post, game kỹ năng */
 html{overflow-x:hidden}
 a.nav-chip{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
