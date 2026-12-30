@@ -1,8 +1,9 @@
 rules_version = '2';
-// Dán nội dung này vào Firebase → Firestore Database → Rules, thay UID_GIAO_VIEN bằng User UID của tài khoản giáo viên.
+// Dán nguyên nội dung này vào Firebase → Firestore Database → Rules.
+// Tài khoản quản lý phải được tạo trong Authentication → Users TRƯỚC khi web mở cho học sinh.
 service cloud.firestore {
   match /databases/{db}/documents {
-    function teacher() { return request.auth != null && request.auth.uid in ['UID_GIAO_VIEN']; }
+    function teacher() { return request.auth != null && request.auth.token.email == 'giaovien.extensive@example.com'; }
     function me(u) { return request.auth != null && request.auth.uid == u; }
     function stu(u) { return get(/databases/$(db)/documents/students/$(u)).data; }
 

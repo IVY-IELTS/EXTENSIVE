@@ -22,23 +22,31 @@ const clsOpts = (all)=> [...(all?[['all','Tất cả lớp']]:[]), ...T.cls.map(
 const seg = (id, v, L)=> `<span class="seg" id="${id}">${L.map(([a,b])=>`<button type="button" data-v="${a}" class="${a===v?'on':''}" aria-pressed="${a===v}">${b}</button>`).join('')}</span>`;
 const onSeg = (id, f)=> $(id) && $(id).querySelectorAll('button').forEach(b=> b.onclick = ()=> f(b.dataset.v));
 
-/* ---------- đăng nhập ---------- */
-function showLogin(msg){
-  $('nav').hidden = $('btnOut').hidden = true;
-  $('app').innerHTML = `<div class="box login"><h1>Đăng nhập giáo viên</h1><p class="mut">Dành cho thầy cô IVY. Học sinh vào <a href="index.html">trang học</a>.</p>
-    <form id="lf"><label class="f">Email<input id="lm" type="email" autocomplete="username" required></label><label class="f">Mật khẩu<input id="lp" type="password" autocomplete="current-password" required></label><p class="err" id="le" role="alert">${E(msg||'')}</p><button class="btn" id="lb">Đăng nhập</button></form></div>`;
-  $('lf').onsubmit = async e=>{ e.preventDefault(); $('lb').disabled = true; $('le').textContent = ''; try{ await FB.auth.signInWithEmailAndPassword($('lm').value.trim(), $('lp').value); }catch(x){ $('le').textContent = fbErr(x); $('lb').disabled = false; } };
+/* ---------- vào trang bằng mã 6 số ----------
+   Mã là mật khẩu của tài khoản quản lý trong Firebase (TEACHER_ID). Mã không nằm trong web: Firebase kiểm tra và tự chặn khi nhập sai nhiều lần. */
+const TEACHER_ID = 'giaovien.extensive@example.com';
+function showPin(msg){
+  $('nav').hidden = $('btnOut').hidden = true; $('demo').hidden = true;
+  $('app').innerHTML = `<div class="box login pin"><h1>Trang giáo viên</h1><p class="mut" id="lt">Nhập mã 6 số để xem lớp và báo cáo.</p>
+    <form id="lf"><input id="lp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" aria-labelledby="lt" placeholder="••••••"><p class="err" id="le" role="alert">${E(msg||'')}</p><button class="btn" id="lb">Vào trang</button></form>
+    ${FB.on?'':'<div class="nt"><b>Chưa có điểm thật của học sinh.</b> Web đang chờ nối nơi lưu điểm, nên mã chưa dùng được. Trong lúc chờ, thầy cô xem thử bằng lớp mẫu.<br><button class="btn g" id="dm" type="button">Xem thử với lớp mẫu</button></div>'}
+    <p class="mut sm">Học sinh vào <a href="index.html">trang học</a>.</p></div>`;
+  if($('dm')) $('dm').onclick = async()=>{ $('dm').disabled = true; $('dm').textContent = 'Đang mở…'; try{ if(!window.demoStart) await new Promise((ok,no)=>{ const s = document.createElement('script'); s.src = 'js/teacher-demo.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); await demoStart(); }catch(e){ console.error(e); showPin('Chưa mở được lớp mẫu. Tải lại trang giúp mình nhé.'); } };
+  const go = async()=>{ const v = $('lp').value.replace(/\D/g,''); if(v.length!==6) return $('le').textContent = 'Mã gồm đúng 6 chữ số.'; if(!FB.on) return $('le').textContent = 'Mã chưa dùng được vì web chưa nối nơi lưu điểm.';
+    $('lb').disabled = true; $('le').textContent = ''; try{ await FB.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); await FB.auth.signInWithEmailAndPassword(TEACHER_ID, v); }
+    catch(x){ if(!$('lb')) return; $('le').textContent = /invalid-credential|wrong-password|user-not-found|invalid-login/.test(x.code||'') ? 'Mã chưa đúng.' : fbErr(x); $('lb').disabled = false; $('lp').value = ''; $('lp').focus(); } };
+  $('lf').onsubmit = e=>{ e.preventDefault(); go(); }; $('lp').oninput = ()=>{ $('lp').value = $('lp').value.replace(/\D/g,''); $('le').textContent = ''; if($('lp').value.length===6 && FB.on) go(); }; $('lp').focus();
 }
 FB.ready.then(ok=>{
-  if(!FB.on) return $('app').innerHTML = `<div class="box login"><h1>Trang giáo viên</h1><p>Trang này đang chờ nối nơi lưu tài khoản và điểm. Nối xong thầy cô đăng nhập được ngay tại đây.</p><a class="btn g" href="index.html">Về trang học</a></div>`;
+  if(!FB.on) return showPin();
   if(!ok) return $('app').innerHTML = `<div class="box login"><h1>Chưa kết nối được</h1><p>Mạng đang yếu hoặc bị chặn. Tải lại trang giúp mình nhé.</p></div>`;
   FB.auth.onAuthStateChanged(async u=>{ T.un.forEach(f=>f()); T.un = [];
-    if(!u) return showLogin(T.msg||''); T.msg = '';
+    if(!u) return showPin(T.msg||''); T.msg = '';
     $('app').innerHTML = '<p class="mut">Đang tải lớp…</p>';
-    try{ await FB.db.collection('accounts').limit(1).get(); }catch(e){ T.msg = /permission/.test(e.code) ? 'Tài khoản này không phải tài khoản giáo viên.' : fbErr(e); return FB.auth.signOut(); }
+    try{ await FB.db.collection('accounts').limit(1).get(); }catch(e){ T.msg = /permission/.test(e.code) ? 'Chưa mở được dữ liệu lớp: phần phân quyền trong Firebase chưa đúng.' : fbErr(e); return FB.auth.signOut(); }
     start(); });
 });
-$('btnOut').onclick = ()=> FB.auth.signOut();
+$('btnOut').onclick = ()=> T.demo ? location.reload() : FB.auth.signOut();
 const TABS = [['home','Tổng quan'],['class','Lớp và học sinh'],['assign','Giao bài'],['attend','Điểm danh'],['report','Báo cáo']];
 function start(){
   let left = 3; const got = ()=>{ if(left>0 && --left===0){ $('nav').hidden = $('btnOut').hidden = false; route(); } else if(left<=0) soft(); }, once = {};
