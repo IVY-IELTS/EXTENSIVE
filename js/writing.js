@@ -51,7 +51,17 @@ B.querySelectorAll('.les textarea,.les input').forEach(f=>{if(f.type==='checkbox
  const cnt=()=>{if(w)w.textContent=(f.value.trim().match(/\S+/g)||[]).length+' từ'};cnt();
  f.addEventListener('input',()=>{const v=f.type==='checkbox'?f.checked:f.value;if(v&&String(v).trim())S.a[f.id]=v;else delete S.a[f.id];save();cnt();paint()})});
 B.querySelectorAll('.sample summary').forEach(x=>x.insertAdjacentHTML('beforeend',' <span class="note">Chỉ mở khi em đã viết xong đề này</span>'));
-$('#cp').onclick=()=>copyBox('Bài làm của em',work(u,s))}
+$('#cp').onclick=()=>copyBox('Bài làm của em',work(u,s));keys(B,c.key||{})}
+/* ---- đáp án: chỉ hiện cho ô em đã làm. x = chấm đúng/sai, s = câu mẫu để so, n = gợi ý trả lời ---- */
+const nz=t=>String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,;:!?"“”]/g,' ').replace(/\s+/g,' ').trim();
+const same=(v,a)=>a.split(' / ').some(z=>{const r=nz(z).split(/\s*\(([^)]*)\)\s*/).map((q,i)=>i%2?`(?:${q}|my|your|his|her|our|their)?`:q.replace(/[.*+?^${}|[\]\\]/g,'\\$&')).join('\\s*');return new RegExp('^'+r+'$').test(nz(v).replace(/ (?= )/g,''))});
+function keys(B,K){B.querySelectorAll('.les .ex').forEach(x=>{const F=[...x.querySelectorAll('textarea,input[type=text]')].filter(f=>K[f.id]);if(!F.length)return;
+const auto=F.some(f=>K[f.id][0]==='x'),R=document.createElement('div');R.className='kr row';R.innerHTML=`<button class="btn ghost" type="button">${auto?'✓ Kiểm tra':'👀 Xem câu mẫu'}</button><span class="note" aria-live="polite"></span>`;x.append(R);const say=R.lastChild,
+clr=f=>{const n=f.nextElementSibling;if(n&&n.classList.contains('kq'))n.remove();f.classList.remove('kok','kno')};F.forEach(f=>f.addEventListener('input',()=>clr(f)));
+R.firstChild.onclick=()=>{let ok=0,n=0,wait=0,ex=0;F.forEach(f=>{clr(f);const [k,a]=K[f.id],v=f.value.trim();if(!v||k==='s'&&v.length<a.length*.35||k==='n'&&v.length<8)return wait++;
+const hit=k!=='n'&&same(v,a),e=document.createElement('span');if(k==='x'){n++;if(hit)ok++}else ex++;f.classList.toggle('kok',hit);f.classList.toggle('kno',k==='x'&&!hit);
+e.className='kq '+(hit?'ok':k==='x'?'no':'s');e.innerHTML=hit?'✓ Đúng rồi':k==='x'?`✗ Đáp án: <b lang="en">${E(a)}</b>`:`${k==='s'?'Câu mẫu':'Gợi ý trả lời'}: <b>${E(a)}</b>`;f.after(e)});
+say.textContent=[n?`Đúng ${ok}/${n} ô.`:'',ex?'Câu của em khác câu mẫu vẫn có thể đúng, em so ý và ngữ pháp nhé.':'',wait?(n||ex?`Còn ${wait} ô chưa làm xong.`:'Em viết câu trả lời trước rồi mới xem đáp án nhé.'):''].filter(Boolean).join(' ')}})}
 function work(u,s){const L=[`IVY Extensive – ${SK.find(x=>x.id===u.skill).t}, Unit ${u.n}. ${u.title} – ${s.toUpperCase()}`];document.querySelectorAll('.les .ex').forEach(x=>{const v=[...x.querySelectorAll('textarea,input[type=text]')].map((f,i)=>f.value.trim()&&`(${i+1}) ${f.value.trim()}`).filter(Boolean);if(v.length)L.push('',x.dataset.ex+':',...v)});return L.length>1?L.join('\n'):L[0]+'\n\n(Em chưa điền câu nào.)'}
 /* ---- từ vựng ---- */
 function vocab(u,B,at){let i=at||0,open=false;const N=u.words.length;

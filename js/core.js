@@ -2880,12 +2880,10 @@ setTimeout(()=>{ const b = document.getElementById('btnSound'); if(b) b.textCont
 const AR = {mode:null, timers:[], raf:null, key:null, g:null};
 const AR_MODES = [
   {id:'flash', group:'learn',   icon:'🃏', title:'Thẻ lật',        sub:'Xem & nghe từ mới',     c:'#D8ECFF', c2:'#2A8FC8'},
-  {id:'dash', group:'game',    icon:'🏃', title:'Word Dash',      sub:'Chạy vào đúng nghĩa',   c:'#DDF7E2', c2:'#2C8443'},
   {id:'race', group:'game',    icon:'🚤', title:'Đua thuyền',      sub:'Vượt đá, về nhất!',     c:'#FFF0C2', c2:'#D9A21C'},
-  {id:'memory', group:'game',  icon:'🧩', title:'Lật thẻ ghép đôi',sub:'Từ ↔ nghĩa',            c:'#EDE5FF', c2:'#6A48CC'},
+  {id:'memory', group:'game',  icon:'🧩', title:'Ghép thẻ',sub:'Khớp hay không khớp?',            c:'#EDE5FF', c2:'#6A48CC'},
   {id:'bee', group:'game',     icon:'🐝', title:'Spelling Bee',   sub:'Nghe & viết đúng chính tả', c:'#FFE0EA', c2:'#D63A68'},
   {id:'meteor', group:'game', icon:'☄️', title:'Mưa thiên thạch', sub:'Gõ từ để bắn hạ', c:'#DCE3FF', c2:'#2B3A8C'},
-  {id:'whack', group:'game', icon:'🔨', title:'Đập chuột từ', sub:'Đập trúng từ đúng', c:'#FFE6CC', c2:'#B8621B'},
   {id:'show', group:'game', icon:'🎤', title:'Đố vui truyền hình', sub:'15 giây · trợ giúp 50:50', c:'#FFE0F0', c2:'#B0246A'},
   {id:'arena', group:'game',   icon:'⚔️', title:'Đấu trường',      sub:'Chọn tướng, hạ quái!',  c:'#E4DDFF', c2:'#3B2A86'},
   {id:'journey', group:'learn', icon:'🗺️', title:'Học kỹ từng từ', sub:'5 bước · bỏ qua từ đã thuộc',    c:'#F2E8DA', c2:'#7A6553'}
@@ -2953,7 +2951,7 @@ function sfx(kind){
 function arT(fn, ms){ const id = setTimeout(fn, ms); AR.timers.push(id); return id; }
 function arStop(){
   try{ musicStop(); }catch(e){}
-  AR.timers.forEach(clearTimeout); AR.timers = [];
+  AR.timers.forEach(clearTimeout); AR.timers = []; clearInterval(AR.clk);
   if(AR.raf){ cancelAnimationFrame(AR.raf); AR.raf = null; }
   AR.key = null;
   if(AR.g) AR.g.dead = true;
@@ -3068,7 +3066,7 @@ function showArcade(group){
   arRenderHero();
   let mode = null;
   try{ mode = storage.get('arMode_'+group); }catch(e){}
-  if(!AR_MODES.some(m=>m.id===mode && m.group===group) || mode==='journey') mode = group==='learn' ? 'flash' : 'dash';
+  if(!AR_MODES.some(m=>m.id===mode && m.group===group) || mode==='journey') mode = group==='learn' ? 'flash' : 'memory';
   startArMode(mode);
 }
 function arRenderHero(){
@@ -3119,9 +3117,9 @@ function startArMode(mode){
   }
   panel.style.display = ''; journey.style.display = 'none';
   state.journey = null;
-  const THEME = {dash:'action', race:'action', memory:'quiz', bee:'quiz', arena:'epic', meteor:'epic', whack:'action', show:'quiz'};
+  const THEME = {race:'action', memory:'quiz', bee:'quiz', arena:'epic', meteor:'epic', show:'quiz'};
   if(THEME[mode]) musicStart(THEME[mode]);
-  ({flash:arFlash, dash:arDash, race:arRace, memory:arMemory, bee:arBee, arena:arArena, meteor:arMeteor, whack:arWhack, show:arShow})[mode]();
+  ({flash:arFlash, race:arRace, memory:arMemory, bee:arBee, arena:arArena, meteor:arMeteor, show:arShow})[mode]();
 }
 
 /* ---------- chọn nhân vật ---------- */
@@ -3190,7 +3188,7 @@ function arFlash(){
     document.getElementById('arNext').onclick = ()=> go(1);
     document.getElementById('arKnow').onclick = ()=>{ g.known.add(w.word); markFlash(w, true); sfx('good'); go(1, true); };
     document.getElementById('arAgainCard').onclick = ()=>{ g.known.delete(w.word); markFlash(w, false); sfx('tap'); go(1, true); };
-    document.getElementById('arToGame').onclick = ()=> startArMode('dash');
+    document.getElementById('arToGame').onclick = ()=> startArMode('memory');
     if(!g.flipped) arT(()=>speak(w.word), 250);
   }
   function go(d, fromMark){
@@ -3199,9 +3197,9 @@ function arFlash(){
       arStage().innerHTML = `<div class="ar-result">
         <div style="width:120px;margin:0 auto;animation:arBob 1.4s ease-in-out infinite;">${charSvg(avatarId())}</div>
         <h3>Xem hết ${words.length} thẻ rồi! 🎉</h3><p>Em đánh dấu đã nhớ ${g.known.size}/${words.length} từ. Giờ chơi game để kiểm tra trí nhớ nhé!</p>
-        <div class="ar-row"><button class="ar-btn big" id="arG1">🏃 Word Dash</button><button class="ar-btn sun" id="arG2">🦆 Đua vịt</button><button class="ar-btn ghost" id="arG3">↻ Xem lại thẻ</button></div></div>`;
+        <div class="ar-row"><button class="ar-btn big" id="arG1">🧩 Ghép thẻ</button><button class="ar-btn sun" id="arG2">🚤 Đua thuyền</button><button class="ar-btn ghost" id="arG3">↻ Xem lại thẻ</button></div></div>`;
       fireConfetti(20);
-      document.getElementById('arG1').onclick = ()=> startArMode('dash');
+      document.getElementById('arG1').onclick = ()=> startArMode('memory');
       document.getElementById('arG2').onclick = ()=> startArMode('race');
       document.getElementById('arG3').onclick = ()=> startArMode('flash');
       return;
@@ -3215,437 +3213,30 @@ function arFlash(){
   render();
 }
 
-/* =================== 2. WORD DASH =================== */
-function arDash(){
-  let kind0 = null;
-  try{ kind0 = storage.get('dashKind'); }catch(e){}
-  if(!['hear2en','listen','vi2en','en2vi'].includes(kind0)) kind0 = arDefaultKind();
-  arStage().innerHTML = '';
-  intro();
-  function intro(){
-    arPickChar('Chọn bạn chạy cùng em', ()=> start(kind0), '🏃 Chạy!');
-    arStage().insertAdjacentHTML('afterbegin', `<p class="ar-howto"><b>Cách chơi:</b> ${kind0==='hear2en' ? 'nghe giọng đọc' : kind0==='listen' ? 'nghe từ' : kind0==='en2vi' ? 'đọc và nghe từ tiếng Anh' : 'đọc nghĩa tiếng Việt'}, rồi chạy vào <b>cổng có đáp án đúng</b> trước khi cổng chạm tới em. Bấm vào cổng, chạm vào làn đường hoặc dùng phím ← →. Đúng thì được xu và chạy nhanh hơn; sai mất 1 ❤️. Có 3 ❤️.</p>
-      <div class="ar-row" style="margin-bottom:12px;"><span class="ar-toggle"><button data-k="hear2en" class="${kind0==='hear2en'?'on':''}">🎧 Nghe → chọn từ</button><button data-k="listen" class="${kind0==='listen'?'on':''}">🎧 Nghe → chọn nghĩa</button><button data-k="en2vi" class="${kind0==='en2vi'?'on':''}">🔤 Từ → nghĩa</button><button data-k="vi2en" class="${kind0==='vi2en'?'on':''}">👀 Nghĩa → từ</button></span></div>`);
-    arStage().querySelectorAll('.ar-toggle button').forEach(b=> b.onclick = ()=>{ try{ storage.set('dashKind', b.dataset.k); }catch(e){} sfx('tap'); arDash(); });
-  }
-  function start(kind){
-    const words = learnPick(arWords().length);
-    const g = AR.g = {kind, qs: words.map(w=>arQuestion(w, kind, 3)), i:0, lane:1, hearts:3, deaths:0, score:0, correct:0, streak:0, miss:[], busy:false};
-    arStage().innerHTML = `
-      <div class="ar-topbar"><span class="ar-hearts" id="dHearts"></span><span class="ar-q" id="dQ"></span><span class="ar-score" id="dScore">🪙 0</span>${arEndBtn()}</div>
-      <div class="ar-prompt" id="dPrompt"></div>
-      <div class="ar-dash" id="dStage">
-        <div class="grass"></div>
-        <span class="tree" style="left:2%;animation-delay:0s">🌳</span><span class="tree" style="left:3%;animation-delay:-1.2s">🌼</span>
-        <span class="tree" style="right:2%;animation-delay:-.6s">🌲</span><span class="tree" style="right:3%;animation-delay:-1.8s">🌷</span>
-        <div class="road"></div>
-        <div class="lane-line" style="left:calc(13% + 74%/3 - 3px)"></div><div class="lane-line" style="left:calc(13% + 74%*2/3 - 3px)"></div>
-        ${[0,1,2].map(l=>`<div class="lane-tap" data-l="${l}" style="left:calc(13% + 74%/3*${l})"></div>`).join('')}
-        <div class="gate-row" id="dGates"></div>
-        <div class="runner" id="dRunner" style="--lane:1">${charSvg(avatarId())}</div>
-      </div>
-      <div class="ar-lane-btns"><button class="ar-btn ghost" id="dL">⬅</button><button class="ar-btn sun" id="dGo">⬆ Chọn</button><button class="ar-btn ghost" id="dR">➡</button></div>`;
-    const setLane = l=>{ g.lane = Math.max(0, Math.min(2, l)); document.getElementById('dRunner').style.setProperty('--lane', g.lane); };
-    arStage().querySelectorAll('.lane-tap').forEach(t=> t.onclick = ()=> setLane(+t.dataset.l));
-    document.getElementById('dL').onclick = ()=> setLane(g.lane-1);
-    document.getElementById('dR').onclick = ()=> setLane(g.lane+1);
-    document.getElementById('dGo').onclick = ()=> rush();
-    let sx = null;
-    const st = document.getElementById('dStage');
-    st.addEventListener('touchstart', e=>{ sx = e.touches[0].clientX; }, {passive:true});
-    st.addEventListener('touchend', e=>{ if(sx==null) return; const dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx)>40) setLane(g.lane + (dx>0?1:-1)); sx = null; });
-    AR.key = (e)=>{
-      if(e.key==='ArrowLeft'){ e.preventDefault(); setLane(g.lane-1); }
-      else if(e.key==='ArrowRight'){ e.preventDefault(); setLane(g.lane+1); }
-      else if(e.key==='ArrowUp'||e.key===' '||e.key==='Enter'){ e.preventDefault(); rush(); }
-    };
-    g.setLane = setLane;
-    arBindEnd(()=>{ g.i = g.qs.length; g.ended = true; clearTimeout(g.tm); g.tm = null; next(); });
-    hud(); next();
-  }
-  function hud(){
-    const g = AR.g; if(!g || g.dead) return;
-    document.getElementById('dHearts').innerHTML = [0,1,2].map(i=>`<span class="${i<g.hearts?'':'lost'}">❤️</span>`).join('');
-    document.getElementById('dQ').textContent = `Câu ${Math.min(g.i+1,g.qs.length)}/${g.qs.length}`;
-    document.getElementById('dScore').textContent = `🪙 ${g.score}`;
-  }
-  function next(){
-    const g = AR.g; if(!g || g.dead) return;
-    if(g.i>=g.qs.length){
-      const answered = g.answered || 0;
-      return arFinish('dash', g.correct, Math.max(answered,1), g.miss, {line:`Đúng ${g.correct}/${answered} từ${g.ended ? ` (dừng ở ${answered}/${g.qs.length})` : ''} · ${g.score} xu${g.deaths ? ` · hồi sinh ${g.deaths} lần` : ''}`});
-    }
-    if(g.hearts<=0){
-      g.deaths++; g.hearts = 3;
-      const st = document.getElementById('dStage');
-      st.insertAdjacentHTML('beforeend', `<div class="ar-reveal" id="dRevive">😵 Hết ❤️ — hồi sinh!<small>Chạy tiếp để học hết các từ nhé</small></div>`);
-      hud();
-      return arT(()=>{ const x = document.getElementById('dRevive'); if(x) x.remove(); next(); }, 1500);
-    }
-    const q = g.qs[g.i];
-    g.busy = false;
-    hud();
-    document.getElementById('dPrompt').innerHTML = `<button class="ar-spk" id="dSpk">🔊</button>${q.prompt}`;
-    document.getElementById('dSpk').onclick = ()=> speak(q.w.word);
-    if(arAutoSpeak(q)) arT(()=>speak(q.w.word), 200);
-    const gates = document.getElementById('dGates');
-    const cols = [['#4DB6F0','#2A8FC8'],['#FFB020','#D98A00'],['#8E6CEF','#6A48CC']];
-    gates.style.transition = 'none'; gates.style.top = '-24%';
-    gates.innerHTML = q.opts.map((o,i)=>`<div class="gate" data-i="${i}" style="--gc:${cols[i][0]};--gc2:${cols[i][1]}">${escHtml(o[q.field])}</div>`).join('');
-    gates.querySelectorAll('.gate').forEach(el=> el.onclick = ()=>{ g.setLane(+el.dataset.i); rush(); });
-    void gates.offsetHeight;
-    const T = Math.max(3.6, 6.4 - g.i*0.1) + (q.kind==='listen'||q.kind==='hear2en' ? 0.6 : 0);
-    gates.style.transition = `top ${T}s linear`; gates.style.top = '58%';
-    g.arrive = Date.now() + T*1000;
-    g.tm = arT(resolve, T*1000);
-  }
-  function rush(){
-    const g = AR.g; if(!g || g.dead || g.busy || !g.tm) return;
-    clearTimeout(g.tm);
-    const gates = document.getElementById('dGates');
-    const cur = getComputedStyle(gates).top;
-    gates.style.transition = 'none'; gates.style.top = cur; void gates.offsetHeight;
-    gates.style.transition = 'top .35s ease-in'; gates.style.top = '58%';
-    g.tm = arT(resolve, 360);
-  }
-  function resolve(){
-    const g = AR.g; if(!g || g.dead || g.busy) return;
-    g.busy = true; g.tm = null;
-    const q = g.qs[g.i];
-    const chosen = q.opts[g.lane];
-    const ok = chosen.word === q.w.word;
-    const gates = document.querySelectorAll('#dGates .gate');
-    const ri = q.opts.findIndex(o=>o.word===q.w.word);
-    gates[ri].classList.add('right');
-    if(!ok) gates[g.lane].classList.add('wrong');
-    const runner = document.getElementById('dRunner'), stage = document.getElementById('dStage');
-    learnCredit(q.w, ok); g.answered = (g.answered||0) + 1;
-    if(ok){
-      g.correct++; g.streak++; const add = 10 + Math.min(g.streak-1, 5)*2; g.score += add;
-      sfx('coin'); runner.classList.remove('win'); void runner.offsetWidth; runner.classList.add('win');
-      stage.insertAdjacentHTML('beforeend', `<div class="ar-float" style="left:${18+g.lane*30}%;bottom:30%;">+${add} 🪙</div>`);
-      stage.insertAdjacentHTML('beforeend', `<div class="ar-reveal ok" id="dRev">${escHtml(q.w.word)}<small>${escHtml(q.w.viet)}</small></div>`);
-      if(!arAutoSpeak(q)) speak(q.w.word);
-    } else {
-      g.hearts--; g.streak = 0; g.miss.push(q.w);
-      sfx('bad'); runner.classList.remove('stun'); void runner.offsetWidth; runner.classList.add('stun');
-      stage.insertAdjacentHTML('beforeend', `<div class="ar-reveal" id="dRev">${escHtml(q.w.word)} = ${escHtml(q.w.viet)}<small>Nhớ từ này nhé!</small></div>`);
-      speak(q.w.word);
-    }
-    hud();
-    arT(()=>{ document.querySelectorAll('#dStage .ar-float,#dRev').forEach(x=>x.remove()); g.i++; next(); }, ok ? 1100 : 2100);
-  }
-}
-
-/* =================== 3. ĐUA VỊT =================== */
-function arRace(){
-  arPickChar('Chọn thuyền đua của em', go, '🏁 Vào vạch xuất phát', AR_BOATS, 'boat');
-  arStage().insertAdjacentHTML('afterbegin', `<p class="ar-howto"><b>Cách chơi:</b> bấm nút <b>Lướt!</b> thật nhanh (hoặc phím cách / chạm vào dòng sông) để vượt lên. Mỗi <b>tảng đá 🪨</b> là một từ trong unit: trả lời đúng thì lướt qua, sai thì thuyền bị choáng một lúc và các bạn khác vượt lên.</p>`);
-  function go(){
-    const words = learnPick(arWords().length);
-    const gap = 84/(words.length+1);
-    const rocks = words.map((_,i)=> 8 + gap*(i+1));
-    const kinds = shuffle(['hear2en','listen','en2vi','vi2en','hear2en','en2vi']);
-    const g = AR.g = {me:2, gap, bots:[0,0], botSp:[4.6+Math.random()*.4, 3.8+Math.random()*.4], rocks, qi:0, words, kinds,
-      stuns:0, correct:0, answered:0, miss:[], q:null, stunUntil:0, started:false, done:false, finishOrder:[], last:0};
-    arStage().innerHTML = `
-      <div class="ar-topbar"><span class="ar-hearts" id="rLives"></span><span class="ar-q" id="rInfo"></span><span class="ar-score" id="rRock"></span></div>
-      <div class="ar-race" id="rStage">
-        <span class="sun">☀️</span><span class="cloud" style="animation-delay:-4s">☁️</span><span class="cloud" style="animation-delay:-14s;top:9%">☁️</span>
-        ${[0,1,2].map(l=>`<div class="lane" style="top:${16+l*28}%"></div>`).join('')}
-        <div class="finish"></div><span class="flag">🏁</span>
-        ${rocks.map((r,i)=>`<span class="rock" id="rk${i}" style="left:${rpos(r)}%;top:${16+28+6}%;font-size:${words.length>20?'clamp(14px,2.4vw,22px)':''}">🪨</span>`).join('')}
-        <div class="swimmer" id="b0" style="top:${16+3}%">${botSvg(0)}</div>
-        <div class="swimmer me" id="me" style="top:${16+28+3}%">${picImg(boatId())}</div>
-        <div class="swimmer" id="b1" style="top:${16+56+3}%">${botSvg(1)}</div>
-        <div class="ar-count" id="rCount">3</div>
-      </div>
-      <div class="ar-race-ctrl"><button class="ar-swim-btn" id="rSwim" disabled>Lướt!</button></div>`;
-    const swim = ()=>{
-      if(!g.started || g.done || g.q || Date.now()<g.stunUntil) return;
-      g.me = Math.min(100, g.me + 1.7); sfx('tap'); place();
-      const nr = g.rocks[g.qi];
-      const stopAt = nr - Math.min(4, g.gap*0.45);
-      if(nr!=null && g.me >= stopAt){ g.me = stopAt; place(); ask(); }
-      if(g.me>=100) finish();
-    };
-    document.getElementById('rSwim').onclick = swim;
-    document.getElementById('rStage').onclick = (e)=>{ if(!e.target.closest('.qbox')) swim(); };
-    AR.key = (e)=>{ if(e.key===' '||e.key==='ArrowRight'){ e.preventDefault(); swim(); } else if(g.q && /^[1-3]$/.test(e.key)){ const b = document.querySelectorAll('#rQ .ar-opt')[+e.key-1]; if(b) b.click(); } };
-    hud(); place();
-    let c = 3;
-    const tick = ()=>{
-      if(g.dead) return;
-      const el = document.getElementById('rCount');
-      if(c>0){ el.textContent = c; sfx('tap'); c--; arT(tick, 700); }
-      else { el.textContent = 'Đi!'; sfx('coin'); arT(()=>{ const e2 = document.getElementById('rCount'); if(e2) e2.remove(); }, 500);
-        g.started = true; document.getElementById('rSwim').disabled = false; g.last = performance.now(); AR.raf = requestAnimationFrame(loop); }
-    };
-    tick();
-    function loop(t){
-      if(g.dead || g.done) return;
-      const dt = Math.min(0.1, (t - g.last)/1000); g.last = t;
-      if(!g.q){
-        g.bots = g.bots.map((p,i)=>{
-          if(p>=100) return 100;
-          const np = Math.min(100, p + g.botSp[i]*dt*(0.85+Math.random()*0.3));
-          if(np>=100 && !g.finishOrder.includes('b'+i)) g.finishOrder.push('b'+i);
-          return np;
-        });
-        place();
-      }
-      AR.raf = requestAnimationFrame(loop);
-    }
-  }
-  function rpos(p){ return 6 + p*0.86; }
-  function place(){
-    const g = AR.g; if(!g || g.dead) return;
-    const me = document.getElementById('me'); if(!me) return;
-    me.style.left = rpos(g.me)+'%';
-    document.getElementById('b0').style.left = rpos(g.bots[0])+'%';
-    document.getElementById('b1').style.left = rpos(g.bots[1])+'%';
-  }
-  function hud(){
-    const g = AR.g; if(!g || g.dead) return;
-    document.getElementById('rLives').innerHTML = `<span style="font-size:17px;font-family:var(--ar-display);font-weight:800;">💫 Va đá: ${g.stuns}</span>`;
-    document.getElementById('rInfo').textContent = `Đúng ${g.correct}/${g.answered}`;
-    document.getElementById('rRock').textContent = `🪨 còn ${g.rocks.length - g.qi}/${g.rocks.length}`;
-  }
-  function ask(){
-    const g = AR.g;
-    const w = g.words[g.qi];
-    const q = g.q = arQuestion(w, g.kinds[g.qi % g.kinds.length], 3);
-    const stage = document.getElementById('rStage');
-    stage.insertAdjacentHTML('beforeend', `<div class="qbox" id="rQ">
-      <div class="ar-row" style="align-items:center;gap:10px;"><button class="ar-spk" id="rSpk">🔊</button><div class="qt">${q.kind==='hear2en' ? 'Nghe và chọn đúng từ' : q.kind==='listen' ? 'Nghe và chọn nghĩa đúng' : q.kind==='en2vi' ? `${escHtml(w.word)}<small>nghĩa là gì?</small>` : `${escHtml(w.viet)}<small>từ tiếng Anh nào?</small>`}</div></div>
-      <div class="ar-opts">${q.opts.map((o,i)=>`<button class="ar-opt" data-i="${i}">${escHtml(o[q.field])}</button>`).join('')}</div></div>`);
-    document.getElementById('rSpk').onclick = (e)=>{ e.stopPropagation(); speak(w.word); };
-    if(arAutoSpeak(q)) arT(()=>speak(w.word), 150);
-    document.getElementById('rSwim').disabled = true;
-    stage.querySelectorAll('#rQ .ar-opt').forEach(b=> b.onclick = (e)=>{
-      e.stopPropagation();
-      if(g.answering) return; g.answering = true;
-      const o = q.opts[+b.dataset.i], ok = o.word===w.word;
-      const ri = q.opts.findIndex(x=>x.word===w.word);
-      stage.querySelectorAll('#rQ .ar-opt')[ri].classList.add('right');
-      if(!ok) b.classList.add('wrong');
-      learnCredit(w, ok); g.answered++;
-      if(ok){ g.correct++; sfx('good'); if(!arAutoSpeak(q)) speak(w.word); } else { g.stuns++; g.miss.push(w); sfx('bad'); speak(w.word); }
-      hud();
-      arT(()=>{
-        const qb = document.getElementById('rQ'); if(qb) qb.remove();
-        g.q = null; g.answering = false;
-        document.getElementById('rk'+g.qi).classList.add('gone');
-        g.qi++; hud();
-        const me = document.getElementById('me');
-        const past = g.rocks[g.qi-1] + Math.min(2, g.gap*0.3);
-        if(ok){ g.me = past; me.classList.remove('hop'); void me.offsetWidth; me.classList.add('hop'); place(); }
-        else {
-          g.stunUntil = Date.now()+1600; me.classList.add('stun');
-          arT(()=>{ me.classList.remove('stun'); g.me = past; place(); }, 1600);
-        }
-        document.getElementById('rSwim').disabled = false;
-      }, ok ? 700 : 1500);
-    });
-  }
-  function finish(){
-    const g = AR.g; if(g.done) return; g.done = true;
-    const place = g.finishOrder.length + 1;
-    const medal = ['🥇 Về nhất!','🥈 Về nhì!','🥉 Về ba!'][place-1];
-    const accStars = g.answered ? (g.correct/g.answered>=0.9?3:g.correct/g.answered>=0.6?2:1) : 1;
-    const stars = Math.max(1, Math.min(accStars, 4-place));
-    g.place = place;
-    arT(()=> arFinish('race', g.correct, g.answered, g.miss, {stars, title: medal, line:`Trả lời đúng ${g.correct}/${g.answered} câu hỏi tảng đá`}), 500);
-  }
-  function lose(){
-    const g = AR.g; g.done = true;
-    arFinish('race', g.correct, g.answered, g.miss, {stars:0, title:'Ôi, thuyền va đá 3 lần rồi! 😵', line:`Trả lời đúng ${g.correct}/${g.answered} câu`});
-  }
-}
-
-/* =================== 4. LẬT THẺ GHÉP ĐÔI =================== */
-function arMemory(){
-  // chia toàn bộ từ của unit thành nhiều màn, mỗi màn tối đa 6 cặp (không trùng nghĩa trong một màn)
-  const boards = [];
-  for(const w of learnPick(arWords().length)){
-    const v = w.viet.toLowerCase();
-    let b = boards.find(bd=> bd.length<6 && !bd.some(x=>x.viet.toLowerCase()===v));
-    if(!b){ b = []; boards.push(b); }
-    b.push(w);
-  }
-  const tot = {moves:0, pairs:0, t0:Date.now()};
-  playBoard(0);
-  function playBoard(bi){
-  const pool = boards[bi];
-  const cards = shuffle(pool.flatMap((w,i)=>[{id:i, side:'en', text:w.word, w},{id:i, side:'vi', text:w.viet, w}]));
-  const g = AR.g = {open:[], done:new Set(), moves:0, t0:tot.t0, lock:false, mistakes:{}};
-  arStage().innerHTML = `
-    <p class="ar-howto"><b>Cách chơi:</b> lật 2 thẻ một lượt, tìm cặp <b>từ tiếng Anh ↔ nghĩa tiếng Việt</b>. Có ${boards.length} màn để đi hết các từ của unit. Càng ít lượt càng nhiều sao!</p>
-    <div class="ar-topbar"><span class="ar-q">Màn ${bi+1}/${boards.length}</span><span class="ar-q" id="mMoves">Lượt: 0</span><span class="ar-score" id="mTime">⏱ 0s</span><span class="ar-q" id="mPairs">Cặp: 0/${pool.length}</span>${arEndBtn()}</div>
-    <div class="ar-mem" id="mGrid">${cards.map((c,i)=>`<div class="ar-mc" data-i="${i}"><div class="in"><div class="f">?</div><div class="b ${c.side==='vi'?'vi':''}">${c.side==='en' ? `<span class="mpic">${wordPic(c.w)}</span>` : ''}${escHtml(c.text)}</div></div></div>`).join('')}</div>`;
-  arBindEnd(()=> endAll(true));
-  const tick = ()=>{ if(g.dead) return; const el = document.getElementById('mTime'); if(el){ el.textContent = `⏱ ${Math.round((Date.now()-g.t0)/1000)}s`; arT(tick, 1000); } };
-  tick();
-  document.querySelectorAll('#mGrid .ar-mc').forEach(el=> el.onclick = ()=>{
-    const i = +el.dataset.i, c = cards[i];
-    if(g.lock || g.done.has(c.id) || g.open.includes(i)) return;
-    el.classList.add('open'); sfx('flip');
-    if(c.side==='en') speak(c.w.word);
-    g.open.push(i);
-    if(g.open.length<2) return;
-    g.moves++; document.getElementById('mMoves').textContent = `Lượt: ${g.moves}`;
-    const [a,b] = g.open.map(x=>cards[x]);
-    const els = g.open.map(x=>document.querySelector(`#mGrid .ar-mc[data-i="${x}"]`));
-    if(a.id===b.id){
-      g.done.add(a.id); g.open = []; sfx('good');
-      els.forEach(e=>{ e.classList.remove('open'); e.classList.add('done'); });
-      learnCredit(a.w, true);
-      document.getElementById('mPairs').textContent = `Cặp: ${g.done.size}/${pool.length}`;
-      if(g.done.size===pool.length){
-        tot.moves += g.moves; tot.pairs += pool.length;
-        if(bi+1 < boards.length){
-          sfx('win'); sfxApplause(1.2, 0.6);
-          arT(()=>{ arStage().insertAdjacentHTML('afterbegin', ''); playBoard(bi+1); }, 800);
-        } else arT(()=> endAll(false), 700);
-      }
-    } else {
-      g.lock = true;
-      els.forEach(e=> e.classList.add('bad'));
-      arT(()=>{ els.forEach(e=>{ e.classList.remove('open','bad'); }); g.open = []; g.lock = false; }, 900);
-    }
-  });
-  }
-  function endAll(early){
-    const g = AR.g; if(early && g){ tot.moves += g.moves; tot.pairs += g.done.size; }
-    const total = early ? tot.pairs : arWords().length;
-    const ratio = tot.pairs ? tot.moves/tot.pairs : 9;
-    const stars = !tot.pairs ? 0 : ratio<=1.6 ? 3 : ratio<=2.3 ? 2 : 1;
-    arFinish('memory', tot.pairs, Math.max(total,1), [], {stars, line:`Ghép đúng ${tot.pairs}/${arWords().length} cặp · ${tot.moves} lượt · ${Math.round((Date.now()-tot.t0)/1000)} giây`});
-  }
-}
-
-/* =================== 5. SPELLING BEE =================== */
-function arBee(){
-  const words = learnPick(arWords().length).filter(arSpellable);
-  const g = AR.g = {words, i:0, correct:0, miss:[], streak:0};
-  arStage().innerHTML = `<p class="ar-howto"><b>Cách chơi:</b> nghe từ rồi ghép chữ (bấm chữ hoặc gõ bàn phím). Mỗi từ được <b>kiểm tra 1 lần</b>: sai thì em xem đáp án rồi <b>chơi tiếp từ khác</b>. Dùng 💡 nếu cần gợi ý.</p><div id="beeBox"></div>`;
-  word();
-  function word(){
-    if(g.dead) return;
-    if(g.i>=words.length || g.ended) return arFinish('bee', g.correct, Math.max(g.i,1), g.miss, {line:`Viết đúng ${g.correct}/${g.i} từ${g.ended ? ` (dừng ở ${g.i}/${words.length})` : ''}`});
-    const w = words[g.i];
-    const target = w.word.toLowerCase();
-    const chars = target.split('');
-    const fillIdx = chars.map((c,i)=> /[a-z]/.test(c) ? i : -1).filter(i=>i>=0);
-    const letters = fillIdx.map(i=>chars[i]);
-    const decoys = letters.length<=8 ? shuffle('aeioulnrst'.split('').filter(c=>!letters.includes(c))).slice(0,2) : [];
-    const tiles = shuffle([...letters, ...decoys]).map((ch,ti)=>({ch, ti, used:false}));
-    const s = {typed:[], hints:new Set(), checked:false};
-    function render(){
-      const box = document.getElementById('beeBox'); if(!box) return;
-      let k = 0;
-      const slots = chars.map((c,i)=>{
-        if(!/[a-z]/.test(c)) return `<div class="ar-slot fixed">${c===' ' ? '&nbsp;&nbsp;' : escHtml(c)}</div>`;
-        const pos = k++; const t = s.typed[pos];
-        let cls = 'ar-slot';
-        if(s.checked) cls += (t && t.ch===c) ? ' ok' : ' no';
-        else if(pos===s.typed.length) cls += ' cur';
-        if(t && t.hint) cls += ' hint';
-        return `<div class="${cls}">${t ? t.ch : ''}</div>`;
-      }).join('');
-      box.innerHTML = `
-        <div class="ar-topbar"><span class="ar-q">Từ ${g.i+1}/${words.length}</span><span class="ar-score">🍯 ${g.correct}</span><span class="ar-q">${g.streak>=2 ? '🔥 x'+g.streak : ''}</span>${arEndBtn()}</div>
-        <div class="ar-bee-stage">
-          <div class="ar-bee-top"><span class="bee-pic" id="beeSvg">${wordPic(w)}</span>
-            <button class="ar-spk" id="bSpk">🔊</button>
-            <div class="ar-prompt" style="margin:0;"><span class="txt">${escHtml(w.viet)}<small>${escHtml(w.pos||'')} · ${letters.length} chữ cái</small></span></div></div>
-          <div class="ar-slots">${slots}</div>
-          ${s.checked ? '' : `<div class="ar-tiles">${tiles.map(t=>`<button class="ar-tile ${t.used?'used':''}" data-t="${t.ti}">${t.ch}</button>`).join('')}</div>
-          <div class="ar-row"><button class="ar-btn ghost sm" id="bDel">⌫ Xoá</button><button class="ar-btn sun sm" id="bHint">💡 Gợi ý</button><button class="ar-btn" id="bCheck" ${s.typed.length<letters.length?'disabled':''}>Kiểm tra</button></div>`}
-          <div id="bRes"></div>
-        </div>`;
-      document.getElementById('bSpk').onclick = ()=> speak(w.word);
-      arBindEnd(()=>{ if(s.checked) g.i++; g.ended = true; word(); });
-      if(s.checked) return;
-      box.querySelectorAll('.ar-tile').forEach(b=> b.onclick = ()=> type(tiles.find(t=>t.ti===+b.dataset.t)));
-      document.getElementById('bDel').onclick = del;
-      document.getElementById('bHint').onclick = hint;
-      document.getElementById('bCheck').onclick = check;
-    }
-    function type(tile, isHint){
-      if(s.checked || s.typed.length>=letters.length || !tile) return;
-      tile.used = true; s.typed.push({ch:tile.ch, ti:tile.ti, hint:!!isHint}); sfx('tap'); render();
-      if(s.typed.length===letters.length) arT(()=>{ const b = document.getElementById('bCheck'); if(b) b.focus(); }, 30);
-    }
-    function typeChar(ch){
-      if(s.checked) return;
-      const tile = tiles.find(t=>!t.used && t.ch===ch);
-      if(tile) return type(tile);
-      if(s.typed.length>=letters.length) return;
-      s.typed.push({ch, ti:-1}); sfx('tap'); render();
-    }
-    function del(){
-      if(s.checked || !s.typed.length) return;
-      const t = s.typed[s.typed.length-1]; if(t.hint) return;
-      s.typed.pop(); const tile = tiles.find(x=>x.ti===t.ti); if(tile) tile.used = false; render();
-    }
-    function hint(){
-      if(s.checked) return;
-      // xoá các chữ sai phía sau vị trí đúng cuối cùng, rồi điền chữ tiếp theo
-      while(s.typed.length && s.typed[s.typed.length-1].ch !== letters[s.typed.length-1]) del();
-      if(s.typed.length>=letters.length) return;
-      const need = letters[s.typed.length];
-      const tile = tiles.find(t=>!t.used && t.ch===need) || {ch:need, ti:-2};
-      s.hints.add(s.typed.length); type(tile, true);
-    }
-    function check(){
-      if(s.checked || s.typed.length<letters.length) return;
-      s.checked = true;
-      const ok = s.typed.map(t=>t.ch).join('') === letters.join('');
-      learnCredit(w, ok);
-      if(ok){ g.correct++; g.streak++; sfx('good'); } else { g.streak = 0; g.miss.push(w); sfx('bad'); }
-      render();
-      speak(w.word);
-      const res = document.getElementById('bRes');
-      res.innerHTML = `<div class="ar-answer">${ok ? '🎉 Chính xác!' : '😅 Chưa đúng — đáp án là:'}<div class="big">${escHtml(w.word)}</div><span style="color:var(--ar-muted)">${escHtml(w.ipa||'')} · ${escHtml(w.viet)}</span></div>
-        <div class="ar-row" style="margin-top:10px;"><button class="ar-btn ${ok?'':'sky'}" id="bNext">${g.i+1>=words.length ? 'Xem kết quả' : 'Từ tiếp theo →'}</button></div>`;
-      if(ok){ const b = document.getElementById('beeSvg'); if(b){ b.classList.add('bee-fly'); } }
-      document.getElementById('bNext').onclick = ()=>{ g.i++; word(); };
-      document.getElementById('bNext').focus();
-    }
-    AR.key = (e)=>{
-      if(e.target && /input|textarea/i.test(e.target.tagName)) return;
-      if(s.checked){ if(e.key==='Enter'){ e.preventDefault(); g.i++; word(); } return; }
-      if(e.key==='Backspace'){ e.preventDefault(); del(); }
-      else if(e.key==='Enter'){ e.preventDefault(); check(); }
-      else if(/^[a-zA-Z]$/.test(e.key)){ typeChar(e.key.toLowerCase()); }
-    };
-    render();
-    arT(()=>speak(w.word), 250);
-  }
-}
-
 /* ---------- phím tắt cho game ---------- */
 document.addEventListener('keydown', (e)=>{
   if(!AR.key) return;
   if(document.querySelector('.rv-overlay.show, .levelup-overlay.show')) return;
   const ws = document.getElementById('topicWorkspace');
-  if(!ws || ws.style.display==='none' || !document.getElementById('panel-learn').classList.contains('active')) return;
+  if(!ws || ws.style.display==='none' || !['panel-learn','panel-game'].some(p=> document.getElementById(p).classList.contains('active'))) return;
   if(e.target && /input|textarea|select/i.test(e.target.tagName)) return;
-  if(e.target && e.target.tagName==='BUTTON' && (e.key===' '||e.key==='Enter') && AR.mode!=='race' && AR.mode!=='dash') return;
+  if(e.target && e.target.tagName==='BUTTON' && (e.key===' '||e.key==='Enter') && AR.mode!=='race') return;
   AR.key(e);
 });
 
 /* =================== 6. ĐẤU TRƯỜNG (game nhập vai chiến thuật, nhân vật gốc) =================== */
 function arArena(){
   arPickChar('Chọn tướng của em', start, '⚔️ Vào trận');
-  arStage().insertAdjacentHTML('afterbegin', `<p class="ar-howto"><b>Cách chơi:</b> đội quân bóng tối lần lượt tiến về phía tướng của em, mỗi tên mang một từ trong unit. Chọn đúng đáp án bằng <b>3 kỹ năng Q · W · E</b> (bấm nút hoặc phím) để tung chiêu hạ quái. Sai hoặc chậm thì bị đánh mất máu. Đúng liên tiếp sẽ nạp <b>tuyệt chiêu R</b>: làm chậm quái và nhân đôi vàng. Phá trụ cuối cùng để chiến thắng!</p>`);
+  arStage().insertAdjacentHTML('afterbegin', `<p class="ar-howto"><b>Cách chơi:</b> đội quân bóng tối lần lượt tiến về phía tướng của em, mỗi tên mang một từ trong unit. Chọn đúng đáp án bằng <b>3 kỹ năng Q · W · E</b> (bấm nút hoặc phím) để tung chiêu hạ quái. Có câu hỏi về <b>từ đồng nghĩa</b> và điền từ vào câu. Sai hoặc chậm thì bị đánh mất máu. Đúng liên tiếp sẽ nạp <b>tuyệt chiêu R</b>: làm chậm quái và nhân đôi vàng. Phá trụ cuối cùng để chiến thắng!</p>`);
   function start(){
-    const words = learnPick(arWords().length);
-    const kinds = ['hear2en','en2vi','vi2en','listen'];
-    const def = arDefaultKind();
+    const words = learnPick(Math.min(16, arWords().length));
+    const kinds = arDefaultKind()==='hear2en' ? ['hear2en','syn','gap','listen'] : ['syn','gap','def','en2vi'], syn = sgAll(state.currentTopic).syn||{};
+    const quiz = (w,i)=>{ let k = kinds[i%kinds.length]; if(k==='syn' && !syn[w.word] || k==='gap' && !gapSentence(w)) k = syn[w.word] ? 'syn' : 'def';
+      if(k==='syn'){ const o = syn[w.word]; return {w, kind:k, field:'t', opts:shuffle([{word:w.word,t:o[0]}, ...shuffle(o.slice(1)).slice(0,2).map(t=>({word:'',t}))]), prompt:`<span class="txt">${escHtml(w.word)}<small>từ hoặc cụm nào gần nghĩa nhất?</small></span>`}; }
+      if(k==='gap'||k==='def') return {w, kind:k, field:'word', opts:shuffle([w, ...arNear(w,2)]), prompt:`<span class="txt sm">${k==='gap'?gapSentence(w).replace(/<button[\s\S]*$/,''):escHtml(w.meaning)}<small>${k==='gap'?'điền từ còn thiếu':'đây là nghĩa của từ nào?'}</small></span>`};
+      const q = arQuestion(w,k,3); if(k!=='hear2en') q.opts = shuffle([w, ...arNear(w,2)]); return q; };
     const g = AR.g = {words, i:0, hp:5, deaths:0, gold:0, combo:0, best:0, ult:0, ultLeft:0, correct:0, answered:0, miss:[], busy:false,
-      qs: words.map((w,i)=> arQuestion(w, i%2===0 ? def : kinds[(i>>1)%kinds.length], 3))};
+      qs: words.map(quiz)};
     const hero = heroInfo();
     const foes = ['shadow1','shadow2','shadow3'];
     arStage().innerHTML = `
@@ -3658,11 +3249,12 @@ function arArena(){
         <div class="foe" id="aFoe"></div>
         <div class="banner" id="aBanner"></div>
       </div>
-      <div class="ar-prompt" id="aPrompt" style="margin-top:12px;"></div>
+      ${AC_CLOCK}<div class="ar-prompt" id="aPrompt" style="margin-top:8px;"></div>
       <div class="ar-skills" id="aSkills"></div>
-      <div class="ar-ult-row"><div class="ar-ult-bar"><div id="aUlt"></div></div><button class="ar-skill ult" id="aUltBtn" disabled><kbd>R</kbd>Tuyệt chiêu</button></div>`;
+      <div class="ar-ult-row"><div class="ar-ult-bar"><div id="aUlt"></div></div><button class="ar-skill" id="aHint">💡 Gợi ý</button><button class="ar-skill ult" id="aUltBtn" disabled><kbd>R</kbd>Tuyệt chiêu</button></div>`;
     arBindEnd(()=>{ g.ended = true; finish(); });
     document.getElementById('aUltBtn').onclick = ult;
+    document.getElementById('aHint').onclick = ()=>{ if(g.busy || !g.qs[g.i]) return; const q = g.qs[g.i], B = [...document.querySelectorAll('#aSkills .ar-skill')], j = shuffle([0,1,2]).find(i=> B[i] && q.opts[i].word!==q.w.word); document.getElementById('aHint').disabled = true; if(j!=null){ B[j].disabled = true; B[j].classList.add('gone'); } };
     AR.key = (e)=>{
       const k = e.key.toLowerCase();
       const idx = {q:0,w:1,e:2,'1':0,'2':1,'3':2}[k];
@@ -3703,7 +3295,7 @@ function arArena(){
     foe.className = 'foe' + (boss ? ' boss' : '');
     foe.innerHTML = `${last ? picImg('Dragon') : heroSvg(boss ? 'warlord' : g.foes[g.i % g.foes.length])}<div class="tag">${boss ? (last ? 'BOSS RỒNG' : 'Chúa tể bóng tối') : 'Hắc binh'}</div>`;
     foe.style.transition = 'none'; foe.style.left = '84%'; void foe.offsetWidth;
-    let T = Math.max(5, 9 - g.i*0.08) + (q.kind==='listen'||q.kind==='hear2en' ? 1 : 0);
+    let T = q.kind==='gap'||q.kind==='def' ? 15 : 12;
     if(g.ultLeft>0) T *= 1.6;
     foe.style.transition = `left ${T}s linear`; foe.style.left = '30%';
     document.getElementById('aPrompt').innerHTML = `<button class="ar-spk" id="aSpk">🔊</button>${q.prompt}`;
@@ -3711,12 +3303,12 @@ function arArena(){
     if(arAutoSpeak(q)) arT(()=>speak(q.w.word), 250);
     document.getElementById('aSkills').innerHTML = q.opts.map((o,i)=>`<button class="ar-skill" data-i="${i}"><kbd>${'QWE'[i]}</kbd>${escHtml(o[q.field])}</button>`).join('');
     document.querySelectorAll('#aSkills .ar-skill').forEach(b=> b.onclick = ()=> pick(+b.dataset.i));
-    hud();
-    g.tm = arT(()=> resolve(-1), T*1000);
+    hud(); document.getElementById('aHint').disabled = false;
+    g.tm = arT(()=> resolve(-1), T*1000); arClock(T, ()=>{});
   }
   function pick(i){
     const g = AR.g; if(!g || g.dead || g.busy || !g.qs[g.i]) return;
-    clearTimeout(g.tm); resolve(i);
+    if(document.querySelectorAll('#aSkills .ar-skill')[i].disabled) return; clearTimeout(g.tm); arClockStop(); resolve(i);
   }
   function resolve(i){
     const g = AR.g; if(!g || g.dead || g.busy) return;
@@ -3775,7 +3367,7 @@ function arArena(){
       const cur = getComputedStyle(foe).left; foe.style.transition = 'none'; foe.style.left = cur; void foe.offsetWidth;
       const remain = Math.max(3, 7);
       foe.style.transition = `left ${remain}s linear`; foe.style.left = '30%';
-      g.tm = arT(()=> resolve(-1), remain*1000);
+      g.tm = arT(()=> resolve(-1), remain*1000); arClock(remain, ()=>{});
     }
     hud();
   }
@@ -3809,7 +3401,7 @@ function arMeteor(){
   arStage().querySelectorAll('.ar-toggle button').forEach(b=> b.onclick = ()=>{ try{ storage.set('meteorKind', b.dataset.k); }catch(e){} arMeteor(); });
   document.getElementById('arGo').onclick = start;
   function start(){
-    const words = learnPick(arWords().length).filter(arSpellable);
+    const words = learnPick(arWords().length).filter(arSpellable).slice(0,16);
     const g = AR.g = {words, i:0, shield:5, falls:0, score:0, correct:0, answered:0, miss:[], retype:false, kind};
     arStage().innerHTML = `
       <div class="ar-topbar"><span class="ar-hearts" id="mtShield"></span><span class="ar-q" id="mtQ"></span><span class="ar-score" id="mtScore">⭐ 0</span>${arEndBtn()}</div>
@@ -3847,10 +3439,11 @@ function arMeteor(){
     const T = Math.max(7, 13 - g.i*0.15) + (g.kind==='hear' ? 2 : 0) + Math.min(4, w.word.length*0.15);
     rock.style.transition = `top ${T}s linear`; rock.style.top = '64%';
     const inp = document.getElementById('mtInput'); inp.value = ''; inp.disabled = false; inp.classList.remove('retype'); inp.placeholder = 'Gõ từ tiếng Anh rồi Enter…'; inp.focus();
-    document.getElementById('mtHint').innerHTML = `${escHtml(w.pos||'')} · ${w.word.replace(/[^ \-]/g,'').length ? 'cụm từ · ' : ''}${w.word.length} ký tự <button type="button" class="say-btn" id="mtSay">🔊 Nghe</button>`;
+    document.getElementById('mtHint').innerHTML = `${escHtml(w.pos||'')} · ${arShape(w)} <button type="button" class="say-btn" id="mtSay">🔊 Nghe</button> <button type="button" class="say-btn" id="mtTip">💡 Gợi ý</button> <span class="mt-sec">⏱ <b id="mtSec"></b></span>`;
+    document.getElementById('mtTip').onclick = (e)=>{ e.stopPropagation(); const b = document.getElementById('mtTip'); b.disabled = true; b.textContent = '💡 '+w.word.split(' ').map(p=> p.slice(0,2)+'_'.repeat(Math.max(0,p.length-2))).join(' '); inp.focus(); };
     document.getElementById('mtSay').onclick = (e)=>{ e.stopPropagation(); speak(w.word); };
     if(g.kind==='hear') arT(()=>speak(w.word), 300);
-    g.tm = arT(()=> hit(), T*1000);
+    g.tm = arT(()=> hit(), T*1000); const t0 = Date.now(), sec = ()=>{ const e = document.getElementById('mtSec'); if(!e || g.words[g.i]!==w || g.busy || g.retype || g.dead) return; e.textContent = Math.max(0,Math.ceil(T-(Date.now()-t0)/1000)); arT(sec,250); }; sec();
   }
   function fire(){
     const g = AR.g; if(!g || g.dead || g.busy) return;
@@ -3897,104 +3490,21 @@ function arMeteor(){
   }
 }
 
-/* =================== 8. ĐẬP CHUỘT TỪ (kiểu Whack-a-mole) =================== */
-function arWhack(){
-  let kind = arDefaultKind()==='hear2en' ? 'hear' : 'vi';
-  try{ const k = storage.get('whackKind'); if(k==='hear'||k==='vi') kind = k; }catch(e){}
-  arStage().innerHTML = `
-    <p class="ar-howto"><b>Cách chơi:</b> nhìn ${kind==='hear' ? '<b>nghe từ</b>' : '<b>nghĩa tiếng Việt</b>'} ở trên, các từ tiếng Anh sẽ trồi lên từ các hang. <b>Đập trúng từ đúng</b> trước khi nó lặn mất! Đập nhầm bị trừ điểm. Mỗi lượt có 6 giây.</p>
-    <div class="ar-row" style="margin-bottom:14px;"><span class="ar-toggle"><button data-k="vi" class="${kind==='vi'?'on':''}">👀 Xem nghĩa</button><button data-k="hear" class="${kind==='hear'?'on':''}">🎧 Nghe từ</button></span></div>
-    <div class="ar-row"><button class="ar-btn big" id="arGo">🔨 Bắt đầu đập!</button></div>`;
-  arStage().querySelectorAll('.ar-toggle button').forEach(b=> b.onclick = ()=>{ try{ storage.set('whackKind', b.dataset.k); }catch(e){} arWhack(); });
-  document.getElementById('arGo').onclick = start;
-  function start(){
-    const words = learnPick(arWords().length);
-    const g = AR.g = {words, i:0, score:0, correct:0, answered:0, miss:[], kind, combo:0};
-    arStage().innerHTML = `
-      <div class="ar-topbar"><span class="ar-q" id="whQ"></span><span class="ar-score" id="whScore">🏆 0</span>${arEndBtn()}</div>
-      <div class="ar-prompt" id="whPrompt"></div>
-      <div class="wh-timer"><div id="whTime"></div></div>
-      <div class="wh-field" id="whField">${[0,1,2,3,4,5].map(i=>`<div class="wh-hole" data-h="${i}"><div class="wh-mole" id="wm${i}"></div><div class="wh-dirt"></div></div>`).join('')}</div>`;
-    arBindEnd(()=>{ g.ended = true; finish(); });
-    document.querySelectorAll('.wh-mole').forEach(m=> m.addEventListener('pointerdown', ()=> whack(m)));
-    AR.key = (e)=>{ const n = +e.key; if(n>=1 && n<=6){ const m = document.getElementById('wm'+(n-1)); if(m && m.classList.contains('up')) whack(m); } };
-    round();
-  }
-  function round(){
-    const g = AR.g; if(!g || g.dead) return;
-    if(g.i>=g.words.length) return finish();
-    const w = g.words[g.i];
-    g.found = false; g.over = false;
-    document.getElementById('whQ').textContent = `Từ ${g.i+1}/${g.words.length}${g.combo>=2 ? ' · 🔥 x'+g.combo : ''}`;
-    document.getElementById('whScore').textContent = `🏆 ${g.score}`;
-    document.getElementById('whPrompt').innerHTML = `<button class="ar-spk" id="whSpk">🔊</button><span class="txt">${g.kind==='hear' ? 'Nghe và đập đúng từ' : escHtml(w.viet)}<small>${g.kind==='hear' ? 'bấm 🔊 để nghe lại' : escHtml(w.meaning||'')}</small></span>`;
-    document.getElementById('whSpk').onclick = ()=> speak(w.word);
-    if(g.kind==='hear') arT(()=>speak(w.word), 200);
-    const opts = arSimilarOptions(w, 4);
-    const D = 6000; g.t0 = Date.now();
-    const bar = document.getElementById('whTime'); bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = `width ${D}ms linear`; bar.style.width = '0%';
-    // lịch trồi lên: từ đúng xuất hiện 2–3 lần, từ sai xen kẽ
-    const seq = shuffle([w, w, ...opts.filter(o=>o.word!==w.word), w, ...shuffle(opts.filter(o=>o.word!==w.word)).slice(0,2)]);
-    let k = 0;
-    const pop = ()=>{
-      if(g.dead || g.done || g.over || g.i>=g.words.length || !document.getElementById('wm0')) return;
-      const free = [0,1,2,3,4,5].filter(h=> !document.getElementById('wm'+h).classList.contains('up'));
-      if(free.length && k<seq.length){
-        const h = free[Math.floor(Math.random()*free.length)], m = document.getElementById('wm'+h), o = seq[k++];
-        m.dataset.word = o.word; m.className = 'wh-mole up'; m.innerHTML = `<span>${escHtml(o.word)}</span>`;
-        sfx('tap');
-        arT(()=>{ if(m.dataset.word===o.word) m.classList.remove('up'); }, 1500);
-      }
-      if(Date.now()-g.t0 < D-700) arT(pop, 520);
-    };
-    pop();
-    g.tm = arT(()=> endRound(false), D);
-  }
-  function whack(m){
-    const g = AR.g; if(!g || g.dead || g.over || !m.classList.contains('up')) return;
-    const w = g.words[g.i];
-    m.classList.add('hit'); arT(()=> m.classList.remove('up','hit'), 260);
-    if(m.dataset.word===w.word){
-      sfxBoom(); g.combo++; g.score += 10 + Math.min(g.combo-1,5)*2 + Math.max(0, Math.round((6000-(Date.now()-g.t0))/600));
-      endRound(true);
-    } else {
-      sfx('bad'); g.score = Math.max(0, g.score-5); g.combo = 0;
-      m.classList.add('wrong');
-      document.getElementById('whScore').textContent = `🏆 ${g.score}`;
-    }
-  }
-  function endRound(ok){
-    const g = AR.g; if(!g || g.over) return; g.over = true; clearTimeout(g.tm);
-    const w = g.words[g.i];
-    g.answered++; learnCredit(w, ok);
-    if(ok){ g.correct++; sfx('coin'); } else { g.combo = 0; g.miss.push(w); sfxBuzz(); }
-    document.querySelectorAll('.wh-mole').forEach(m=> m.classList.remove('up'));
-    const p = document.getElementById('whPrompt');
-    p.insertAdjacentHTML('beforeend', `<span class="wh-ans ${ok?'ok':'no'}">${ok ? '✔' : '✖'} ${escHtml(w.word)}</span>`);
-    speak(w.word);
-    arT(()=>{ g.i++; round(); }, ok ? 900 : 1700);
-  }
-  function finish(){
-    const g = AR.g; if(!g || g.done) return; g.done = true; clearTimeout(g.tm);
-    arFinish('whack', g.correct, Math.max(g.answered,1), g.miss, {line:`Đập trúng ${g.correct}/${g.answered} từ${g.ended ? ` (dừng ở ${g.answered}/${g.words.length})` : ''} · ${g.score} điểm`});
-  }
-}
-
 /* =================== 9. ĐỐ VUI TRUYỀN HÌNH (Gameshow quiz) =================== */
 function arShow(){
   arStage().innerHTML = `
     <div class="sh-intro">
       <div class="sh-host">${charSvg(avatarId())}</div>
       <div><h3>🎤 Chào mừng đến với “Vua Từ Vựng”!</h3>
-      <p>Mỗi câu có <b>15 giây</b>. Trả lời nhanh được thưởng nhiều điểm hơn. Em có 2 quyền trợ giúp <b>50:50</b> và 2 quyền <b>Nghe gợi ý</b>. Khán giả trường quay sẽ cổ vũ em!</p></div>
+      <p>Mỗi câu có <b>15 giây</b>. Trả lời nhanh được thưởng nhiều điểm hơn. Em có 3 quyền trợ giúp <b>50:50</b>, còn nút <b>Gợi ý</b> dùng được ở mọi câu. Khán giả trường quay sẽ cổ vũ em!</p></div>
     </div>
     <div class="ar-row"><button class="ar-btn big berry" id="arGo">🎬 Bắt đầu chương trình</button></div>`;
   document.getElementById('arGo').onclick = start;
   function start(){
-    const words = learnPick(arWords().length);
-    const kinds = ['en2vi','vi2en','hear2en','gap'];
-    const g = AR.g = {words, i:0, score:0, correct:0, answered:0, miss:[], ff:2, hint:2, streak:0,
-      qs: words.map((w,i)=>{ let k = kinds[i%kinds.length]; if(k==='gap' && !gapSentence(w)) k = 'en2vi'; const q = arQuestion(w, k==='gap' ? 'vi2en' : k, 4); q.kind2 = k; if(k==='gap') q.gap = gapSentence(w); return q; })};
+    const words = learnPick(Math.min(15, arWords().length)), L = arDefaultKind()==='hear2en';
+    const kinds = L ? ['hear2en','gap','en2vi','vi2en'] : ['gap','en2vi','vi2en','hear2en'];
+    const g = AR.g = {words, i:0, score:0, correct:0, answered:0, miss:[], ff:3, streak:0,
+      qs: words.map((w,i)=>{ let k = kinds[i%kinds.length]; if(k==='gap' && !gapSentence(w)) k = 'en2vi'; const q = arQuestion(w, k==='gap' ? 'vi2en' : k, 4); q.kind2 = k; if(k!=='hear2en') q.opts = shuffle([w, ...arNear(w,3)]); if(k==='gap') q.gap = gapSentence(w); return q; })};
     arStage().innerHTML = `
       <div class="ar-topbar"><span class="ar-q" id="shQ"></span><span class="ar-score" id="shScore">💰 0</span>${arEndBtn()}</div>
       <div class="sh-stage">
@@ -4002,7 +3512,7 @@ function arShow(){
         <div class="sh-clock"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="bg"/><circle cx="20" cy="20" r="17" class="fg" id="shArc"/></svg><span id="shSec">15</span></div>
         <div class="sh-q" id="shQText"></div>
         <div class="sh-opts" id="shOpts"></div>
-        <div class="ar-row sh-life"><button class="ar-btn ghost sm" id="sh50">½ 50:50 (<span id="sh50n">2</span>)</button><button class="ar-btn ghost sm" id="shHint">🔊 Nghe gợi ý (<span id="shHn">2</span>)</button></div>
+        <div class="ar-row sh-life"><button class="ar-btn ghost sm" id="sh50">½ 50:50 (<span id="sh50n">3</span>)</button><button class="ar-btn ghost sm" id="shHint">💡 Gợi ý</button></div>
         <div class="sh-msg" id="shMsg"></div>
       </div>`;
     arBindEnd(()=>{ g.ended = true; finish(); });
@@ -4018,8 +3528,8 @@ function arShow(){
     g.busy = false;
     document.getElementById('shQ').textContent = `Câu ${g.i+1}/${g.qs.length}`;
     document.getElementById('shScore').textContent = `💰 ${g.score}`;
-    document.getElementById('sh50n').textContent = g.ff; document.getElementById('shHn').textContent = g.hint;
-    document.getElementById('sh50').disabled = g.ff<=0; document.getElementById('shHint').disabled = g.hint<=0;
+    document.getElementById('sh50n').textContent = g.ff;
+    document.getElementById('sh50').disabled = g.ff<=0; document.getElementById('shHint').disabled = false;
     const t = q.kind2==='gap' ? `Chọn từ điền vào chỗ trống:<div class="sh-gap">${q.gap.replace(/<button[\s\S]*$/,'')}</div>`
       : q.kind2==='hear2en' ? `🎧 Nghe và chọn đúng từ em nghe được`
       : q.kind2==='en2vi' ? `“<b>${escHtml(q.w.word)}</b>” nghĩa là gì?`
@@ -4048,9 +3558,8 @@ function arShow(){
     sfxWhoosh();
   }
   function hint(){
-    const g = AR.g; if(!g || g.busy || g.hint<=0) return;
-    g.hint--; document.getElementById('shHn').textContent = g.hint; document.getElementById('shHint').disabled = g.hint<=0;
-    const q = g.qs[g.i]; speakRate(q.w.example || q.w.word);
+    const g = AR.g; if(!g || g.busy) return; document.getElementById('shHint').disabled = true;
+    const q = g.qs[g.i], m = document.getElementById('shMsg'); m.className = 'sh-msg'; m.textContent = '💡 ' + (q.kind2==='en2vi' ? q.w.example : q.kind2==='vi2en' ? q.w.meaning : `Nghĩa: ${q.w.viet}`); if(q.kind2==='en2vi') speakRate(q.w.example);
   }
   function answer(i){
     const g = AR.g; if(!g || g.busy) return; g.busy = true; clearTimeout(g.tm);
@@ -4065,8 +3574,10 @@ function arShow(){
       if(ok){ g.correct++; g.streak++; const pts = 100 + g.left*10 + (g.streak>=3 ? 50 : 0); g.score += pts; sfxDing(); sfxApplause(1.1, 0.5); if(g.streak>=3) sfxCheer(); msg.innerHTML = `🎉 Chính xác! +${pts} điểm${g.streak>=3 ? ' · chuỗi '+g.streak+' câu đúng!' : ''}`; msg.className = 'sh-msg ok'; }
       else { g.streak = 0; g.miss.push(q.w); sfxBuzz(); msg.innerHTML = `${i<0 ? '⏰ Hết giờ!' : '❌ Chưa đúng!'} Đáp án: <b>${escHtml(q.w.word)}</b> — ${escHtml(q.w.viet)}`; msg.className = 'sh-msg bad'; }
       document.getElementById('shScore').textContent = `💰 ${g.score}`;
-      speak(q.w.word);
-      arT(()=>{ g.i++; ask(); }, ok ? 1500 : 2300);
+      /* câu điền từ: đọc lại cả câu rồi mới sang câu sau */
+      const go = ()=>{ if(g.dead || g.i!==at) return; g.i++; ask(); }, at = g.i;
+      if(q.kind2==='gap'){ document.querySelector('#shQText .gap').textContent = q.w.word; const full = document.querySelector('#shQText .sh-gap').textContent.trim(); ttsPlay([{t:full}], {end:()=> arT(go, 500)}); arT(go, 9000); }
+      else { speak(q.w.word); arT(go, ok ? 1500 : 2300); }
     }, 600);
   }
   function finish(){

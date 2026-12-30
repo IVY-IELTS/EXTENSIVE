@@ -96,3 +96,8 @@ dialog label{display:block;font-weight:600;margin:12px 0}dialog input,dialog tex
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:10px 20px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}#toast.on{opacity:1}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding:24px 22px}.btns{margin-left:0}.les section,.les details{padding:16px}.uh{padding:14px 16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* đáp án Task 2 */
+.kr{margin-top:14px;align-items:center}.kr .btn{padding:7px 16px}.kq{display:inline-block;margin:4px 0 4px 6px;padding:3px 10px;border-radius:9px;font-size:15px;line-height:1.45;background:#F2EFEC}.kq b{font-weight:700}.kq.ok{background:var(--oks);color:var(--ok);font-weight:700}.kq.no{background:#FFEBDD;color:#8A2E00}textarea+.kq,.w1+.kq{display:block;margin-left:0}
+.les input.kok,.les textarea.kok{border-color:var(--ok)}.les input.kno,.les textarea.kno{border-color:#C24100}
+@media(max-width:640px){.les table.two{min-width:0}.les table.two textarea{min-width:0;width:100%}}
