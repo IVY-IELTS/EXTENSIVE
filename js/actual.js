@@ -6,7 +6,9 @@ const AT_LV = {
   listening:[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[3,2],[1,1],[0,0]],
   reading:[[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[3,2],[1,1],[0,0]]
 };
-const AT_NAME = {listening:'Listening', reading:'Reading'};
+const AT_NAME = {listening:'Listening', reading:'Reading'}, AT_SKS = ['listening','reading'];
+const atOf = sk=> EX_ACTUAL.filter(t=>t[sk]), atTitle = (t,sk)=> AT_NAME[sk]+' '+t.title;
+let atTab = 'listening';
 const atBand = (sk, n)=> AT_LV[sk].find(x=> n>=x[0])[1];
 const atNorm = s=> String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[-–—]/g,' ').replace(/[.,;:!?]+(?=\s|$)/g,'').replace(/\s+/g,' ').trim();
 function atOk(ans, keys){
@@ -27,8 +29,7 @@ NAV_SKILLS.pre.push({id:'actual', label:'Actual Test', icon:'🎯'});
     const row = document.querySelector('#levelNav .nav-row'), b = row && row.querySelector('[data-skill="actual"]');
     if(!b) return;
     row.appendChild(b);
-    b.querySelector('small').textContent = EX_ACTUAL.length+' đề';
-    const vt = row.querySelector('[data-skill="vtest"] small'); if(vt) vt.textContent = TOPICS.length+' unit';
+    b.querySelector('small').textContent = AT_SKS.reduce((n,k)=> n+atOf(k).length, 0)+' đề';
     if(navSel.skill!=='actual') return;
     document.getElementById('topicIntroEyebrow').textContent = 'Chọn đề';
     document.getElementById('topicIntroTitle').textContent = 'Actual Test · Listening và Reading';
@@ -41,20 +42,23 @@ NAV_SKILLS.pre.push({id:'actual', label:'Actual Test', icon:'🎯'});
     if(!at) return _grid();
     renderLevelNav();
     document.getElementById('reviewBanner').innerHTML = '';
-    grid.innerHTML = EX_ACTUAL.map(t=>`<div class="at-card"><div class="at-card-h"><h3>${escHtml(t.title)}</h3><span>${escHtml(t.note||'')}</span></div><div class="at-pair">${
-      ['listening','reading'].map(sk=>{
-        const r = (state.actual||{})[atKey(t.id,sk)], d = currentStudent && storage.get(atDraftKey(t.id,sk));
-        return `<div class="at-sk"><b>${sk==='listening'?'🎧':'📖'} ${AT_NAME[sk]}</b><small>40 câu · ${t[sk].min} phút</small>
+    if(!AT_SKS.includes(storage.get('at_tab'))) storage.set('at_tab', 'listening');
+    atTab = storage.get('at_tab');
+    grid.innerHTML = `<div class="at-tabs" role="tablist">${AT_SKS.map(sk=>`<button role="tab" aria-selected="${sk===atTab}" data-tab="${sk}">${sk==='listening'?'🎧':'📖'} ${AT_NAME[sk]} <small>${atOf(sk).length} đề</small></button>`).join('')}</div><div class="at-cards">${
+      atOf(atTab).map(t=>{
+        const sk = atTab, r = (state.actual||{})[atKey(t.id,sk)], d = currentStudent && storage.get(atDraftKey(t.id,sk));
+        return `<div class="at-sk"><b>${escHtml(atTitle(t,sk))}</b><small>${t.note?escHtml(t.note)+' · ':''}40 câu · ${t[sk].min} phút</small>
           ${r ? `<p>Lần gần nhất: <b>${r.last.c}/40</b>, band <b>${r.last.b.toFixed(1)}</b>${r.n>1?`<br>Cao nhất: ${r.best.c}/40, band ${r.best.b.toFixed(1)}`:''}</p>` : `<p>${d?'Em đang làm dở.':'Em chưa làm bài này.'}</p>`}
           <div class="at-acts"><button class="pg-btn go" data-go="${t.id}|${sk}">${d?'Làm tiếp':r?'Làm lại':'Vào thi'}</button>${r?`<button class="pg-btn" data-res="${t.id}|${sk}">Xem kết quả</button>`:''}</div></div>`;
-      }).join('')}</div></div>`).join('');
+      }).join('')}</div>`;
+    grid.querySelectorAll('[data-tab]').forEach(b=> b.onclick = ()=>{ storage.set('at_tab', b.dataset.tab); renderTopicGrid(); });
     grid.querySelectorAll('[data-go]').forEach(b=> b.onclick = ()=> requireLogin(()=> atOpen(...b.dataset.go.split('|'))));
     grid.querySelectorAll('[data-res]').forEach(b=> b.onclick = ()=> requireLogin(()=>{ const [id,sk] = b.dataset.res.split('|'); atResult(id, sk, state.actual[atKey(id,sk)].last); }));
   };
   /* báo cáo nộp cho cô */
   const lines = ()=> EX_ACTUAL.flatMap(t=> ['listening','reading'].map(sk=>{
     const r = (state.actual||{})[atKey(t.id,sk)];
-    return r ? `${t.title} ${AT_NAME[sk]}: lần đầu ${r.first.c}/40 (band ${r.first.b.toFixed(1)}), gần nhất ${r.last.c}/40 (band ${r.last.b.toFixed(1)}), ${r.n} lượt` : null;
+    return r ? `${atTitle(t,sk)}: lần đầu ${r.first.c}/40 (band ${r.first.b.toFixed(1)}), gần nhất ${r.last.c}/40 (band ${r.last.b.toFixed(1)}), ${r.n} lượt` : null;
   })).filter(Boolean);
   const _txt = reportText;
   reportText = r=>{ const L = lines(); return _txt(r) + (L.length ? '\n— Actual Test —\n'+L.map(x=>'• '+x).join('\n') : ''); };
@@ -92,20 +96,23 @@ const AT_I = {
 function atOpen(id, sk){
   clearAllTimers();
   const t = EX_ACTUAL.find(x=>x.id===id), S = t[sk], d = storage.get(atDraftKey(id,sk));
-  AT = {id, sk, t, S, a:(d&&d.a)||{}, mk:(d&&d.mk)||{}, left:d?d.left:S.min*60, pos:d?d.pos||0:0, part:d?d.part||0:0, cur:d?d.cur||1:1, run:false, alert:true, fs:1, fin:false};
+  AT = {id, sk, t, S, a:(d&&d.a)||{}, mk:(d&&d.mk)||{}, left:d?d.left:S.min*60, pos:d?d.pos||0:0, part:d?d.part||0:0, cur:d?d.cur||1:1, hl:(d&&d.hl)||[], run:false, alert:true, fs:1, fin:false};
   AT.ranges = S.parts.map(p=> [p.groups[0].r[0], p.groups[p.groups.length-1].r[1]]);
   atShell().innerHTML = `
   <header class="at-top"><div class="at-logo"><span>IVY</span>IELTS</div>
-    <div class="at-ttl"><b>${AT_NAME[sk]} - ${escHtml(t.title)}</b><div>${S.audio?`<button class="at-pill" id="atVol">${AT_I.vol} Audio player</button>`:''}<span id="atLeft"></span></div></div>
+    <div class="at-ttl"><b>${escHtml(atTitle(t,sk))}</b><div>${S.audio?`<button class="at-pill" id="atVol">${AT_I.vol} Audio player</button>`:''}<span id="atLeft"></span></div></div>
     <div class="at-ic"><span id="atNet" title="Kết nối mạng">${AT_I.wifi}</span><button id="atBell" title="Nhắc khi còn 10 phút và 5 phút" aria-label="Nhắc giờ">${AT_I.bell}</button><button id="atMenu" title="Menu" aria-label="Menu">${AT_I.menu}</button></div>
     <div class="at-pop" id="atPop" hidden></div></header>
   <main class="at-main" id="atMain"></main>
   <div class="at-arr"><button id="atPrev" aria-label="Câu trước">←</button><button id="atNext" aria-label="Câu sau">→</button></div>
   <footer class="at-bot" id="atBot"></footer>
+  <aside class="at-nt" id="atNt" aria-label="Note" hidden></aside>
   <div class="at-over" id="atOver"></div>`;
+  document.getElementById('at').classList.remove('nt','nohl');
   atEl('#atPrev').onclick = ()=> atStep(-1); atEl('#atNext').onclick = ()=> atStep(1);
   atEl('#atBell').onclick = ()=>{ AT.alert = !AT.alert; atEl('#atBell').classList.toggle('off', !AT.alert); atSay(AT.alert?'Đã bật nhắc giờ.':'Đã tắt nhắc giờ.'); };
   atEl('#atMenu').onclick = ()=> atPop('menu'); if(S.audio) atEl('#atVol').onclick = ()=> atPop('vol');
+  atHlOn(atEl('#atMain'));
   atEl('#atMain').addEventListener('focusin', e=>{ const q = e.target.closest('[data-n]'); if(q && AT) atCur(+q.dataset.n); });
   atPart(AT.part); atTick(true);
   window.addEventListener('keydown', atKeys);
@@ -136,13 +143,14 @@ function atTick(first){
   const n = atEl('#atNet'); if(n) n.classList.toggle('off', navigator.onLine===false);
   if(AT.run && AT.left<=0) atSubmit();
 }
-function atSave(){ if(!AT || AT.fin) return; storage.set(atDraftKey(AT.id,AT.sk), {a:AT.a, mk:AT.mk, left:AT.left, pos:AT.au?AT.au.currentTime||AT.pos:0, part:AT.part, cur:AT.cur}); }
+function atSave(){ if(!AT || AT.fin) return; storage.set(atDraftKey(AT.id,AT.sk), {a:AT.a, mk:AT.mk, hl:AT.hl, left:AT.left, pos:AT.au?AT.au.currentTime||AT.pos:0, part:AT.part, cur:AT.cur}); }
 function atSay(s){ let e = atEl('.at-say'); if(e) e.remove(); e = document.createElement('div'); e.className = 'at-say'; e.setAttribute('role','status'); e.textContent = s; document.getElementById('at').appendChild(e); setTimeout(()=>e.remove(), 3500); }
 function atPop(k){
   const p = atEl('#atPop'); if(!p.hidden && p.dataset.k===k){ p.hidden = true; return; }
   p.dataset.k = k; p.hidden = false; p.classList.toggle('l', k==='vol');
   if(k==='vol'){ p.innerHTML = `<label>Âm lượng<input type="range" min="0" max="1" step=".05" value="${AT.au.volume}"></label>`; p.querySelector('input').oninput = e=> AT.au.volume = +e.target.value; return; }
-  p.innerHTML = `<p>Cỡ chữ</p><div class="at-fs">${[['A',1],['A',1.15],['A',1.3]].map((x,i)=>`<button data-f="${x[1]}" style="font-size:${14+i*4}px" class="${AT.fs===x[1]?'on':''}" aria-label="Cỡ chữ ${i+1}">A</button>`).join('')}</div><button data-x="1">Lưu bài và thoát</button>`;
+  p.innerHTML = `<p>Cỡ chữ</p><div class="at-fs">${[['A',1],['A',1.15],['A',1.3]].map((x,i)=>`<button data-f="${x[1]}" style="font-size:${14+i*4}px" class="${AT.fs===x[1]?'on':''}" aria-label="Cỡ chữ ${i+1}">A</button>`).join('')}</div><button data-nt="1">Ghi chú (${AT.hl.filter(h=>h.t==='n').length})</button><button data-x="1">Lưu bài và thoát</button>`;
+  p.querySelector('[data-nt]').onclick = ()=>{ p.hidden = true; atNotes(); };
   p.querySelectorAll('[data-f]').forEach(b=> b.onclick = ()=>{ AT.fs = +b.dataset.f; atEl('#atMain').style.setProperty('--fs', AT.fs); p.hidden = true; });
   p.querySelector('[data-x]').onclick = ()=>{ atSave(); atClose(); };
 }
@@ -171,7 +179,7 @@ function atPart(i, n){
   m.innerHTML = `<div class="at-ban"><b>Part ${i+1}</b><span>${AT.sk==='listening'?'Listen':'Read the text'} and answer questions ${a}–${b}</span></div>${P.pass
     ? `<div class="at-split" id="atSplit"><article class="at-pass" id="atPass" tabindex="0"><h2>${escHtml(P.title)}</h2>${P.pass}</article><div class="at-div" id="atDiv" role="separator" aria-label="Kéo để đổi độ rộng"><i>↔</i></div><div class="at-qs" id="atQs">${body}</div></div>`
     : `<div class="at-qs one" id="atQs">${body}</div>`}`;
-  atBind(P); atDrops(P); atMarks();
+  atBind(P); atDrops(P); atMarks(); atTipOff(); atPaint();
   if(P.pass) atDivider();
   atBot();
 }
@@ -237,8 +245,9 @@ function atStep(d){
   if(n>40) return atEnd(); if(n<1) return;
   atJump(atHead(n)[0]);
 }
-function atKeys(e){ if(e.key==='Escape'){ const p = atEl('#atPop'); if(p) p.hidden = true; } }
+function atKeys(e){ if(e.key==='Escape'){ atTipOff(); const p = atEl('#atPop'); if(p) p.hidden = true; } }
 function atEnd(){
+  atTipOff();
   AT.sub = true; let left = 0; for(let n=1;n<=40;n++) if(!atDone(n)) left++;
   atEl('#atMain').innerHTML = `<div class="at-end"><span>Click next to continue</span><button id="atGo">➤ Next</button></div><p class="at-endn">${left?`Em còn ${left} câu chưa trả lời.`:'Em đã trả lời đủ 40 câu.'} Bấm Next để nộp bài, hoặc bấm một Part ở dưới để xem lại.</p>`;
   atEl('#atGo').onclick = atSubmit; atBot();
@@ -251,6 +260,103 @@ function atDivider(){
       const w = col ? (v.clientY-r.top)/r.height : (v.clientX-r.left)/r.width; AT.sp = Math.min(.75, Math.max(.25, w))*100+'%'; s.style.setProperty('--w', AT.sp); };
     d.onpointerup = d.onpointercancel = ()=>{ d.onpointermove = null; }; };
 }
+/* ---------- Note và Highlight ----------
+   AT.hl: {id, p: part, r: 'p' bài đọc | 'q' câu hỏi, s, e: vị trí chữ, t: 'h' highlight | 'n' note, q: đoạn đã chọn, x: ghi chú} */
+const AT_N = {
+  note:'<svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4.5V17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><g fill="#fff"><circle cx="7.5" cy="10" r="1.4"/><circle cx="12" cy="10" r="1.4"/><circle cx="16.5" cy="10" r="1.4"/></g></svg>',
+  hl:'<svg viewBox="0 0 24 24"><path d="m15.6 2.6 4.8 3.7-7.7 10-4.8-3.7zM7 13.8l4.6 3.5-1.3 1.7-2.4-.2-1.2 1.7H2.6l3-3.9-.1-1zM14 19h8v1.6h-9z"/></svg>',
+  bin:'<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M3 6h18M8.5 6V3h7v3M5 6l1 15h12l1-15M10 10.5v6M14 10.5v6"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+};
+const atRoot = r=> atEl(r==='p'?'#atPass':'#atQs');
+/* các đoạn chữ của một khung, bỏ qua nút bấm vì chữ trong nút thay đổi khi làm bài */
+function atTexts(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode:n=> n.parentElement.closest('button,svg') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT}), L = [];
+  let at = 0; while(w.nextNode()){ const n = w.currentNode; L.push({n, s:at, e:at+=n.data.length}); } return L;
+}
+function atPaint(){
+  if(!AT) return;
+  ['p','q'].forEach(r=>{
+    const root = atRoot(r); if(!root) return;
+    root.querySelectorAll('mark.at-hl').forEach(m=>{ const p = m.parentNode; while(m.firstChild) p.insertBefore(m.firstChild, m); m.remove(); p.normalize(); });
+    AT.hl.filter(h=>h.p===AT.part && h.r===r).sort((a,b)=> (b.e-b.s)-(a.e-a.s)).forEach(h=> atTexts(root).forEach(x=>{
+      const a = Math.max(h.s, x.s)-x.s, b = Math.min(h.e, x.e)-x.s; if(a>=b) return;
+      if(!x.n.data.trim() && x.n.parentElement.matches('table,thead,tbody,tr,ul,ol,div,section,fieldset,article')) return;
+      const g = document.createRange(); g.setStart(x.n, a); g.setEnd(x.n, b);
+      const m = document.createElement('mark'); m.className = 'at-hl '+h.t; m.dataset.h = h.id; g.surroundContents(m);
+    }));
+  });
+}
+/* đoạn đang bôi đen, tính theo vị trí chữ trong khung */
+function atPicked(){
+  const S = getSelection(); if(!AT || !AT.run || AT.fin || !S.rangeCount || S.isCollapsed) return null;
+  const g = S.getRangeAt(0), k = ['p','q'].find(r=>{ const x = atRoot(r); return x && x.contains(g.startContainer); }) || ['p','q'].find(r=>{ const x = atRoot(r); return x && x.contains(g.endContainer); });
+  if(!k) return null;
+  let s = -1, e = -1, q = '', prev = null;
+  atTexts(atRoot(k)).forEach(x=>{
+    if(!g.intersectsNode(x.n)) return;
+    const a = x.n===g.startContainer ? g.startOffset : 0, b = x.n===g.endContainer ? g.endOffset : x.n.data.length; if(a>=b) return;
+    if(s<0) s = x.s+a; e = x.s+b;
+    const bl = x.n.parentElement.closest('p,li,h2,h4,h5,label,legend,th,td'); q += (prev && bl!==prev ? ' ' : '')+x.n.data.slice(a,b); prev = bl;
+  });
+  if(s<0 || !q.trim()) return null;
+  s += q.length-q.trimStart().length; e -= q.length-q.trimEnd().length;
+  return e>s ? {r:k, s, e, q:q.replace(/\s+/g,' ').trim(), box:[...g.getClientRects()].filter(b=>b.width>1)} : null;
+}
+function atTipOff(){ const t = atEl('.at-tip'); if(t) t.remove(); }
+function atTip(html, box, below){
+  atTipOff(); if(!box.length) return null;
+  const t = document.createElement('div'); t.className = 'at-tip'; t.innerHTML = html; document.getElementById('at').appendChild(t);
+  t.onmousedown = e=> e.preventDefault();
+  const f = box[0], l = box[box.length-1], w = t.offsetWidth, h = t.offsetHeight, dn = (below && l.bottom+h+14<innerHeight) || f.top-h-12<4, b = dn ? l : f;
+  const cx = Math.min(Math.max(b.left+Math.min(b.width/2, 90), 8), innerWidth-8), x = Math.min(Math.max(cx-w/2, 6), innerWidth-w-6);
+  t.classList.toggle('dn', dn); t.style.left = x+'px'; t.style.top = Math.min(dn ? b.bottom+12 : b.top-h-12, innerHeight-h-6)+'px'; t.style.setProperty('--x', Math.min(Math.max(cx-x, 14), w-14)+'px');
+  return t;
+}
+let atTouch = false, atDown = false, atSelT = 0;
+function atSelShow(){
+  if(!AT || atDown) return;
+  const c = atPicked(); if(!c){ const t = atEl('.at-tip'); if(t && !t.dataset.clr) t.remove(); return; }
+  const t = atTip(`<button data-k="n">${AT_N.note}Note</button><button data-k="h">${AT_N.hl}Highlight</button>`, c.box, atTouch); if(!t) return;
+  t.querySelectorAll('button').forEach(b=> b.onclick = ()=> atAdd(c, b.dataset.k));
+}
+document.addEventListener('pointerdown', e=>{ if(!AT) return; atTouch = e.pointerType!=='mouse'; if(!atTouch && e.target.closest('#atMain')) atDown = true; if(!e.target.closest('.at-tip')) atTipOff(); }, true);
+['pointerup','pointercancel'].forEach(k=> document.addEventListener(k, ()=>{ if(!atDown) return; atDown = false; clearTimeout(atSelT); atSelT = setTimeout(atSelShow, 10); }, true));
+document.addEventListener('selectionchange', ()=>{ if(!AT || atDown) return; clearTimeout(atSelT); atSelT = setTimeout(atSelShow, 280); });
+function atHlOn(m){
+  m.addEventListener('scroll', atTipOff, true);
+  m.addEventListener('click', e=>{
+    if(!getSelection().isCollapsed && e.target.closest('label') && !e.target.matches('input')){ e.preventDefault(); return; }  /* bôi đen trong đáp án thì không chọn đáp án */
+    const k = getSelection().isCollapsed && e.target.closest('mark.at-hl'); if(!k || document.getElementById('at').classList.contains('nohl')) return;
+    const h = AT.hl.find(x=> x.id===+k.dataset.h); if(!h) return;
+    e.preventDefault();
+    if(h.t==='n') return atNotes(h.id);
+    const box = [...k.getClientRects()], hit = box.filter(b=> e.clientY>=b.top-2 && e.clientY<=b.bottom+2), t = atTip(`<button data-k="c">${AT_N.bin}<span>Clear<br>highlight</span></button>`, hit.length?hit:box, false);
+    if(t){ t.dataset.clr = 1; t.querySelector('button').onclick = ()=>{ AT.hl = AT.hl.filter(x=>x!==h); atTipOff(); atPaint(); atSave(); }; }
+  });
+}
+function atAdd(c, t){
+  const h = {id:AT.hl.reduce((m,x)=>Math.max(m,x.id),0)+1, p:AT.part, r:c.r, s:c.s, e:c.e, t, q:c.q.slice(0,300)};
+  if(t==='h'){ AT.hl = AT.hl.filter(x=>{ if(x.t!=='h' || x.p!==h.p || x.r!==h.r || x.e<h.s || x.s>h.e) return true; h.s = Math.min(h.s, x.s); h.e = Math.max(h.e, x.e); return false; }); } else h.x = '';
+  AT.hl.push(h); getSelection().removeAllRanges(); atTipOff(); atPaint(); atSave(); if(t==='n') atNotes(h.id);
+}
+function atNotes(id){
+  const box = atEl('#atNt'), root = document.getElementById('at'); root.classList.add('nt'); root.classList.remove('nohl'); box.hidden = false;
+  const L = AT.hl.filter(h=>h.t==='n').sort((a,b)=> a.p-b.p || (a.r<b.r?-1:a.r>b.r?1:a.s-b.s));
+  box.innerHTML = `<div class="at-nth"><b>Note</b><button data-e aria-label="Ẩn hoặc hiện chỗ đã đánh dấu" title="Ẩn hoặc hiện chỗ đã đánh dấu" aria-pressed="false">${AT_N.eye}</button><button data-c aria-label="Đóng" title="Đóng">✕</button></div><div class="at-ntl">${L.length?'':'<p class="mut">Em chưa có ghi chú nào. Bôi đen chữ trong bài rồi chọn Note.</p>'}${L.map(h=>`<div class="at-nti" data-i="${h.id}"><button class="q" title="Đến chỗ này trong bài"><b>Part ${h.p+1}</b><span>${escHtml(h.q)}</span></button><textarea aria-label="Ghi chú" rows="3">${escHtml(h.x||'')}</textarea><button class="d">DELETE</button></div>`).join('')}</div>`;
+  box.querySelector('[data-c]').onclick = atNotesOff;
+  box.querySelector('[data-e]').onclick = e=>{ const o = root.classList.toggle('nohl'); e.currentTarget.setAttribute('aria-pressed', o); };
+  box.querySelectorAll('.at-nti').forEach(d=>{
+    const h = L.find(x=>x.id===+d.dataset.i), a = d.querySelector('textarea');
+    a.oninput = ()=>{ h.x = a.value; atSave(); };
+    d.querySelector('.d').onclick = ()=>{ AT.hl = AT.hl.filter(x=>x!==h); atPaint(); atSave(); atNotes(); };
+    d.querySelector('.q').onclick = ()=>{ if(AT.part!==h.p || AT.sub) atPart(h.p); const m = atEl(`mark[data-h="${h.id}"]`); if(m) m.scrollIntoView({block:'center'}); };
+    if(h.id===id){ d.scrollIntoView({block:'nearest'}); a.focus({preventScroll:true}); }
+  });
+}
+/* đóng khung thì bỏ các ghi chú còn trống */
+function atNotesOff(){ const n = AT.hl.length; AT.hl = AT.hl.filter(h=> h.t!=='n' || (h.x||'').trim()); if(AT.hl.length!==n){ atPaint(); atSave(); } atEl('#atNt').hidden = true; document.getElementById('at').classList.remove('nt','nohl'); }
+
 /* ---------- Chấm bài ---------- */
 function atGrade(S, a){
   const r = {};
@@ -283,9 +389,9 @@ function atResult(id, sk, res){
   const ty = {}; S.parts.forEach(p=> p.groups.forEach(g=>{ const o = ty[g.t] = ty[g.t]||[0,0,0,0]; for(let n=g.r[0];n<=g.r[1];n++){ o[0]++; o[r[n]===1?1:r[n]===0?2:3]++; } }));
   const show = (g,n,v)=>{ if(!v) return ''; if(g.k==='mcq') return g.val ? v : (()=>{ const o = g.items.find(q=>q.n===n).o['ABCDEFGHI'.indexOf(v)]; return `${v}. ${o}`; })(); if(g.k==='many') return `${v}. ${g.o['ABCDEFGHI'.indexOf(v)]}`; if(g.k==='drag') return (g.opts.find(o=>o[0]===v)||['',v])[1]; return v; };
   const ring = 2*Math.PI*52, seg = (n,off,c)=> n?`<circle cx="60" cy="60" r="52" stroke="${c}" stroke-dasharray="${ring*n/40} ${ring}" stroke-dashoffset="${-ring*off/40}"/>`:'';
-  const el = atShell();
+  const el = atShell(); el.classList.remove('nt','nohl');
   el.innerHTML = `<div class="at-res"><div class="at-res-in">
-    <div class="at-res-top"><button class="pg-btn" id="atHome">← Trang chủ</button><h1>${AT_NAME[sk]} - ${escHtml(t.title)}</h1></div>
+    <div class="at-res-top"><button class="pg-btn" id="atHome">← Trang chủ</button><h1>${escHtml(atTitle(t,sk))}</h1></div>
     <div class="at-r1"><div class="at-rl"><div class="at-msg"><img src="pics/${res.b>=5.5?'trophy':'books'}.webp" alt="" onerror="this.remove()"><p>${atMsg(res.b)}</p></div>
       <div class="at-band"><span>Band Score:</span><b>${res.b.toFixed(1)}</b><small>Band ước tính theo bảng quy đổi thông dụng</small></div></div>
       <div class="at-kq"><div class="at-kqh"><h2>Kết quả làm bài</h2><p>Thời gian làm bài<b>${atTime(res.t)}</b></p></div>

@@ -1342,9 +1342,6 @@ body.rt-lock .rt-run .rt-in{-webkit-user-select:text;user-select:text;}
 .rt-rm{margin-top:4px;color:#2E5B45;}
 .rt-to{background:#B3261E;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;}
 .rt-card.test{border-color:#E9B949;background:linear-gradient(180deg,#FFF8E6,#fff);}
-#topicGrid.rt-hub-grid{display:block;}
-.rt-hub-sec{margin:0 0 22px;}
-.rt-hub-sec h3{margin:0 0 10px;color:#1F3A5F;font-size:20px;}
 .rt-def{margin-top:8px;padding:10px 14px;background:#FFF8E6;border-left:4px solid #E9B949;border-radius:8px;font-weight:500;font-style:italic;}
 /* khoá bài */
 .rt-card.locked{opacity:.75;background:#F4F5F7;}

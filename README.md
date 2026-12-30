@@ -25,5 +25,7 @@ Trong file bài tập, `⟦0⟧` là ô trả lời số 0 và đáp án nằm �
 - Đáp án nằm trong các file dữ liệu để web tự chấm, nên người rành kỹ thuật có thể xem được.
 - Audio Listening phát từ Google Drive, cần giữ chế độ chia sẻ công khai. Audio Reading nằm trong `audio/`.
 - Muốn chạy thử trên máy: `python3 -m http.server` rồi mở `http://localhost:8000` (mở thẳng file sẽ không tải được bài Pre, Post).
-- Game: `js/games.js` là đường chơi và cách chơi từng game, `js/village.js` dựng cảnh 3D (three.js, giấy phép MIT, để sẵn trong `js/vendor/`), `img/game/` là hình các chặng. Thứ tự các chặng ở `RM_ORDER`. Mỗi lượt chơi trộn hai bộ bài `m1` và `m2` trong `js/games-data.js`. Audio cho game nằm ở `audio/goc/`; câu không có mốc `at` thì trình duyệt đọc.
+- Game: `js/village.js` dựng làng 3D (three.js, giấy phép MIT, để sẵn trong `js/vendor/`), `js/games.js` là cách chơi. Audio gốc cắt cho game nằm ở `audio/goc/`; câu không có mốc `at` thì đọc bằng giọng máy.
+- Trong `js/games-data.js`, `m1` là Màn 1 (dựa trên student book), `m2` là Màn 2 (nội dung viết thêm).
 - Hình minh hoạ: Fluent Emoji 3D (Microsoft, giấy phép MIT).
+- Actual Test: mỗi đề là một phần tử trong `js/actual-data.js`, có `listening`, `reading` hoặc cả hai. Tên hiện trên web là tên kỹ năng ghép với `title`, ví dụ `Actual Test 2` thành Listening Actual Test 2 và Reading Actual Test 2. Note và highlight lưu cùng bài đang làm dở, nộp bài thì xoá.

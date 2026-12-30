@@ -406,50 +406,9 @@ function rtSummary(){
   return out;
 }
 
-/* ---------- mục Vocabulary Test trên trang chính, chia theo kỹ năng ---------- */
-const RT_HUB_SKILLS = [{id:'listening', label:'Listening', icon:'🎧'}, {id:'reading', label:'Reading', icon:'📖'}, {id:'speaking', label:'Speaking', icon:'🎙️'}, {id:'writing', label:'Writing Task 1', icon:'📊'}];
-function rtRenderHub(){
-  const grid = document.getElementById('topicGrid'); if(!grid) return;
-  const h = document.getElementById('topicIntroTitle'), p = document.getElementById('topicIntroDesc'), e = document.getElementById('topicIntroEyebrow');
-  if(e) e.textContent = 'Kiểm tra từ vựng';
-  if(h) h.textContent = 'Vocabulary Test · Extensive';
-  if(p) p.textContent = 'Bài kiểm tra từ vựng của từng unit, chia theo kỹ năng. Mỗi bài có số câu bằng khoảng 80% số từ của unit, gồm điền từ vào câu và chọn từ theo định nghĩa. Mỗi câu có giờ riêng, web tự chấm theo thang điểm 10. Lần làm đầu tiên được ghi vào bảng kết quả.';
-  grid.classList.add('rt-hub-grid');
-  grid.innerHTML = RT_HUB_SKILLS.map(sk=>{
-    const ts = TOPICS.filter(t=>t.level==='pre' && t.skill===sk.id && rtData(t.id,'test').length);
-    if(!ts.length) return '';
-    return `<div class="rt-hub-sec"><h3>${sk.icon} ${sk.label}</h3><div class="rt-cards">${ts.map(t=>{
-      const p = rtData(t.id,'test')[0], st = rtStore(t.id,'test',p.id), f = st && st.first;
-      const items = rtFlat(p), est = Math.round(items.reduce((a,it)=>a+rtItemTime(it),0)/60);
-      return `<div class="rt-card test${f?' done':''}" data-tid="${t.id}">
-        <div class="rt-card-t">Unit ${t.unit} · ${escHtml(t.name)}</div>
-        <div class="rt-card-m">${items.length} câu · ~${est} phút</div>
-        ${f ? `<div class="rt-card-s">Lần đầu: <b>${rtTen(f,p)}/10</b> (${f.sc}/${f.tot} câu)${f.viol?` · <span class="rt-bad">rời trang ${f.viol} lần</span>`:''}</div>` : '<div class="rt-card-s muted">Chưa làm</div>'}
-        <button class="ar-btn${f?' ghost':''}">${f ? '↻ Luyện lại' : '▶ Làm bài'}</button></div>`; }).join('')}</div></div>`;
-  }).join('');
-  grid.querySelectorAll('.rt-card[data-tid]').forEach(c=> c.querySelector('button').onclick = (ev)=>{
-    ev.stopPropagation();
-    const tid = c.dataset.tid;
-    const go = ()=>{ openTopic(tid); const b = document.querySelector('nav.sections button[data-panel="testread"]'); if(b){ b.click(); rtConfirm('test','vt'); } };
-    if(typeof requireLogin==='function') requireLogin(go, 'Đăng nhập để làm bài Vocabulary Test'); else go();
-  });
-}
-
 /* ---------- gắn vào web ---------- */
 (function(){
   rtSetupTabs();
-  if(typeof NAV_SKILLS!=='undefined' && !NAV_SKILLS.pre.some(s=>s.id==='vtest')){
-    NAV_SKILLS.pre.push({id:'vtest', label:'Vocabulary Test', icon:'🧪'});
-    try{ const sv = storage.get('nav'); if(sv && sv.level==='pre' && sv.skill==='vtest') navSel = sv; }catch(e){}
-  }
-  const _grid = renderTopicGrid;
-  renderTopicGrid = function(){
-    const g = document.getElementById('topicGrid'); if(g) g.classList.remove('rt-hub-grid');
-    _grid();
-    const chip = document.querySelector('#levelNav [data-skill="vtest"] small');
-    if(chip) chip.textContent = TOPICS.filter(t=>rtData(t.id,'test').length).length + ' bài';
-    if(typeof navSel!=='undefined' && navSel.skill==='vtest' && navSel.level==='pre') rtRenderHub();
-  };
   const _open = openTopic;
   openTopic = function(id){ _open(id); rtUpdateTabs(); };
   const _clear = clearAllTimers;
