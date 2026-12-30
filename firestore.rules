@@ -1,0 +1,29 @@
+rules_version = '2';
+// Dán nội dung này vào Firebase → Firestore Database → Rules, thay UID_GIAO_VIEN bằng User UID của tài khoản giáo viên.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function teacher() { return request.auth != null && request.auth.uid in ['UID_GIAO_VIEN']; }
+    function me(u) { return request.auth != null && request.auth.uid == u; }
+    function stu(u) { return get(/databases/$(db)/documents/students/$(u)).data; }
+
+    // email và mật khẩu cấp cho học sinh: chỉ giáo viên đọc được
+    match /accounts/{u} { allow read, write: if teacher(); }
+
+    match /students/{u} {
+      allow read: if teacher() || me(u);
+      allow create, delete: if teacher();
+      // học sinh chỉ gửi được kết quả của mình, không đổi được tên, lớp hay trạng thái khoá
+      allow update: if teacher() || (me(u) && resource.data.on != false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sum','sw','seen','dev']));
+      match /data/{x} { allow read: if teacher() || me(u); allow write: if teacher() || (me(u) && stu(u).on != false); }
+      match /days/{x} { allow read: if teacher() || me(u); allow write: if teacher() || (me(u) && stu(u).on != false); }
+    }
+
+    match /classes/{c} {
+      allow read: if teacher() || (request.auth != null && stu(request.auth.uid).cls == c);
+      allow write: if teacher();
+      match /assigns/{a} { allow read: if teacher() || (request.auth != null && stu(request.auth.uid).cls == c); allow write: if teacher(); }
+      match /attend/{a} { allow read, write: if teacher(); }
+    }
+  }
+}

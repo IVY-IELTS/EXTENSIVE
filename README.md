@@ -4,12 +4,20 @@ Web học khoá Extensive (đầu vào 5.5, đầu ra 6.5+). Web tĩnh, không c
 
 - `index.html`: Listening (11 unit) và Reading (10 unit): Learn, Game, Practice, Review, Pre, Post, Vocabulary Test. Có tab Actual Test (Listening, Reading)
 - `writing.html`: Writing Task 1 (5 unit) và Task 2 (6 unit)
+- `teacher.html`: trang giáo viên (lớp, tài khoản học sinh, giao bài, điểm danh, báo cáo)
+
+## Tài khoản và trang giáo viên
+
+- Bật bằng cách dán cấu hình Firebase vào `js/firebase-config.js`. Để `null` thì web chạy không cần tài khoản, tiến độ chỉ lưu trên máy.
+- `firestore.rules`: quyền xem dữ liệu. Thay `UID_GIAO_VIEN` bằng User UID của tài khoản giáo viên rồi dán vào Firebase. Thêm giáo viên khác: thêm UID vào danh sách.
+- Tài khoản giáo viên tạo trong Firebase, mục Authentication. Không ghi email hay mật khẩu giáo viên vào kho mã này.
+- `js/cloud.js` đăng nhập học sinh, đồng bộ tiến độ, ghi nhật ký học; `js/cloud-writing.js` cho trang Writing; `js/teacher.js` và `js/teacher-report.js` cho trang giáo viên.
 
 ## Sửa nội dung
 
 | Muốn sửa | Mở file |
 |---|---|
-| Từ vựng, Vocabulary Test, chant | `js/data.js` |
+| Từ vựng, Vocabulary Test, chant | `js/data.js` (`example` là câu trên flashcard, `gap` là câu dùng cho bài điền từ) |
 | Bài Pre, Post của Listening, Reading | `data/L1-pre.json` … `data/R10-post.json` |
 | Bối cảnh, đoạn đọc, đoạn nghe và câu hỏi trong game | `js/games-data.js` |
 | Đề Actual Test, đáp án (`key`) | `js/actual-data.js`, audio và hình ở `actual/` |

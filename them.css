@@ -214,3 +214,9 @@ ul.mini,ol.mini{margin:4px 0;padding-left:22px}
   .vg-card .ar-arena{height:23vh;aspect-ratio:auto}.vg-card .ar-skill{min-height:44px;padding-block:7px}.vg-card .ar-ult-row{margin-top:8px;gap:8px}.vg-card .ar-ult-row .ar-skill{flex:none;white-space:nowrap}
   .vg-card .ac-xv .ar-btn{white-space:nowrap}
 }
+/* ---- tài khoản, bài cô giao ---- */
+.cl-see{display:flex;gap:8px;align-items:center;font-size:14.5px;margin:-4px 0 10px;cursor:pointer}.cl-sub{font-size:14px;color:var(--ink-soft);margin:14px 0 0}.cl-sub a{color:#1a5fb0;font-weight:600}
+.cl-asg{background:#fff;border:1.5px solid var(--rule);border-radius:18px;padding:16px 20px;margin:0 0 20px}.cl-asg h2{font-size:19px;margin:0 0 4px}
+.cl-a{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--rule)}.cl-a:first-of-type{border-top:0}
+.cl-a small{display:block;color:var(--ink-soft);font-size:14px}.cl-a small.late{color:#BB0000;font-weight:700}.cl-i{display:flex;flex-wrap:wrap;gap:8px}
+.cl-i button{border:1.5px solid var(--ivy-red);color:var(--ivy-red-deep);background:#fff;border-radius:999px;padding:8px 15px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}.cl-i button:hover{background:var(--ivy-red-tint)}.cl-i button.ok{border-color:#2C8443;color:#1D6234;background:#EAF7ED}

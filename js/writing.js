@@ -6,9 +6,10 @@ const SK=[{id:'listening',ic:'🎧',t:'Listening',h:'index.html#listening',n:11}
 const TABS=[['vocab','Từ vựng'],['game','Trò chơi'],['pre','Pre'],['while','While'],['post','Post']];
 const WHEN={w1:{pre:'Từ vựng và cấu trúc câu dùng cho cả unit.',while:'Cách viết từng phần, kèm bài tập viết riêng phần đó.',post:'Viết bài hoàn chỉnh. Mỗi bài khoảng 20 phút, tối thiểu 150 từ.'},w2:{pre:'Làm ở nhà, trước buổi học.',while:'Viết bài ở nhà theo template.',post:'Làm sau khi viết bài, để củng cố.'}};
 /* ---- lưu trên máy ---- */
-const KEY='ivy-extensive-v1';let S={a:{},w:{},done:{},xp:0,days:[],me:{}};
+let IUID='';try{IUID=window.IVY_FB&&localStorage.getItem('ivyx_uid')||''}catch(e){}
+const KEY='ivy-extensive-v1'+(IUID?'_'+IUID:'');let S={a:{},w:{},done:{},xp:0,days:[],me:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.WCL)WCL.touch()};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
 const xp=n=>{const l=lvl();S.xp+=n;if(!S.days.includes(day()))S.days.push(day());save();head();if(lvl()>l)toast('Lên Level '+lvl()+'! Tiếp tục phát huy nhé.')};
@@ -75,7 +76,7 @@ const upd=()=>{const t=$('.tabs [data-t=vocab] small');if(t)t.textContent=pct(u,
 const G=[['match','🧩','Ghép cặp','Nối cụm từ với nghĩa'],['quiz','⚡','Đoán nghĩa','10 câu chọn nghĩa đúng'],['type','⌨️','Gõ từ','Nhìn nghĩa, gõ lại cụm từ']];
 function games(u,B){B.innerHTML=`<div class="gm">${G.map(g=>`<button type="button" data-g="${g[0]}"><span aria-hidden="true">${g[1]}</span><b>${g[2]}</b><small>${g[3]}</small>${S['best-'+u.id+g[0]]?`<small>Cao nhất: ${E(S['best-'+u.id+g[0]])}%</small>`:''}</button>`).join('')}</div>`;
 B.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>play(b.dataset.g,u.words.map((w,i)=>({u,i,w,k:wk(u,i)})),B,p=>{const k='best-'+u.id+b.dataset.g;S[k]=Math.max(S[k]||0,p);save()},()=>games(u,B)))}
-function finish(B,ok,n,rec,back,again){const p=Math.round(ok/n*100);rec&&rec(p);xp(ok*2);B.innerHTML=`<div class="stage"><div class="q">${p>=80?'🏆':'💪'} Đúng ${ok}/${n}<small>Em được cộng ${ok*2} điểm.</small></div><div class="row mid"><button class="btn" id="ag" type="button">Chơi lại</button><button class="btn ghost" id="bk" type="button">Xong</button></div></div>`;$('#ag').onclick=again;$('#bk').onclick=back}
+function finish(B,ok,n,rec,back,again){if(window.WCL)WCL.game(ok,n);const p=Math.round(ok/n*100);rec&&rec(p);xp(ok*2);B.innerHTML=`<div class="stage"><div class="q">${p>=80?'🏆':'💪'} Đúng ${ok}/${n}<small>Em được cộng ${ok*2} điểm.</small></div><div class="row mid"><button class="btn" id="ag" type="button">Chơi lại</button><button class="btn ghost" id="bk" type="button">Xong</button></div></div>`;$('#ag').onclick=again;$('#bk').onclick=back}
 function play(g,pool,B,rec,back){const again=()=>play(g,pool,B,rec,back);if(g==='match')return match(pool,B,rec,back,again);
 const qs=shuf(pool).slice(0,10);let i=0,ok=0;
 const next=()=>{if(i>=qs.length)return finish(B,ok,qs.length,rec,back,again);const x=qs[i],bar=`<div class="prog"><span>Câu ${i+1}/${qs.length}</span><span>Đúng ${ok}</span></div>`;
@@ -105,4 +106,5 @@ let first=true;function go(){const h=location.hash.slice(1),m=h.match(/^(t\d-u\d
 if(m&&byId[m[1]])unit(byId[m[1]],TABS.some(t=>t[0]===m[2])?m[2]:'vocab');else if(h==='review')review();else home(SK.some(x=>x.id===h)?h:null);
 if(!first&&!SK.some(x=>x.id===h))scrollTo(0,m?Math.min(scrollY,$('.uh')?$('.uh').offsetTop:0):0);first=false}
 addEventListener('hashchange',go);document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();go()}});go();
+window.WR={KEY,U,get S(){return S},put(x){S=Object.assign({a:{},w:{},done:{},xp:0,days:[],me:{}},x);save();go()},pct,learned,lvl,streak,save};
 }
