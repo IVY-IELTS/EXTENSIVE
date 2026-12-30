@@ -1280,7 +1280,7 @@ function renderPracticeHero(){
   const played = Object.keys(sc).length;
   const pct = practiceProgressPct(state.currentTopic);
   el.innerHTML = `
-    <div class="pr-ic">${picImg('Video game') || '🎮'}</div>
+    <div class="pr-ic">${picImg('1f3ae')}</div>
     <div class="grow"><h3>${played ? (pct>=80 ? 'Phong độ đỉnh cao! 🔥' : 'Luyện thêm để lên điểm nhé!') : 'Sẵn sàng luyện tập chưa?'}</h3>
       <p>${ACTIVITIES.length} dạng bài · em đã chơi ${played}/${ACTIVITIES.length} · mỗi lượt đi hết ${vocabOf(state.currentTopic).length} từ của unit</p></div>
     <div class="pr-ring" style="--p:${pct}"><span>${pct}%</span></div>`;
@@ -2654,94 +2654,7 @@ const HERO_DEFS = {
   bangtam:  {name:'Băng Tâm',   role:'Thương thủ',skin:'#F9E0D0', skinS:'#E9BEA6', hair:'#7FC8E8', hairL:'#BDE6F7', eye:'#2F7FD8', outfit:'#C9D6E6', outfitL:'#EEF3F9', trim:'#4C8ED9', style:'long',   acc:'cape',  accC:'#2F6FB8', weapon:'spear',  wc:'#9FE3FF', fx:'Sparkles'},
   thachho:  {name:'Thạch Hổ',   role:'Hộ vệ',     skin:'#B57A55', skinS:'#93603F', hair:'#1B1B22', hairL:'#3A3A48', eye:'#C9832E', outfit:'#8A6A1E', outfitL:'#D1A93A', trim:'#F3DC8A', style:'short',  acc:'pauldron',accC:'#6B4F12', weapon:'shield', wc:'#C93A3A', fx:'Collision'}
 };
-const FOE_DEFS = {
-  shadow1: {skin:'#6B6F86', skinS:'#4E5268', hair:'#18151F', hairL:'#2C2838', eye:'#FF3B3B', outfit:'#2A2733', outfitL:'#47425A', trim:'#8E2A3A', style:'spiky', acc:'helm', accC:'#3A3646', weapon:'sword', wc:'#B33A4A', foe:true},
-  shadow2: {skin:'#7A6F86', skinS:'#5A5068', hair:'#2A0F1F', hairL:'#4A1D36', eye:'#FF5A1F', outfit:'#331B2B', outfitL:'#56304A', trim:'#C2602F', style:'swept', acc:'mask', accC:'#1E0F18', weapon:'daggers', wc:'#D27A3A', foe:true},
-  shadow3: {skin:'#5F7A80', skinS:'#46595E', hair:'#0F1E22', hairL:'#24434A', eye:'#3BFFB0', outfit:'#1D2E33', outfitL:'#355157', trim:'#3BBF8F', style:'long', acc:'hood', accC:'#16252A', weapon:'orb', wc:'#3BFFB0', foe:true},
-  warlord: {skin:'#6E5A7A', skinS:'#52425C', hair:'#E8E0F0', hairL:'#FFFFFF', eye:'#FF2A55', outfit:'#2B1030', outfitL:'#4D1E55', trim:'#E0B04A', style:'swept', acc:'horns', accC:'#1A0A1E', weapon:'sword', wc:'#FF2A55', foe:true, boss:true}
-};
 
-function heroSvg(id){
-  const d = HERO_DEFS[id] || FOE_DEFS[id] || HERO_DEFS.loivan;
-  const u = 'h'+id;
-  const eyes = (x, flip)=>{
-    const s = flip ? -1 : 1;
-    return `<g transform="translate(${x} 100) scale(${s} 1)">
-      <path d="M-12 -1 Q0 -7 11 -3 L10 9 Q0 12 -10 8 Z" fill="#fff"/>
-      <ellipse cx="0.5" cy="3.5" rx="6.8" ry="8.4" fill="url(#${u}iris)"/>
-      <ellipse cx="0.5" cy="5" rx="3" ry="4.2" fill="#140F1C"/>
-      <circle cx="-2.4" cy="0" r="2.3" fill="#fff"/><circle cx="3.2" cy="8" r="1.1" fill="#fff" opacity=".85"/>
-      <path d="M-13 -1 Q-1 -9 12 -4 L15 -6" stroke="#1A1420" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M-9 10 Q0 12 9 9" stroke="#1A1420" stroke-width="1" fill="none" opacity=".5"/>
-      <path d="M-12 -17 Q0 ${d.foe?-14:-20} 13 -16" stroke="${d.hair}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    </g>`;
-  };
-  // tóc sau
-  const backHair = {
-    spiky:   `<path d="M52 92 Q48 40 100 30 Q152 40 148 92 L150 120 L132 104 L138 132 L116 112 L100 140 L84 112 L62 132 L68 104 L50 120 Z" fill="${d.hair}"/>`,
-    bob:     `<path d="M50 95 Q46 38 100 32 Q154 38 150 95 L152 132 Q140 140 130 128 L70 128 Q60 140 48 132 Z" fill="${d.hair}"/>`,
-    swept:   `<path d="M52 96 Q46 36 104 28 Q160 38 150 96 L156 128 L138 112 L132 134 L68 134 L62 112 L46 126 Z" fill="${d.hair}"/>`,
-    ponytail:`<path d="M52 96 Q48 38 100 32 Q152 38 148 96 L146 120 L54 120 Z" fill="${d.hair}"/><path d="M140 52 Q186 60 176 120 Q170 160 150 190 Q166 140 150 96 Z" fill="${d.hair}"/>`,
-    long:    `<path d="M50 96 Q46 36 100 30 Q154 36 150 96 L160 200 Q130 186 128 150 L72 150 Q70 186 40 200 Z" fill="${d.hair}"/>`,
-    short:   `<path d="M56 92 Q52 42 100 36 Q148 42 144 92 L142 104 L58 104 Z" fill="${d.hair}"/>`
-  }[d.style];
-  const fringe = {
-    spiky:   `<path d="M56 86 Q60 46 100 42 Q140 46 146 86 L132 70 L130 92 L116 66 L108 90 L98 62 L88 90 L80 66 L70 92 L68 70 Z" fill="url(#${u}hair)"/>`,
-    bob:     `<path d="M54 92 Q56 46 100 42 Q144 46 148 92 L138 76 Q126 70 120 84 L114 62 Q100 76 84 64 Q78 80 66 74 Z" fill="url(#${u}hair)"/>`,
-    swept:   `<path d="M54 90 Q58 42 106 40 Q146 46 148 88 Q132 62 112 70 Q120 82 100 92 Q104 74 86 68 Q70 74 66 94 Z" fill="url(#${u}hair)"/>`,
-    ponytail:`<path d="M56 90 Q58 44 100 42 Q142 44 146 90 L136 74 L126 86 L120 62 Q106 82 94 64 L86 84 L76 66 L66 86 Z" fill="url(#${u}hair)"/>`,
-    long:    `<path d="M54 94 Q56 44 100 40 Q144 44 146 94 L140 74 Q130 64 118 82 L112 60 Q100 78 88 60 L80 82 Q70 68 60 76 Z" fill="url(#${u}hair)"/><path d="M56 96 Q52 130 60 160 L66 120 Z M144 96 Q148 130 140 160 L134 120 Z" fill="url(#${u}hair)"/>`,
-    short:   `<path d="M58 86 Q60 48 100 44 Q140 48 142 86 L134 72 L126 80 L118 64 L106 76 L96 62 L86 76 L76 66 L68 80 Z" fill="url(#${u}hair)"/>`
-  }[d.style];
-  const weapon = {
-    sword:  `<g transform="translate(14 -6) rotate(-16 150 170)"><rect x="146" y="40" width="9" height="120" rx="2" fill="${d.wc}"/><rect x="149" y="40" width="3" height="120" fill="#fff" opacity=".55"/><path d="M146 40 L150.5 26 L155 40 Z" fill="${d.wc}"/><rect x="134" y="158" width="33" height="7" rx="3" fill="${d.trim}"/><rect x="147" y="165" width="7" height="22" rx="2" fill="#3A2A20"/></g>`,
-    bow:    `<path d="M30 40 Q-6 130 36 214" stroke="${d.wc}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 40 L36 214" stroke="#EDE6D6" stroke-width="1.6"/><path d="M28 120 L72 112" stroke="#6B4A2A" stroke-width="3"/><path d="M72 112 l-8 -4 l2 8 Z" fill="#C9D3E8"/>`,
-    orb:    `<circle cx="160" cy="176" r="20" fill="${d.wc}" opacity=".35"/><circle cx="160" cy="176" r="13" fill="${d.wc}"/><circle cx="155" cy="171" r="4" fill="#fff" opacity=".8"/><path d="M150 168 Q160 140 170 168" fill="none" stroke="#FFD27A" stroke-width="2" opacity=".8"/>`,
-    daggers:`<g transform="rotate(30 40 180)"><path d="M36 128 L44 128 L42 186 L38 186 Z" fill="${d.wc}"/><rect x="31" y="186" width="18" height="5" rx="2" fill="${d.trim}"/><rect x="37" y="191" width="6" height="16" fill="#2A1E30"/></g><g transform="rotate(-30 160 180)"><path d="M156 128 L164 128 L162 186 L158 186 Z" fill="${d.wc}"/><rect x="151" y="186" width="18" height="5" rx="2" fill="${d.trim}"/><rect x="157" y="191" width="6" height="16" fill="#2A1E30"/></g>`,
-    spear:  `<path d="M168 20 L176 220" stroke="#5B6E88" stroke-width="6" stroke-linecap="round"/><path d="M164 22 L170 -4 L178 20 Q172 30 164 22 Z" fill="${d.wc}"/><path d="M162 40 Q172 34 182 40" stroke="${d.trim}" stroke-width="4" fill="none"/>`,
-    shield: `<path d="M18 132 Q18 116 46 112 Q74 116 74 132 L70 178 Q60 204 46 212 Q32 204 22 178 Z" fill="${d.wc}" stroke="${d.trim}" stroke-width="5"/><path d="M46 126 L54 150 L46 176 L38 150 Z" fill="${d.trim}"/>`
-  }[d.weapon];
-  const acc = {
-    scarf:   `<path d="M68 150 Q100 166 132 150 L136 166 Q100 184 64 166 Z" fill="${d.accC}"/><path d="M118 164 L132 210 L118 206 L110 172 Z" fill="${d.accC}"/>`,
-    hood:    `<path d="M40 110 Q38 26 100 20 Q162 26 160 110 L150 104 Q150 46 100 40 Q50 46 50 104 Z" fill="${d.accC}"/>`,
-    collar:  `<path d="M60 146 L72 120 L100 156 L128 120 L140 146 L100 172 Z" fill="${d.accC}"/><path d="M72 120 L100 156 L128 120" stroke="${d.trim}" stroke-width="2.5" fill="none"/>`,
-    mask:    `<path d="M70 112 Q100 104 130 112 L128 132 Q100 146 72 132 Z" fill="${d.accC}"/><path d="M72 114 Q100 108 128 114" stroke="${d.trim}" stroke-width="1.6" fill="none"/>`,
-    cape:    `<path d="M40 160 Q30 210 26 230 L174 230 Q170 210 160 160 Z" fill="${d.accC}"/><circle cx="66" cy="160" r="6" fill="${d.trim}"/><circle cx="134" cy="160" r="6" fill="${d.trim}"/>`,
-    pauldron:`<path d="M36 170 Q40 140 74 144 L78 178 Q56 186 36 182 Z" fill="${d.outfitL}" stroke="${d.trim}" stroke-width="3"/><path d="M164 170 Q160 140 126 144 L122 178 Q144 186 164 182 Z" fill="${d.outfitL}" stroke="${d.trim}" stroke-width="3"/>`,
-    helm:    `<path d="M50 92 Q48 30 100 26 Q152 30 150 92 L140 90 Q138 50 100 46 Q62 50 60 90 Z" fill="${d.accC}"/><path d="M96 20 L100 4 L104 20 Z" fill="${d.trim}"/>`,
-    horns:   `<path d="M66 54 Q40 30 48 6 Q60 36 80 46 Z M134 54 Q160 30 152 6 Q140 36 120 46 Z" fill="${d.accC}"/>`
-  }[d.acc] || '';
-  const capeBehind = d.acc==='cape' ? acc : '';
-  const accFront = d.acc==='cape' ? '' : acc;
-  const mouth = d.acc==='mask' ? '' : `<path d="M93 128 Q100 ${d.foe?126:131} 107 128" stroke="#7A3B3B" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-  return `<svg viewBox="-10 -10 220 240" xmlns="http://www.w3.org/2000/svg" class="hero-svg">
-    <defs>
-      <radialGradient id="${u}iris" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${d.eye}"/><stop offset="1" stop-color="#140F1C"/></radialGradient>
-      <linearGradient id="${u}hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.hairL}"/><stop offset=".6" stop-color="${d.hair}"/></linearGradient>
-      <linearGradient id="${u}cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d.outfitL}"/><stop offset="1" stop-color="${d.outfit}"/></linearGradient>
-      <linearGradient id="${u}skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.skin}"/><stop offset="1" stop-color="${d.skinS}"/></linearGradient>
-    </defs>
-    ${['sword','daggers','spear'].includes(d.weapon) ? weapon : ''}
-    ${capeBehind}
-    ${backHair}
-    <path d="M86 132 L86 156 Q100 166 114 156 L114 132 Z" fill="${d.skinS}"/>
-    <path d="M34 230 Q36 170 76 154 Q100 170 124 154 Q164 170 166 230 Z" fill="url(#${u}cloth)"/>
-    <path d="M76 154 Q100 176 124 154" stroke="${d.trim}" stroke-width="4" fill="none"/>
-    <path d="M100 172 L100 230" stroke="${d.trim}" stroke-width="3" opacity=".7"/>
-    <path d="M60 72 Q58 116 76 136 Q90 150 100 153 Q110 150 124 136 Q142 116 140 72 Q100 52 60 72 Z" fill="url(#${u}skin)"/>
-    <path d="M86 146 Q100 156 114 146" stroke="${d.skinS}" stroke-width="2" fill="none" opacity=".6"/>
-    <ellipse cx="57" cy="104" rx="6" ry="10" fill="${d.skinS}"/><ellipse cx="143" cy="104" rx="6" ry="10" fill="${d.skinS}"/>
-    ${eyes(80,false)}${eyes(120,true)}
-    <path d="M101 104 L98 116 L102 117" stroke="${d.skinS}" stroke-width="2" fill="none" stroke-linecap="round"/>
-    ${mouth}
-    ${d.foe ? '' : `<ellipse cx="74" cy="118" rx="7" ry="3.5" fill="#FF8FA3" opacity=".25"/><ellipse cx="126" cy="118" rx="7" ry="3.5" fill="#FF8FA3" opacity=".25"/>`}
-    ${fringe}
-    <path d="M78 56 Q92 48 108 50" stroke="#fff" stroke-width="3" opacity=".35" fill="none" stroke-linecap="round"/>
-    ${accFront}
-    ${['sword','daggers','spear'].includes(d.weapon) ? '' : weapon}
-    ${d.foe ? `<g opacity=".9"><circle cx="80" cy="101" r="9" fill="${d.eye}" opacity=".25"/><circle cx="120" cy="101" r="9" fill="${d.eye}" opacity=".25"/></g>` : ''}
-  </svg>`;
-}
 
 
 /* ===================================================================
@@ -2897,38 +2810,11 @@ function heroInfo(){ return AR_CHARS.find(c=>c.id===avatarId()); }
 function boatId(){ return AR_BOATS.some(c=>c.id===state.boat) ? state.boat : 'Speedboat'; }
 
 /* ---------- nhân vật SVG ---------- */
+const BOAT3 = {Speedboat:'sp', Sailboat:'sail', Canoe:'can'};
 function charSvg(id){
-  if(id && (HERO_DEFS[id] || FOE_DEFS[id])) return heroSvg(id);
-  if(id && typeof PICS!=='undefined' && PICS[id]) return picImg(id);
-  if(id==='frog') return `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="34" ry="6" fill="rgba(0,0,0,.12)"/>
-    <ellipse cx="60" cy="74" rx="42" ry="34" fill="#5CC86B"/><ellipse cx="60" cy="86" rx="26" ry="18" fill="#C9F2B8"/>
-    <circle cx="38" cy="40" r="17" fill="#5CC86B"/><circle cx="82" cy="40" r="17" fill="#5CC86B"/>
-    <circle cx="38" cy="40" r="11" fill="#fff"/><circle cx="82" cy="40" r="11" fill="#fff"/>
-    <circle cx="40" cy="42" r="6" fill="#2B2438"/><circle cx="84" cy="42" r="6" fill="#2B2438"/><circle cx="42" cy="40" r="2" fill="#fff"/><circle cx="86" cy="40" r="2" fill="#fff"/>
-    <path d="M40 66 Q60 82 80 66" stroke="#2B2438" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <circle cx="30" cy="66" r="6" fill="#FF8FB0" opacity=".7"/><circle cx="90" cy="66" r="6" fill="#FF8FB0" opacity=".7"/>
-    <ellipse cx="32" cy="104" rx="12" ry="6" fill="#4AB35A"/><ellipse cx="88" cy="104" rx="12" ry="6" fill="#4AB35A"/></svg>`;
-  if(id==='cat') return `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="32" ry="6" fill="rgba(0,0,0,.12)"/>
-    <ellipse cx="60" cy="90" rx="30" ry="22" fill="#FFA24C"/><ellipse cx="60" cy="96" rx="16" ry="12" fill="#FFE2C2"/>
-    <path d="M24 30 L34 62 L50 44 Z" fill="#FFA24C"/><path d="M96 30 L86 62 L70 44 Z" fill="#FFA24C"/>
-    <path d="M29 38 L36 56 L44 46 Z" fill="#FFC6D6"/><path d="M91 38 L84 56 L76 46 Z" fill="#FFC6D6"/>
-    <circle cx="60" cy="58" r="32" fill="#FFA24C"/>
-    <path d="M44 36 l4 10 M60 30 l0 10 M76 36 l-4 10" stroke="#E07B22" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="47" cy="58" r="6" fill="#2B2438"/><circle cx="73" cy="58" r="6" fill="#2B2438"/><circle cx="49" cy="56" r="2" fill="#fff"/><circle cx="75" cy="56" r="2" fill="#fff"/>
-    <path d="M56 68 L64 68 L60 73 Z" fill="#E0567A"/><path d="M60 73 Q55 79 50 76 M60 73 Q65 79 70 76" stroke="#2B2438" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <path d="M36 68 L22 66 M36 73 L22 76 M84 68 L98 66 M84 73 L98 76" stroke="#7a4a20" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="38" cy="70" r="5" fill="#FF8FB0" opacity=".6"/><circle cx="82" cy="70" r="5" fill="#FF8FB0" opacity=".6"/>
-    <path d="M88 96 Q112 90 104 66" stroke="#FFA24C" stroke-width="9" fill="none" stroke-linecap="round"/></svg>`;
-  return `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="32" ry="6" fill="rgba(0,0,0,.12)"/>
-    <path d="M58 14 q6 -10 10 0 q8 -8 8 4" stroke="#F2B705" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <ellipse cx="60" cy="86" rx="34" ry="24" fill="#FFD43B"/><circle cx="60" cy="52" r="32" fill="#FFD43B"/>
-    <ellipse cx="34" cy="86" rx="10" ry="16" fill="#F7C21C" transform="rotate(20 34 86)"/><ellipse cx="86" cy="86" rx="10" ry="16" fill="#F7C21C" transform="rotate(-20 86 86)"/>
-    <circle cx="48" cy="50" r="6" fill="#2B2438"/><circle cx="72" cy="50" r="6" fill="#2B2438"/><circle cx="50" cy="48" r="2" fill="#fff"/><circle cx="74" cy="48" r="2" fill="#fff"/>
-    <ellipse cx="60" cy="64" rx="14" ry="7" fill="#FF9F1C"/><path d="M47 64 Q60 70 73 64" stroke="#E07B00" stroke-width="2" fill="none"/>
-    <circle cx="38" cy="62" r="6" fill="#FF8FB0" opacity=".75"/><circle cx="82" cy="62" r="6" fill="#FF8FB0" opacity=".75"/>
-    <path d="M48 108 l-6 4 l12 0 Z M72 108 l-6 4 l12 0 Z" fill="#FF9F1C"/></svg>`;
+  if(BOAT3[id]) return `<img class="wpic" src="g3/s/b-${BOAT3[id]}-0.webp" alt="">`;
+  return g3Hero('idle', HERO_DEFS[id] ? id : avatarId());
 }
-function botSvg(i){ const others = AR_BOATS.map(b=>b.id).filter(b=>b!==boatId()); return picImg(others[i%others.length]); }
 
 /* ---------- âm thanh hiệu ứng ---------- */
 let arAudio = null;
@@ -3135,7 +3021,7 @@ function arPickChar(title, onGo, goLabel, list, field){
     arStage().querySelectorAll('.ar-pick button').forEach(x=>x.classList.toggle('sel', x===b));
     arRenderHero();
   });
-  document.getElementById('arGo').onclick = ()=>{ sfx('coin'); onGo(); };
+  document.getElementById('arGo').onclick = ()=>{ sfx('tap'); onGo(); };
 }
 function arEndBtn(onEnd){
   return `<button class="ar-btn ghost sm" id="arEnd" title="Dừng và xem kết quả">⏹ Kết thúc</button>`;
@@ -3237,13 +3123,11 @@ function arArena(){
     const g = AR.g = {words, i:0, hp:5, deaths:0, gold:0, combo:0, best:0, ult:0, ultLeft:0, correct:0, answered:0, miss:[], busy:false,
       qs: words.map(quiz)};
     const hero = heroInfo();
-    const foes = ['shadow1','shadow2','shadow3'];
     arStage().innerHTML = `
       <div class="ar-topbar"><span class="ar-q" id="aWave"></span><span class="ar-score" id="aGold">🪙 0</span>${arEndBtn()}</div>
       <div class="ar-arena" id="aStage">
-        <div class="moon"></div><div class="stars"></div>
-        <div class="lane"></div>
-        <div class="tower"><div class="hpbar"><div id="aTowerHp" style="width:100%"></div></div>${picImg('Castle')}</div>
+        <div class="moon"></div><div class="stars"></div><img class="a-bg" src="g3/b/arena.webp" alt="">
+        <div class="tower" id="aTow"><div class="hpbar"><div id="aTowerHp" style="width:100%"></div></div>${g3Img('f-foe-0')}</div>
         <div class="hero" id="aHero"><div class="hpbar"><div id="aHeroHp" style="width:100%"></div></div>${charSvg(hero.id)}<div class="name">${escHtml(hero.name)}</div></div>
         <div class="foe" id="aFoe"></div>
         <div class="banner" id="aBanner"></div>
@@ -3251,6 +3135,7 @@ function arArena(){
       ${AC_CLOCK}<div class="ar-prompt" id="aPrompt" style="margin-top:8px;"></div>
       <div class="ar-skills" id="aSkills"></div>
       <div class="ar-ult-row"><div class="ar-ult-bar"><div id="aUlt"></div></div><button class="ar-skill" id="aHint">💡 Gợi ý</button><button class="ar-skill ult" id="aUltBtn" disabled><kbd>R</kbd>Tuyệt chiêu</button></div>`;
+    G3A.war = true; g3PreHero(); g3Pre([0,1,2,3,4,'lord','boss'].flatMap(k=>[`m-${k}-a`,`m-${k}-d`]).concat([1,2,3,4,5,6,7,8].map(k=>'f-foe-'+k)));
     arBindEnd(()=>{ g.ended = true; finish(); });
     document.getElementById('aUltBtn').onclick = ult;
     document.getElementById('aHint').onclick = ()=>{ if(g.busy || !g.qs[g.i]) return; const q = g.qs[g.i], B = [...document.querySelectorAll('#aSkills .ar-skill')], j = shuffle([0,1,2]).find(i=> B[i] && q.opts[i].word!==q.w.word); document.getElementById('aHint').disabled = true; if(j!=null){ B[j].disabled = true; B[j].classList.add('gone'); } };
@@ -3260,7 +3145,6 @@ function arArena(){
       if(idx!=null){ e.preventDefault(); pick(idx); }
       else if(k==='r'){ e.preventDefault(); ult(); }
     };
-    g.foes = foes;
     hud(); next();
   }
   function hud(){
@@ -3269,7 +3153,7 @@ function arArena(){
     document.getElementById('aWave').textContent = `Địch ${Math.min(g.i+1,n)}/${n} · Combo ${g.combo}`;
     document.getElementById('aGold').textContent = `🪙 ${g.gold}`;
     document.getElementById('aHeroHp').style.width = (g.hp/5*100)+'%';
-    document.getElementById('aTowerHp').style.width = ((n-g.i)/n*100)+'%';
+    document.getElementById('aTowerHp').style.width = ((n-g.correct)/n*100)+'%';
     document.getElementById('aUlt').style.width = Math.min(100,g.ult)+'%';
     const ub = document.getElementById('aUltBtn');
     ub.disabled = g.ult<100 || g.ultLeft>0; ub.classList.toggle('ready', g.ult>=100 && !g.ultLeft);
@@ -3285,14 +3169,14 @@ function arArena(){
     if(g.hp<=0){
       g.deaths++; g.hp = 5; hud();
       banner('😵 Tướng gục ngã — hồi sinh!', 'bad');
-      return arT(next, 1500);
+      g3Pose(document.getElementById('aHero'),'hurt'); return arT(next, 1500);
     }
     g.busy = false;
     const q = g.qs[g.i];
     const last = g.i===g.words.length-1, boss = last || (g.i+1)%8===0;
     const foe = document.getElementById('aFoe');
     foe.className = 'foe' + (boss ? ' boss' : '');
-    foe.innerHTML = `${last ? picImg('Dragon') : heroSvg(boss ? 'warlord' : g.foes[g.i % g.foes.length])}<div class="tag">${boss ? (last ? 'BOSS RỒNG' : 'Chúa tể bóng tối') : 'Hắc binh'}</div>`;
+    g.mk = last ? 'boss' : boss ? 'lord' : g.i%5; foe.innerHTML = `${g3Img('m-'+g.mk+'-a')}<div class="tag">${boss ? (last ? 'BOSS RỒNG' : 'Chúa tể bóng tối') : ['Nhớt xanh','Nấm độc','Cầu gai','Bạch tuộc sừng','Dơi hồng'][g.mk]}</div>`; g3Pose(document.getElementById('aHero'),'idle');
     foe.style.transition = 'none'; foe.style.left = '84%'; void foe.offsetWidth;
     let T = q.kind==='gap'||q.kind==='def' ? 15 : 12;
     if(g.ultLeft>0) T *= 1.6;
@@ -3327,15 +3211,14 @@ function arArena(){
       g.ult = Math.min(100, g.ult + 20);
       const gain = (10 + Math.min(g.combo-1,4)*3) * (g.ultLeft>0 ? 2 : 1); g.gold += gain;
       if(g.ultLeft>0) g.ultLeft--;
-      heroEl.classList.remove('cast'); void heroEl.offsetWidth; heroEl.classList.add('cast'); sfxLaser();
-      const fx = document.createElement('div'); fx.className = 'fx'; fx.innerHTML = picImg(heroInfo().fx);
+      heroEl.classList.remove('cast'); void heroEl.offsetWidth; heroEl.classList.add('cast'); g3Pose(heroEl,'act'); sfxLaser();
+      const fx = document.createElement('div'); fx.className = 'fx'; fx.innerHTML = picImg({loivan:'26a1',havy:'2b50',viemlong:'1f525',nguyetanh:'1f31f',bangtam:'1f9ca',thachho:'1f6e1'}[avatarId()]||'2728');
       fx.style.left = '20%'; stage.appendChild(fx); void fx.offsetWidth; fx.style.left = foe.style.left;
       sfx('coin');
       arT(()=>{
-        fx.remove(); foe.classList.add('hit');
-        stage.insertAdjacentHTML('beforeend', `<div class="boom" style="left:${foe.style.left}">${picImg('Collision')}</div>`);
+        fx.remove(); foe.querySelector('img').src = G3S('m-'+g.mk+'-d'); foe.classList.add('hit'); const fr = foe.getBoundingClientRect(), sr = stage.getBoundingClientRect(); g3Fx(stage, fr.left+fr.width/2-sr.left+'px', fr.top+fr.height*.45-sr.top+'px', 'boom', 6); g3Pose(heroEl,'cheer');
+        arT(()=>{ const tw = document.getElementById('aTow'); if(!tw) return; const n = g.words.length, lv = g.correct>=n ? 8 : Math.min(7,Math.round(g.correct/n*8)), r = tw.getBoundingClientRect(); tw.querySelector('img').src = G3S('f-foe-'+lv); g3Fx(stage, r.left+r.width/2-sr.left+'px', r.top+r.height*.4-sr.top+'px', lv===8?'boom':'brick', lv===8?20:7); g3Shake(tw); if(lv===8) sfxBoom(); }, 420);
         const names = {2:'Double kill!',3:'Triple kill!',4:'Quadra kill!',5:'Huyền thoại!'};
-        sfxBoom();
         banner(`${escHtml(q.w.word)} <small>${escHtml(q.w.viet)}</small>${g.combo>=2 ? `<em>${names[Math.min(g.combo,5)]}</em>` : ''}`, 'ok');
         if(!arAutoSpeak(q)) speak(q.w.word);
       }, 380);
@@ -3343,7 +3226,7 @@ function arArena(){
     } else {
       g.combo = 0; g.hp--; g.miss.push(q.w);
       foe.style.transition = 'left .25s ease-in'; foe.style.left = '24%';
-      arT(()=>{ heroEl.classList.add('hurt'); stage.classList.add('shake'); sfx('bad'); }, 240);
+      arT(()=>{ heroEl.classList.add('hurt'); g3Pose(heroEl,'hurt'); const r = heroEl.getBoundingClientRect(), sr = stage.getBoundingClientRect(); g3Fx(stage, r.left+r.width/2-sr.left+'px', r.top+r.height*.12-sr.top+'px', 'dizzy', 1900); g3Fx(stage, r.left+r.width/2-sr.left+'px', r.top+r.height*.5-sr.top+'px', 'smoke'); stage.classList.add('shake'); sfx('bad'); }, 240);
       banner(`${escHtml(q.w.word)} = ${escHtml(q.w.viet)} <small>${i<0 ? 'Chậm mất rồi!' : 'Sai rồi, nhớ từ này nhé!'}</small>`, 'bad');
       speak(q.w.word);
     }
@@ -3406,14 +3289,15 @@ function arMeteor(){
       <div class="ar-topbar"><span class="ar-hearts" id="mtShield"></span><span class="ar-q" id="mtQ"></span><span class="ar-score" id="mtScore">⭐ 0</span>${arEndBtn()}</div>
       <div class="ar-space" id="mtStage">
         <div class="stars"></div><div class="stars s2"></div>
-        <div class="planet"></div>
-        <div class="cannon">${charSvg(avatarId())}</div>
+        <div class="planet" id="mtPl"><img src="g3/s/p-0.webp" alt=""></div>
+        <div class="cannon" id="mtHero">${g3Hero('idle')}</div>
         <div class="meteor" id="mtRock"></div>
         <div class="banner" id="mtBanner"></div>
       </div>
       <div class="mt-input-row"><input id="mtInput" class="mt-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ tiếng Anh rồi Enter…"><button class="ar-btn" id="mtFire">🔫 Bắn</button></div>
       <div class="mt-hint" id="mtHint"></div>`;
     arBindEnd(()=>{ g.ended = true; finish(); });
+    G3A.war = true; g3PreHero(); g3Pre(['p-1','p-2','p-3','p-4','p-5','meteor','crater']);
     const inp = document.getElementById('mtInput');
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); fire(); } });
     document.getElementById('mtFire').onclick = fire;
@@ -3422,7 +3306,7 @@ function arMeteor(){
   function hud(){
     const g = AR.g; if(!g || g.dead) return;
     document.getElementById('mtShield').innerHTML = [0,1,2,3,4].map(i=>`<span class="${i<g.shield?'':'lost'}">🛡️</span>`).join('');
-    document.getElementById('mtQ').textContent = `Thiên thạch ${Math.min(g.i+1,g.words.length)}/${g.words.length}`;
+    const pl = document.querySelector('#mtPl img'); if(pl) pl.src = G3S('p-'+(5-g.shield)); document.getElementById('mtQ').textContent = `Thiên thạch ${Math.min(g.i+1,g.words.length)}/${g.words.length}`;
     document.getElementById('mtScore').textContent = `⭐ ${g.score}`;
   }
   function banner(t, cls){ const b = document.getElementById('mtBanner'); if(!b) return; b.className = 'banner show '+(cls||''); b.innerHTML = t; arT(()=>{ const x = document.getElementById('mtBanner'); if(x) x.className = 'banner'; }, 1300); }
@@ -3433,7 +3317,7 @@ function arMeteor(){
     const w = g.words[g.i]; g.retype = false; g.busy = false;
     const rock = document.getElementById('mtRock');
     rock.className = 'meteor';
-    rock.innerHTML = `<span>${g.kind==='hear' ? '🔊' : escHtml(w.viet)}</span>`;
+    g3Pose(document.getElementById('mtHero'),'idle'); rock.innerHTML = `${g3Img('meteor','mt-r')}<span>${g.kind==='hear' ? '🔊' : escHtml(w.viet)}</span>`;
     rock.style.transition = 'none'; rock.style.top = '-18%'; rock.style.left = (12 + Math.random()*58)+'%'; void rock.offsetWidth;
     const T = Math.max(7, 13 - g.i*0.15) + (g.kind==='hear' ? 2 : 0) + Math.min(4, w.word.length*0.15);
     rock.style.transition = `top ${T}s linear`; rock.style.top = '64%';
@@ -3464,7 +3348,7 @@ function arMeteor(){
       sfxLaser();
       const st = document.getElementById('mtStage');
       st.insertAdjacentHTML('beforeend', `<div class="beam" style="left:calc(${rock.style.left} + 40px)"></div>`);
-      arT(()=>{ rock.classList.add('boom'); sfxBoom(); document.querySelectorAll('#mtStage .beam').forEach(x=>x.remove()); }, 180);
+      g3Pose(document.getElementById('mtHero'),'act'); arT(()=>{ rock.classList.add('boom'); const a = rock.getBoundingClientRect(), b = st.getBoundingClientRect(); g3Fx(st, a.left+a.width/2-b.left+'px', a.top+a.height*.6-b.top+'px', 'boom', 10); sfx('good'); g3Pose(document.getElementById('mtHero'),'cheer'); document.querySelectorAll('#mtStage .beam').forEach(x=>x.remove()); }, 180);
       banner(`💥 ${escHtml(w.word)} <small>${escHtml(w.viet)}</small>`, 'ok'); speak(w.word);
       hud(); arT(()=>{ g.i++; next(); }, 1100);
     } else wrongPath(w, 'Sai rồi!');
@@ -3472,13 +3356,14 @@ function arMeteor(){
   function hit(){
     const g = AR.g; if(!g || g.dead || g.done || g.busy || g.retype || !document.getElementById('mtRock')) return;
     g.answered++;
-    const rock = document.getElementById('mtRock'); rock.classList.add('impact'); sfxBoom();
-    document.getElementById('mtStage').classList.add('shake'); arT(()=>{ const s = document.getElementById('mtStage'); if(s) s.classList.remove('shake'); }, 400);
+    const rock = document.getElementById('mtRock'); document.getElementById('mtStage').classList.add('shake'); arT(()=>{ const s = document.getElementById('mtStage'); if(s) s.classList.remove('shake'); }, 400);
     wrongPath(g.words[g.i], 'Thiên thạch rơi trúng hành tinh!');
   }
   function wrongPath(w, why){
     const g = AR.g;
-    learnCredit(w, false); g.miss.push(w); g.shield--; sfx('bad'); hud();
+    learnCredit(w, false); g.miss.push(w);
+    /* thiên thạch rơi trúng đầu: choáng, tơi tả, hành tinh thêm một vết nứt */
+    { const r = document.getElementById('mtRock'), st = document.getElementById('mtStage'), H = document.getElementById('mtHero'); r.style.transition = 'top .34s ease-in, left .34s ease-in'; r.style.left = '39%'; r.style.top = '40%'; arT(()=>{ r.classList.add('impact'); const a = H.getBoundingClientRect(), b = st.getBoundingClientRect(), x = a.left+a.width/2-b.left+'px'; g3Fx(st, x, a.top+a.height*.2-b.top+'px', 'boom', 14); g3Fx(st, x, a.top+a.height*.08-b.top+'px', 'dizzy', 2600); g3Pose(H,'hurt'); g3Shake(st); g3Pop(H,'squash'); g.shield--; sfx('bad'); hud(); }, 340); }
     banner(`${why} <small>Từ đúng: <b>${escHtml(w.word)}</b> — gõ lại để tiếp tục</small>`, 'bad'); speak(w.word);
     g.retype = true;
     const inp = document.getElementById('mtInput'); inp.value = ''; inp.classList.add('retype'); inp.placeholder = `Gõ lại: ${w.word}`; inp.focus();
@@ -3508,7 +3393,7 @@ function arShow(){
       <div class="ar-topbar"><span class="ar-q" id="shQ"></span><span class="ar-score" id="shScore">💰 0</span>${arEndBtn()}</div>
       <div class="sh-stage">
         <div class="sh-lights"></div>
-        <div class="sh-clock"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="bg"/><circle cx="20" cy="20" r="17" class="fg" id="shArc"/></svg><span id="shSec">15</span></div>
+        <div class="sh-top"><div class="sh-aud">${g3Vil(4)}${g3Vil(1)}</div><div class="sh-hero" id="shHero">${g3Hero('idle')}<img class="sh-slime" id="shSl" src="g3/s/slime.webp" alt=""></div><div class="sh-clock"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="bg"/><circle cx="20" cy="20" r="17" class="fg" id="shArc"/></svg><span id="shSec">15</span></div><div class="sh-aud">${g3Vil(6)}${g3Vil(9)}</div></div>
         <div class="sh-q" id="shQText"></div>
         <div class="sh-opts" id="shOpts"></div>
         <div class="ar-row sh-life"><button class="ar-btn ghost sm" id="sh50">½ 50:50 (<span id="sh50n">3</span>)</button><button class="ar-btn ghost sm" id="shHint">💡 Gợi ý</button></div>
@@ -3536,7 +3421,7 @@ function arShow(){
     document.getElementById('shQText').innerHTML = t;
     document.getElementById('shOpts').innerHTML = q.opts.map((o,i)=>`<button class="sh-opt" data-i="${i}"><b>${'ABCD'[i]}</b>${escHtml(o[q.field])}</button>`).join('');
     document.querySelectorAll('#shOpts .sh-opt').forEach(b=> b.onclick = ()=> answer(+b.dataset.i));
-    document.getElementById('shMsg').textContent = '';
+    document.getElementById('shMsg').textContent = ''; { const H = document.getElementById('shHero'); H.classList.remove('slimed'); g3Pose(H,'idle'); document.querySelectorAll('.sh-aud img').forEach(v=>{ g3Mood(v,'happy'); v.classList.remove('hop3'); }); }
     if(q.kind2==='hear2en' || q.kind2==='en2vi') arT(()=>speak(q.w.word), 300);
     g.left = 15; tick();
   }
@@ -3570,8 +3455,8 @@ function arShow(){
       btns[ri].classList.add('right'); if(i>=0 && !ok) btns[i].classList.add('wrong');
       g.answered++; learnCredit(q.w, ok);
       const msg = document.getElementById('shMsg');
-      if(ok){ g.correct++; g.streak++; const pts = 100 + g.left*10 + (g.streak>=3 ? 50 : 0); g.score += pts; sfxDing(); sfxApplause(1.1, 0.5); if(g.streak>=3) sfxCheer(); msg.innerHTML = `🎉 Chính xác! +${pts} điểm${g.streak>=3 ? ' · chuỗi '+g.streak+' câu đúng!' : ''}`; msg.className = 'sh-msg ok'; }
-      else { g.streak = 0; g.miss.push(q.w); sfxBuzz(); msg.innerHTML = `${i<0 ? '⏰ Hết giờ!' : '❌ Chưa đúng!'} Đáp án: <b>${escHtml(q.w.word)}</b> — ${escHtml(q.w.viet)}`; msg.className = 'sh-msg bad'; }
+      if(ok){ g.correct++; g.streak++; const pts = 100 + g.left*10 + (g.streak>=3 ? 50 : 0); g.score += pts; sfxApplause(1.1, 0.5); if(g.streak>=3) sfxCheer(); msg.innerHTML = `🎉 Chính xác! +${pts} điểm${g.streak>=3 ? ' · chuỗi '+g.streak+' câu đúng!' : ''}`; msg.className = 'sh-msg ok'; sfx('good'); g3Pose(document.getElementById('shHero'),'cheer',1400); document.querySelectorAll('.sh-aud img').forEach(v=>{ g3Mood(v,'joy'); v.classList.add('hop3'); }); }
+      else { g.streak = 0; g.miss.push(q.w); sfx('bad'); { const H = document.getElementById('shHero'); H.classList.add('slimed'); arT(()=>{ g3Pose(H,'wet'); }, 330); document.querySelectorAll('.sh-aud img').forEach(v=> g3Mood(v,'sad')); } msg.innerHTML = `${i<0 ? '⏰ Hết giờ!' : '❌ Chưa đúng!'} Đáp án: <b>${escHtml(q.w.word)}</b> — ${escHtml(q.w.viet)}`; msg.className = 'sh-msg bad'; }
       document.getElementById('shScore').textContent = `💰 ${g.score}`;
       /* câu điền từ: đọc lại cả câu rồi mới sang câu sau */
       const go = ()=>{ if(g.dead || g.i!==at) return; g.i++; ask(); }, at = g.i;
@@ -3630,15 +3515,12 @@ PRE_UNITS.forEach(u=>{
 
 
 /* ===================== Hình minh hoạ từ vựng (Fluent Emoji 3D, Microsoft, MIT) ===================== */
-const PICS = window.EX_PICS;
-const WORD_PIC = {};
-TOPICS.forEach(t=> t.words.forEach(w=>{ const n = (WORD_PIC[t.id]||{})[w.word]; if(n && PICS[n]) w.pic = n; }));
-function picImg(name, cls){
-  return PICS[name] ? `<img class="wpic ${cls||''}" src="${PICS[name]}" alt="${escHtml(name)}" draggable="false">` : '';
-}
+/* minh họa từ vựng: g3/w/<unit>-<từ>.webp; từ chưa có hình 3D thì dùng hình cũ trong pics/ */
+(function(){ const has = new Set((window.G3W||'').split(' ')); TOPICS.forEach(t=> t.words.forEach(w=>{ const k = t.id.replace('PRE-','')+'-'+w.word.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''); if(has.has(k)) w.p3 = k; })); })();
+const picImg = (k, cls)=> `<img class="wpic ${cls||''}" src="g3/i/${k}.webp" alt="" draggable="false">`;
 function wordPic(v){
-  return (v && v.pic && PICS[v.pic]) ? picImg(v.pic) : iconSvg(v && v.icon);
-}
+  if(v && v.p3) return `<img class="wpic w3" src="g3/w/${v.p3}.webp" alt="" draggable="false" loading="lazy">`;
+  const o = v && window.EX_PICS[v.pic]; return o ? `<img class="wpic" src="${o}" alt="" draggable="false" loading="lazy">` : iconSvg(v && v.icon); }
 
 
 /* ===================================================================
@@ -3695,7 +3577,7 @@ function renderUseTask(){
   if(!area){ return; }
   area.innerHTML = `
     <div class="us-hero">
-      <div class="us-ic">${picImg('Puzzle piece') || '🧩'}</div>
+      <div class="us-ic">${picImg('1f9e9')}</div>
       <div class="grow"><h3>Sắp xếp từ thành câu hoàn chỉnh</h3>
         <p>${USE.items.length} câu · mỗi câu chứa một từ mới của ${topicById(tid).level==='pre'?'unit':'chủ đề'} · làm xong mỗi câu sẽ được nghe lại câu đúng</p></div>
       <div class="pr-ring" id="usRing" style="--p:0"><span>0%</span></div>
@@ -3790,7 +3672,7 @@ function renderDictation(){
   const best = (state.dictScores||{})[tid];
   area.innerHTML = `
     <div class="us-hero dict">
-      <div class="us-ic">${picImg('Headphone') || '🎧'}</div>
+      <div class="us-ic">${picImg('1f3a7')}</div>
       <div class="grow"><h3>Dictation · nghe và chép lại câu</h3>
         <p>${list.length} câu chứa từ mới của ${escHtml(topicName(tid))}, mỗi câu có từ mới. Nghe bao nhiêu lần cũng được, bấm 🐢 để nghe chậm.${best ? ` Lần trước: đúng ${best.avg}% số từ.` : ''}</p></div>
       <div class="pr-ring" id="dRing" style="--p:${best?best.avg:0}"><span>${best?best.avg:0}%</span></div>
@@ -3995,7 +3877,7 @@ function renderPracticeHero(){
   const played = list.filter(a=> activityRatio(state.currentTopic, a.id)!==null).length;
   const pct = sectionScores(state.currentTopic).practice;
   el.innerHTML = `
-    <div class="pr-ic">${picImg('Video game') || '🎮'}</div>
+    <div class="pr-ic">${picImg('1f3ae')}</div>
     <div class="grow"><h3>${played ? (pct>=80 ? 'Phong độ đỉnh cao! 🔥' : 'Luyện thêm để lên điểm nhé!') : 'Sẵn sàng luyện tập chưa?'}</h3>
       <p>${list.length} dạng bài · em đã làm ${played}/${list.length} · Hoàn thành Practice: <b>${pct}%</b></p></div>
     <div class="pr-ring" style="--p:${pct}"><span>${pct}%</span></div>`;

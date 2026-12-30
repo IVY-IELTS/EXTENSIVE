@@ -392,7 +392,7 @@ function atResult(id, sk, res){
   const el = atShell(); el.classList.remove('nt','nohl');
   el.innerHTML = `<div class="at-res"><div class="at-res-in">
     <div class="at-res-top"><button class="pg-btn" id="atHome">← Trang chủ</button><h1>${escHtml(atTitle(t,sk))}</h1></div>
-    <div class="at-r1"><div class="at-rl"><div class="at-msg"><img src="pics/${res.b>=5.5?'trophy':'books'}.webp" alt="" onerror="this.remove()"><p>${atMsg(res.b)}</p></div>
+    <div class="at-r1"><div class="at-rl"><div class="at-msg"><img src="g3/i/${res.b>=5.5?'1f3c6':'1f4da'}.webp" alt="" onerror="this.remove()"><p>${atMsg(res.b)}</p></div>
       <div class="at-band"><span>Band Score:</span><b>${res.b.toFixed(1)}</b><small>Band ước tính theo bảng quy đổi thông dụng</small></div></div>
       <div class="at-kq"><div class="at-kqh"><h2>Kết quả làm bài</h2><p>Thời gian làm bài<b>${atTime(res.t)}</b></p></div>
         <div class="at-ring"><div class="at-rw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#e4e6ec"/>${seg(ok,0,'#1fa34a')}${seg(no,ok,'#e8453c')}</svg><p><b>${ok}/40</b>câu đúng</p></div>

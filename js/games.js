@@ -3,13 +3,13 @@
    - Nội dung ở js/games-data.js. Một lượt chơi trộn câu hỏi từ các bài m1 và m2.
    - Câu nghe có mốc at thì phát audio gốc (audio/goc), còn lại đọc bằng giọng máy.
    - Kết quả lần đầu được giữ riêng; câu bằng chứng chấm riêng (ev/et).
-   - Cảnh 3D ở js/village.js. Máy không chạy được 3D vẫn chơi được phần câu hỏi.
+   - Cảnh 3D ở js/stage.js (hình dựng sẵn, máy yếu vẫn chạy).
    =================================================================== */
 PERSIST_KEYS.push('vg','actual');
 const SG = {
   L: {
     1:{t:'Sound & Meaning Match', ic:'🛡️', sc:'battle', c:'#4DB6F0', d:'Quái vật kéo tới cổng làng. Chúng chỉ sợ người nghe đúng từ. Nghe và chọn đúng để đánh lui từng con.'},
-    3:{t:'Decode the Speech', ic:'🌉', sc:'bridge', c:'#2EB5A5', d:'Mỗi câu nghe rõ là một tấm ván. Bắt cho được những từ nhỏ bị đọc lướt để bắc cầu qua sông.'},
+    3:{t:'Decode the Speech', ic:'🌉', sc:'bridge', c:'#2EB5A5', d:'Mỗi câu nghe rõ là một tấm ván bắc qua sông. Bắt cho được từ vựng của unit khi người ta nói thật nhanh.'},
     6:{t:'Prediction Challenge', ic:'⚽', sc:'goal', c:'#D63A68', d:'Đoán xem chỗ trống điền được gì rồi sút vào đúng góc khung thành. Sau đó nghe để điền câu trả lời thật.'}
   },
   R: {
@@ -19,7 +19,7 @@ const SG = {
 };
 SG.L.G = SG.R.G = {t:'Công phá lâu đài', ic:'💣', sc:'castle', c:'#B5523B', d:'Trả lời đúng, em ném lựu đạn sang lâu đài đối thủ. Trả lời sai, lựu đạn bị dội ngược lại lâu đài của em.'};
 const SG_AR = {   // game chơi nhanh
-  race:{ic:'🚤', d:'Bấm nút Bơi thật nhanh. Gặp chướng ngại vật thì trả lời đúng để vượt qua, sai thì thuyền quay vòng vòng.'}, memory:{ic:'🧩', d:'Hai thẻ lật ra cùng lúc. Chúng có khớp nghĩa không? Bấm ✗ hoặc ✓.'}, bee:{ic:'🍯', d:'Nghe từ rồi hái từng chữ cái trên tổ ong. Hái sai thì gấu sẽ tỉnh giấc.'},
+  race:{ic:'🚤', d:'Bấm nút Bơi thật nhanh. Gặp chướng ngại vật thì trả lời đúng để vượt qua, sai thì thuyền đâm thủng.'}, memory:{ic:'🧩', d:'Hai thẻ lật ra cùng lúc. Chúng có khớp nghĩa không? Bấm ✗ hoặc ✓.'}, bee:{ic:'🍯', d:'Nghe từ rồi hái từng chữ cái trên tổ ong. Hái sai thì gấu sẽ tỉnh giấc.'},
   meteor:{ic:'☄️', d:'Gõ từ thật nhanh để bắn hạ thiên thạch.'}, show:{ic:'🎤', d:'Đố vui trên sân khấu làng, có trợ giúp 50:50.'}, arena:{ic:'⚔️', d:'Chọn tướng và hạ trùm bằng từ vựng và từ đồng nghĩa.'}
 };
 let SGX = null;                                       // lượt chơi hiện tại
@@ -113,7 +113,7 @@ function rmDraw(){
   /* cỏ cây rải ở chỗ trống */
   let sd = 7; const rnd = ()=> (sd = (sd*16807)%2147483647)/2147483647, far = (x,y,r)=> pts.every((p,i)=>{ const q = pts[i+1]||p; return [0,.25,.5,.75,1].every(t=> Math.hypot(p[0]+(q[0]-p[0])*t-x, p[1]+(q[1]-p[1])*t-y)>r); }) && P.every(p=> Math.abs(p.x-x)>D*.62 || y<p.y-D*.6 || y>p.y+D*.5+66);
   let gr = '', de = ''; for(let i=0;i<W*H/7500;i++){ const x = 12+rnd()*(W-24), y = 12+rnd()*(H-24); if(far(x,y,34)) gr += `<path d="M${x-5},${y-9}l3,9M${x},${y-11}v11M${x+5},${y-9}l-3,9" stroke="${rnd()<.5?'#9CCB74':'#B9DA9A'}"/>`; }
-  const DE = ['tree','house','pine','sunflower','tent','tree','hut','pine'], put = []; for(let i=0;i<260 && put.length<(ph?7:13);i++){ const x = 34+rnd()*(W-68), y = 40+rnd()*(H-70); if(far(x,y-12,ph?46:58) && Math.hypot((fx||e.x+D*.62)+10-x,e.y-50-y)>85 && P.every(p=> Math.hypot(p.x-x,p.y+18-y)>D*.5+52) && put.every(q=> Math.hypot(q[0]-x,q[1]-y)>(ph?120:150))){ const k = DE[put.length%DE.length]; put.push([x,y]); de += `<img class="rm-de" src="img/game/d-${k}.webp" alt="" style="left:${x}px;top:${y}px">`; } }
+  const DE = ['tree','house','pine','windmill','sunflower','tent','tree','fountain','hut','hay','pine'], put = []; for(let i=0;i<260 && put.length<(ph?7:13);i++){ const x = 34+rnd()*(W-68), y = 40+rnd()*(H-70); if(far(x,y-12,ph?46:58) && Math.hypot((fx||e.x+D*.62)+10-x,e.y-50-y)>85 && P.every(p=> Math.hypot(p.x-x,p.y+18-y)>D*.5+52) && put.every(q=> Math.hypot(q[0]-x,q[1]-y)>(ph?120:150))){ const k = DE[put.length%DE.length]; put.push([x,y]); de += `<img class="rm-de" src="g3/s/d-${k}.webp" alt="" style="left:${x}px;top:${y}px">`; } }
   const flag = `<div class="rm-flag" style="left:${fx||e.x+D*.62}px;top:${e.y-(fx?46:D*.72)}px" aria-hidden="true"></div>`;
   M.style.height = H+'px';
   M.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><g fill="none" stroke-width="2.4" stroke-linecap="round">${gr}</g><path d="${d}" fill="none" stroke="#AFA3D0" stroke-width="${ph?37:47}" stroke-linecap="round" transform="translate(0 4)"/><path d="${d}" fill="none" stroke="#C6BDE2" stroke-width="${ph?37:47}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="4.5" stroke-dasharray="15 15" stroke-linecap="round"/></svg>${de}${flag}${P.map((p,i)=>{ const f = vgInfo(p.id), now = nx && nx.id===p.id; return `<button class="rm-n ${f.st!=null?'done':''} ${now?'now':''}" data-id="${p.id}" style="left:${p.x}px;top:${p.y}px;--c:${RM_COL[i%RM_COL.length]};--d:${D}px"><span class="rm-c"><img src="img/game/${f.im}.webp" alt="" loading="lazy"></span><b class="rm-no">${i+1}</b><span class="rm-t">${f.t}</span>${f.st!=null?vgStars(f.st):now?'<em>Chơi thôi!</em>':''}</button>`; }).join('')}`;
@@ -130,10 +130,8 @@ function vgShell(){
 function vgLeave(){ if(Village.ok) Village.unmount(); document.body.classList.remove('vg-lock'); const v = sgEl('vg'); if(v) v.classList.remove('full'); }
 function vgFull(on){ const v = sgEl('vg'); if(!v) return; v.classList.toggle('full', on); document.body.classList.toggle('vg-lock', on); vgHud(); }
 function vgDue(w){ const e = (state.srs||{})[arKey(w)]; return !!(e && e.due && e.due<=Date.now()); }
-function vgHeroDef(){ const d = HERO_DEFS[avatarId()], st = {spiky:'spiky',swept:'swept',bob:'bob',ponytail:'ponytail',long:'long',short:'short'}[d.style]||'short', wp = {sword:'sword',daggers:'sword',spear:'sword',bow:'bow',orb:'orb',shield:'shield'}[d.weapon]; return {skin:d.skin, hair:d.hair, outfit:d.outfitL||d.outfit, trim:d.trim, style:st, weapon:wp, wc:d.wc, hat:vgS().hat||''}; }
 function vgMount(){
-  const none = ()=>'', s = vgS();
-  if(!Village.ok || !Village.mount(sgEl('vg3d'), {layer:sgEl('vgLay'), phone:VG.phone(), hero:vgHeroDef, pet:s.pet, decos:[], animals:[], stations:[], words:[], label:none, gardenLabel:none, onStation:none, onGarden:none, onPen:none})) sgEl('vg3d').innerHTML = '<div class="vg-lay" id="vgLay"></div><div class="vg-flat"></div>';
+  if(!Village.ok || !Village.mount(sgEl('vg3d'), {phone:VG.phone()})) sgEl('vg3d').innerHTML = '<div class="vg-lay" id="vgLay"></div><div class="vg-flat"></div>';
 }
 function vgHud(){
   const h = sgEl('vgHud'); if(!h) return; const s = vgS(), road = !!sgEl('rmMap'), me = `<div class="vg-me"><span class="vg-av">${charSvg(avatarId())}</span><div><b>Cấp ${state.level||1}</b><i><u style="width:${sgEl('xpMiniFill')?sgEl('xpMiniFill').style.width||'0%':'0%'}"></u></i></div></div><span class="vg-coin" id="vgCoin">🪙 <b>${s.coins}</b></span>`;
@@ -165,7 +163,7 @@ function vgShop(){
     if(!own){ if(s.coins<x[4]){ sfx('bad'); vgToast(`Em cần thêm ${x[4]-s.coins} xu nữa. Chơi thêm một game nhé!`); return; } vgCoins(-x[4]); s.own.push(b.dataset.k); sfx('win'); }
     s[g] = own && s[g]===k ? '' : k; saveProgress(); vgHud(); vgShop(); });
 }
-function vgHero(){ const S = vgSheet('🎒 Nhân vật của em', `<div class="ar-pick vg-pick">${AR_CHARS.map(c=>`<button data-c="${c.id}" class="${c.id===avatarId()?'sel':''}">${charSvg(c.id)}${c.name}<small class="role">${c.role}</small></button>`).join('')}</div><p class="vg-sub">Mũ và thú cưng mua ở 🛒 Cửa hàng.</p>`); S.querySelectorAll('[data-c]').forEach(b=> b.onclick = ()=>{ state.avatar = b.dataset.c; saveProgress(); sfx('coin'); vgHud(); vgHero(); }); }
+function vgHero(){ const S = vgSheet('🎒 Nhân vật của em', `<div class="ar-pick vg-pick">${AR_CHARS.map(c=>`<button data-c="${c.id}" class="${c.id===avatarId()?'sel':''}">${charSvg(c.id)}${c.name}<small class="role">${c.role}</small></button>`).join('')}</div><p class="vg-sub">Mũ và thú cưng mua ở 🛒 Cửa hàng.</p>`); S.querySelectorAll('[data-c]').forEach(b=> b.onclick = ()=>{ state.avatar = b.dataset.c; saveProgress(); sfx('tap'); vgHud(); vgHero(); }); }
 
 /* ---------- thẻ giới thiệu trước khi chơi ---------- */
 function vgIntro(id){
@@ -189,7 +187,7 @@ function sgStart(id, mode){
   const X = SGX = {tid, id, S, U:{s:[]}, L:[], Us:[], mode, i:0, hints:0, combo:0, best:0, done:false, g:SG[S][id]};
   X.beats = sgMix(X); X.U = {s:[]};
   if(Village.ok) Village.V.onPick = i=>{ const b = document.querySelector(`#vgQ [data-v="${i}"]`); if(b) b.click(); };
-  if(Village.ok) Village.V.hh = .035; sgScene(X.beats); vgHud(); sgStep();
+  sgScene(X.beats); vgHud(); sgStep();
 }
 function sgScene(B){
   const X = SGX, pic = sgEl('vgPic'); pic.hidden = true; pic.innerHTML = '';
@@ -198,7 +196,7 @@ function sgScene(B){
 /* sang bài nghe hoặc bài đọc khác trong cùng một game */
 function sgTurn(b){ const X = SGX; X.U = b.U; X.L = sgLines(b.U); ttsStop(); }
 /* báo cho cảnh 3D biết bảng câu hỏi cao bao nhiêu */
-function vgFit(){ const q = sgEl('vgQ'), v = sgEl('vg'); if(Village.ok && q && v && !q.hidden) Village.V.qh = Math.min(.68, (q.offsetHeight+12)/v.clientHeight); if(v && q) v.style.setProperty('--qh', q.offsetHeight+'px'); }
+function vgFit(){ const q = sgEl('vgQ'), v = sgEl('vg'); if(v && q) v.style.setProperty('--qh', q.offsetHeight+'px'); }
 function sgParas(U){ const P = []; U.s.forEach((s,i)=>{ if(s.p || !P.length) P.push([]); P[P.length-1].push(i); }); return P; }
 function sgScript(U, S){
   if(S==='R') return sgParas(U).map(p=>`<p>${p.map(i=>escHtml(U.s[i].t)).join(' ')}</p>`).join('');
@@ -212,7 +210,7 @@ function sgRadioBind(b){
   b.play = play; go.onclick = ()=> play(); if(sgEl('rdSlow')) sgEl('rdSlow').onclick = ()=> play(1);
 }
 /* thời gian cho mỗi câu: 20 giây, cộng thêm khi phải gõ, xếp hoặc đọc đoạn dài. Đồng hồ đợi phát xong lần nghe đầu. */
-function sgTime(b){ const n = (b.rd||0)/3; return Math.round(({ty:30,gp:45,or:45,ev:22}[b.k]||20) + n) * (SGX.mode==='check'?.7:1); }
+function sgTime(b){ const n = (b.rd||0)/2.2 + (b.quote ? pxW(String(b.quote).replace(/<[^>]+>/g,' '), (b.o||[]).map(o=>o.t))/2 : 0); return Math.round(({ty:30,gp:45,or:45,ev:22}[b.k]||20) + n) * (SGX.mode==='check'?.7:1); }
 /* câu nào cũng có gợi ý: lời nhắc riêng, hoặc loại bớt một đáp án sai */
 function sgHintGo(b){
   const X = SGX; X.hints++; b.hu = 1; let t = typeof b.hint==='function' ? b.hint() : b.hint;
@@ -225,6 +223,7 @@ function sgStep(){
   q.innerHTML = `<div class="vg-seg">${X.beats.map((r,j)=>`<i class="${r.r?(r.r.good?'ok':'no'):j===X.i?'now':''}"></i>`).join('')}</div><div class="vg-tm"><u id="vgTm"></u></div>
     <div class="vg-qh"><span class="vg-gn">${X.g.ic} ${X.g.t}</span>${X.combo>1?`<span class="vg-cb2">🔥 ${X.combo}</span>`:''}<span class="grow"></span><span class="vg-sec" id="vgSec">⏱ ${Math.ceil(b.t)}</span><button class="vg-mini" id="qHt">💡 Gợi ý</button></div>
     ${sgRadio(b)}<div class="vg-qb" id="sgBody">${b.quote?`<blockquote>${b.quote}</blockquote>`:''}<p class="vg-qt">${b.q}</p>${SG_UI[b.k].html(b)}</div><div id="sgFb" aria-live="polite"></div>`;
+  if(X.sc.step) X.sc.step(X.i);
   if(X.sc.opts && b.slot!==0) X.sc.opts(b.k==='ch' ? b.o.map((_,j)=> b.lab?b.lab[j]:'ABCDEFGH'[j]) : []);
   sgEl('qHt').onclick = ()=>{ sgEl('qHt').disabled = true; sgHintGo(b); };
   vgFit(); sgRadioBind(b); SG_UI[b.k].bind(b, r=> sgJudge(b, r)); q.scrollTop = 0;
@@ -238,7 +237,7 @@ function sgJudge(b, r){
   r.good = r.sc===r.tot; r.q = b.rq || b.q; r.why = [r.w||'', b.why||''].filter(Boolean).join(' '); r.ev = b.ev; b.r = r;
   if(b.words) b.words.forEach(w=> learnCredit(w, r.good, 'game'));
   X.combo = r.good ? X.combo+1 : 0; X.best = Math.max(X.best, X.combo);
-  if(r.good){ sfx(X.combo>=3?'coin':'good'); X.sc.good(X.combo, r.v); { const c = X.mode==='check' && !b.hu ? 2 : 1; vgCoins(c); X.earn = (X.earn||0)+c; } vgDay('ok',1); } else { sfx('bad'); X.sc.bad(r.v); }
+  if(r.good){ sfx('good'); X.sc.good(X.combo, r.v); { const c = X.mode==='check' && !b.hu ? 2 : 1; vgCoins(c); X.earn = (X.earn||0)+c; } vgDay('ok',1); } else { sfx('bad'); X.sc.bad(r.v); }
   SG_UI[b.k].lock(b, r); const body = sgEl('sgBody'); body.querySelectorAll('button:not([data-say]):not([data-clip]),input').forEach(z=> z.disabled = true); if(sgEl('qHt')) sgEl('qHt').remove();
   const last = X.i>=X.beats.length-1;
   sgEl('sgFb').innerHTML = `<div class="fb ${r.good?'ok':r.sc?'half':'no'}"><div><b>${r.good?(X.combo>=3?`Tuyệt! ${X.combo} câu liên tiếp`:'Đúng rồi!'):r.sc?`Đúng ${r.sc}/${r.tot}`:r.out?'Hết giờ rồi':'Chưa đúng'}</b>${!r.good&&r.right?` Đáp án: <b class="in">${r.right}</b>`:''}${r.why?`<div>${r.why}</div>`:''}</div><button class="ar-btn big" id="sgOk">${last?'Xem kết quả':'Tiếp →'}</button></div>`;
@@ -279,7 +278,6 @@ function sgFinish(){
 }
 
 /* =================== DỰNG CÂU HỎI =================== */
-const SG_WEAK = {of:'/əv/',to:'/tə/',for:'/fə/',and:'/ən/',a:'/ə/',an:'/ən/',the:'/ðə/',have:'/əv/',has:'/əz/',was:'/wəz/',were:'/wə/',can:'/kən/',that:'/ðət/',from:'/frəm/',at:'/ət/',as:'/əz/',are:'/ə/',been:'/bɪn/',you:'/jə/',your:'/jə/',but:'/bət/',them:'/ðəm/',than:'/ðən/',should:'/ʃəd/',some:'/səm/',is:'/z/, /s/',in:'/ɪn/, dính vào âm trước',on:'/ɒn/, dính vào âm trước',with:'/wɪð/',by:'/baɪ/',will:'/l/',had:'/əd/',their:'/ðeə/',or:'/ə/',would:'/wəd/',could:'/kəd/',this:'/ðɪs/',it:'/ɪt/',its:'/ɪts/',which:'/wɪtʃ/'};
 const sgCl = x=> x.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z']/g,'');
 function sgWords(n){ const L = vocabOf(SGX.tid), k = w=>{ const e = state.srs[statusKey(SGX.tid,w.word)]; return (e?e.box:0)-(vgDue(w)?3:0); }; return shuffle(L.slice()).sort((a,b)=>k(a)-k(b)).slice(0,n); }
 function sgOthers(w, n, f){ const L = shuffle(vocabOf(SGX.tid).filter(x=>x!==w && x.viet!==w.viet && x.meaning!==w.meaning && !tooClose(x.word,w.word))); return L.filter(x=>x.pos===w.pos).concat(L.filter(x=>x.pos!==w.pos)).slice(0,n).map(f); }
@@ -302,9 +300,18 @@ function qCollo(w){ const full = (w.mnemonic||{}).text||'', gap = full.replace(n
 function qExam(w){ const ex = gapEx(w), gap = ex.replace(new RegExp('\\b'+w.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"(e?s|ed|d)?\\b",'i'),'______'); if(gap===ex) return qViet(w); return wB(w,{o:wOp(w,'word'), q:`“${escHtml(gap)}”`, rq:gap, aft:{t:ex}, hint:()=>`Nghĩa: ${escHtml(w.viet)}`}); }
 /* từ đồng nghĩa: đáp án đúng đứng đầu trong dữ liệu */
 function qSyn(w){ const y = (sgAll(SGX.tid).syn||{})[w.word]; return y ? wB(w,{o:sgOpts(y), q:`Từ hoặc cụm nào gần nghĩa nhất với <b class="big">${escHtml(w.word)}</b>?`, rq:`Đồng nghĩa với ${w.word}`, hint:()=>`Nghĩa: ${escHtml(w.viet)}`}) : qMean(w); }
-function qWeak(t, say, w){
-  const tk = t.split(' '); let ix = shuffle(tk.map((x,i)=>i).filter(i=> i>0 && SG_WEAK[sgCl(tk[i])])).slice(0,3).sort((a,b)=>a-b); if(ix.length<2) return qChunk(t, say, w);
-  return {k:'gp', say, tk, ix, words:w?[w]:null, q:'Điền những từ nhỏ bị đọc lướt', rq:escHtml(t), hint:()=>`Các từ có dạng yếu: ${shuffle(ix.map(i=>SG_WEAK[sgCl(tk[i])])).join(' ; ')}`, why:`${sgSaySrc(say)} Đọc nhanh: ${[...new Set(ix.map(i=>sgCl(tk[i])))].map(x=>`<b class="in">${x}</b> ${SG_WEAK[x]}`).join(', ')}`};
+/* chỗ trống là từ vựng của unit có trong câu (tối đa 2 từ), kể cả khi từ đó đổi đuôi */
+const SG_IRR = {undertake:'undertook|undertaken',withdraw:'withdrew|withdrawn',sow:'sown',found:'founded',proliferate:'proliferat\\w*'};
+function vocSpans(t, first){
+  const tk = t.split(' ').map(sgCl), stem = x=>{ const c = sgCl(x).replace(/[^a-z']/g,''); return c.length>4 ? c.replace(/(e|y)$/,'') : c; }, out = [];
+  const L = vocabOf(SGX.tid), W = first ? [first, ...L.filter(w=>w!==first)] : L;
+  W.slice().sort((x,y)=> (y===first)-(x===first) || y.word.length-x.word.length).forEach(w=>{ if(out.length>1) return; const p = w.word.toLowerCase().split(' ').flatMap(x=> x.split('-').length>1 ? [x] : [x]);
+    for(let i=0;i+p.length<=tk.length;i++){ const ok = p.every((x,j)=>{ const a = tk[i+j], b = sgCl(x); return a===b || (b.length>3 && new RegExp('^'+stem(x)+'(e|y|es|ed|s|d|ing|ies|ied|er|ers|ned|ning)?$').test(a)) || (SG_IRR[x] && new RegExp('^('+SG_IRR[x]+')$').test(a)); }); if(ok && !out.some(o=> i<o.i+o.n && o.i<i+p.length)){ out.push({i, n:p.length, w}); break; } } });
+  return out;
+}
+function qVoc(t, say, first){
+  const sp = vocSpans(t, first), tk = t.split(' '); if(!sp.length) return null; const ix = sp.flatMap(o=> Array.from({length:o.n},(_,j)=>o.i+j)).sort((a,b)=>a-b);
+  return {k:'gp', say, tk, ix, words:sp.map(o=>o.w), q:'Nghe rồi điền từ còn thiếu', rq:escHtml(t), hint:()=> sp.map(o=>`${escHtml(o.w.viet)}: ${tk.slice(o.i,o.i+o.n).map(x=> sgCl(x).slice(0,2)+'…').join(' ')}`).join(' ; '), why:sp.map(o=>sgWordWhy(o.w)).join('<br>')};
 }
 function qChunk(t, say, w){ const tk = t.split(' '), n = Math.min(6, Math.max(3, Math.round(tk.length/2.6))), c = []; let i = 0; for(let k=0;k<n;k++){ const m = Math.round((tk.length-i)/(n-k)); c.push(tk.slice(i,i+m).join(' ')); i += m; } return {k:'or', say, c, words:w?[w]:null, q:'Nghe rồi xếp các cụm theo đúng thứ tự', rq:'Xếp câu theo thứ tự nghe được', why:`${sgSaySrc(say)} Người nói ngắt hơi theo cụm, không đọc rời từng từ.`, hint:`Bắt đầu bằng: “${escHtml(c[0])}”`}; }
 const sgQuote = e=> e && e.length ? e.slice(0,2).map(i=>`<q>${escHtml(SGX.U.s[i].t)}</q>${SGX.S==='L'?' '+sgSaySrc(SGX.L[i]):''}`).join(' ') : '';
@@ -321,8 +328,11 @@ function sgBuild(X){
   const {S, id} = X, L = S==='L';
   if(id==='G') return sgWords(10).map((w,j)=> Object.assign(j%5===0 ? qSyn(w) : j%5===1 ? qExam(w) : j%5===2 ? (L?qHear(w):qDef(w)) : j%5===3 ? qCollo(w) : qType(w), {t:j%5===4?30:20}));
   if(id==='1') return sgWords(10).map((w,j)=> Object.assign(L ? (j%3===1?qSound(w):j%3===2?qViet(w):qHear(w)) : (j%3===1?qCollo(w):j%3===2?qExam(w):qDef(w)), {t:20}));
-  const m = sgAll(X.tid).m1, D = shuffle((m.g['3']||[]).slice()).slice(0,4).map((d,j)=>{ const say = {t:d.t, at:d.at, au:m.au}; return j%3===2 && d.t.split(' ').length<16 ? qChunk(d.t,say) : qWeak(d.t,say); });
-  return shuffle(D.concat(sgWords(4).map((w,j)=> { const s = w.example.split(' ').length<=18 ? w.example : gapEx(w); return j%2 ? qChunk(s,{t:s},w) : qWeak(s,{t:s},w); })));
+  /* Decode the Speech: ưu tiên đoạn audio gốc có từ vựng của unit, thiếu thì đọc câu ví dụ trên flashcard; thêm 2 câu xếp cụm */
+  const m = sgAll(X.tid).m1, used = new Set(), D = [], len = t=> t.split(' ').length;
+  shuffle(m.s.filter(q=> q.at && len(q.t)>=5 && len(q.t)<=26)).forEach(q=>{ if(D.length>=4) return; const b = qVoc(q.t,{t:q.t, at:q.at, au:m.au}); if(b && !b.words.some(w=>used.has(w))){ b.words.forEach(w=>used.add(w)); D.push(b); } });
+  sgWords(40).forEach(w=>{ if(D.length>=6 || used.has(w)) return; const t = len(w.example)<=20 ? w.example : gapEx(w), b = qVoc(t,{t},w); if(b && !b.words.some(x=>used.has(x))){ b.words.forEach(x=>used.add(x)); D.push(b); } });
+  const C = shuffle((m.g['3']||[]).filter(d=> len(d.t)<16)).slice(0,2).map(d=> qChunk(d.t,{t:d.t, at:d.at, au:m.au})); return shuffle(D.concat(C));
 }
 const SG_MK = {
   /* Context Detective: đoán nghĩa, rồi chọn cụm ngắn quyết định nghĩa đó. it.c = [cụm đúng, 3 chi tiết không nói gì về nghĩa] */
