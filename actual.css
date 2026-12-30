@@ -79,3 +79,29 @@ html.at-on,html.at-on body{overflow:hidden}
 #at .at-pop button+button{margin-top:8px}#at .at-fs button+button{margin-top:0}
 @media(max-width:760px){#at.nt{padding-right:0}#at.nt .at-arr{right:12px}.at-nt{left:0;width:auto;bottom:auto;max-height:52vh;border-left:0;border-bottom:1.5px solid #bbb;box-shadow:0 10px 26px #0003;z-index:22}.at-nth{padding:4px 6px 4px 14px}.at-ntl{padding:12px 14px}.at-nti{margin-bottom:6px}}
 @media(max-width:760px){.at-tabs{flex-wrap:nowrap}.at-tabs button{flex:1;padding:11px 8px;white-space:nowrap}}
+
+/* Post dạng đề thi (js/post-exam.js) và nút trang chủ */
+#at .at-ic .at-hm{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;border:1px solid #c9cedb;padding:6px 11px;white-space:nowrap}#at .at-ic .at-hm:hover{background:#f1f2ec}#at .at-hm span{padding:0}
+.px-au{flex:none;display:flex;align-items:center;gap:14px;padding:6px 22px;border-bottom:1px solid #d9d9d9;font-size:14.5px}.px-au b{white-space:nowrap}.px-au iframe{flex:1;max-width:640px;min-width:0;height:62px;border:0;background:#f1f2ec;border-radius:6px}.px-au audio{flex:1;max-width:640px;min-width:0}.px-au a{color:#1a5fb0;font-size:13.5px;white-space:nowrap}
+.px-res{flex:none;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 22px;background:#eef4fe;border-bottom:1px solid #cfdcf3;font-size:15px}.px-res>b{font-size:22px}.px-res>span{flex:1;min-width:180px}.px-res div{display:flex;gap:8px;flex-wrap:wrap}#at .px-res button{border:1px solid #999;background:#fff;border-radius:5px;padding:8px 13px;font:600 14.5px Arial,Helvetica,sans-serif}#at .px-res .go{background:#111;border-color:#111;color:#fff}
+#at .at-q legend b.no{flex:none}
+.at-pic{margin-top:14px}.at-pic img{max-width:min(100%,680px);max-height:60vh;border:1px solid #ccc}
+.at-map.txt .at-grid tbody th{white-space:normal;min-width:230px;max-width:560px;line-height:1.45}.at-map.txt .at-grid td label{padding:9px 10px}
+.at-text .fl{position:relative;border:1px solid #888;padding:9px 14px;margin:0 0 26px;background:#fff;line-height:2}.at-text .fl:not(:last-child):after{content:"↓";position:absolute;left:50%;bottom:-25px;line-height:24px;font-size:18px}.at-text.box .fl:last-child,.at-text .fl:last-child{margin-bottom:0}
+.at-q label.good,.at-grid td.good{background:#dff3e4!important}.at-q label.bad,.at-grid td.bad{background:#fbe1dd!important}.at-q label.key,.at-grid td.key{outline:2px solid #1f8a43;outline-offset:-2px}
+.at-q label.good:after{content:"✓";color:#15703a;font-weight:700}.at-q label.bad:after{content:"✗";color:#b3341c;font-weight:700}
+#at .at-gap.good,#at .at-drop.good{border-color:#1f8a43;background:#eaf7ed}#at .at-gap.bad,#at .at-drop.bad{border-color:#b3341c;background:#fdeeea}
+#at .at-ans{font-style:normal;font-weight:700;margin:0 4px;white-space:normal}#at .at-ans.ok{color:#15703a}#at .at-ans.no{color:#b3341c}#at .at-ans b{color:#15703a}
+#at .at-ns .ok{border-top-color:#1fa34a;color:#15703a;font-weight:700}#at .at-ns .no{border-top-color:#e0433a;color:#b3341c;font-weight:700}
+#at input:disabled,#at button.at-drop:disabled{opacity:1;color:#111;cursor:default}
+.tk-ex{flex:none;border:1px solid #29334d;color:#29334d;border-radius:6px;font-size:12.5px;font-weight:700;padding:3px 8px;white-space:nowrap}
+.home-fab{position:fixed;left:16px;bottom:18px;z-index:720;display:flex;align-items:center;gap:7px;background:#fff;color:#A8001C;border:1.5px solid #A8001C;border-radius:999px;padding:10px 16px;font:700 15px/1.2 'Be Vietnam Pro',sans-serif;cursor:pointer;box-shadow:0 6px 18px #0003}
+.home-fab[hidden],html.at-on .home-fab{display:none}.home-fab:hover{background:#FDF0F0}.home-fab.ask{background:#A8001C;color:#fff}
+@media(max-width:760px){
+ #at .at-ic .at-hm{padding:7px 9px}#at .at-hm span{display:none}#at .at-hm{font-size:17px!important}
+ .px-au{padding:5px 12px;gap:8px}.px-au b{display:none}.px-au iframe{height:56px}.px-res{padding:8px 12px;gap:8px 12px;font-size:14px}.px-res>span{min-width:0}#at .px-res button{padding:7px 10px;font-size:13.5px}
+ .at-map.txt .at-grid tbody th{min-width:150px}.at-map.txt .at-grid td label{padding:9px 5px}
+ #at.px .at-ban{flex-direction:row;gap:8px;padding:6px 12px;font-size:14px}#at.px .at-bot{flex-wrap:nowrap}#at.px #atBot .at-p.on{flex:1 1 0;min-width:0;border-bottom:0}#at.px .at-arr{bottom:74px}
+ .home-fab{left:10px;bottom:12px;padding:10px 12px}.home-fab:not(.ask) b{display:none}
+}
+@media print{.home-fab{display:none}}

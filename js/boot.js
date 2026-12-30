@@ -24,3 +24,24 @@ function requireLogin(go){ if(currentStudent) return go(); afterLogin = go; show
   const s = (storage.get('students')||[]).find(x=>x.id===storage.get('last'));
   if(s && (FB.on || !s.cloud)) loginAs(s.cloud ? {id:s.id, name:s.name, cls:s.cls, cid:s.cid, cloud:true} : {id:s.id, name:s.name, cls:s.cls});
 })();
+
+/* ---------- Nút Trang chủ: có ở mọi màn hình ---------- */
+function goHome(){
+  clearAllTimers(); if(typeof vgLeave==='function') vgLeave(); saveProgress();
+  document.querySelectorAll('.rv-overlay.show,.rv-overlay.open').forEach(x=> x.classList.remove('show','open'));
+  document.getElementById('topicWorkspace').style.display = 'none';
+  document.getElementById('topicScreen').style.display = 'block';
+  renderTopicGrid(); window.scrollTo(0,0);
+}
+(function(){
+  const fab = document.getElementById('homeFab'), hd = document.getElementById('btnHome'); let t = 0;
+  const label = (s, ask)=>{ fab.querySelector('b').textContent = s; fab.classList.toggle('ask', ask); };
+  const go = ()=>{
+    /* đang làm Vocabulary Test: thoát là nộp bài, nên hỏi lại một lần */
+    if(typeof RT!=='undefined' && RT && RT.phase!=='done' && !fab.classList.contains('ask')){ fab.hidden = false; label('Đang kiểm tra. Bấm lần nữa để nộp bài và thoát', true); clearTimeout(t); t = setTimeout(()=> label('Trang chủ', false), 5000); return; }
+    clearTimeout(t); label('Trang chủ', false); goHome();
+  };
+  fab.onclick = go; hd.onclick = go;
+  const w = document.getElementById('topicWorkspace'), upd = ()=>{ fab.hidden = w.style.display==='none' && scrollY<260; };
+  new MutationObserver(upd).observe(w, {attributes:true, attributeFilter:['style']}); addEventListener('scroll', upd, {passive:true}); upd();
+})();

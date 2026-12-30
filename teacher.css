@@ -42,3 +42,8 @@ td>.btn.s{white-space:nowrap;margin:2px 0}.top button{white-space:nowrap}
 
 .pin{text-align:center}.pin #lp{display:block;width:100%;max-width:260px;margin:14px auto 0;font-size:30px;font-weight:700;letter-spacing:.42em;text-indent:.42em;text-align:center;padding:12px 8px}.pin .btn{margin:0 auto}.pin .nt{margin:18px 0 14px;padding:14px 16px;border-radius:12px;background:#FFF6DF;border:1px solid #F0D793;text-align:left;line-height:1.55}.pin .nt .btn{margin-top:12px}
 .demo{margin:0;padding:9px 16px;text-align:center;background:#FFF1C9;border-bottom:1px solid #F0D793;font-weight:600;font-size:14px}@media print{.demo{display:none}}
+
+/* nút trang chủ */
+.home-fab{position:fixed;left:16px;bottom:18px;z-index:60;display:flex;align-items:center;gap:7px;background:#fff;color:#A8001C;border:1.5px solid #A8001C;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;box-shadow:0 6px 18px #0003}.home-fab:hover{background:#FDF0F0}
+@media(max-width:760px){.home-fab{left:10px;bottom:12px;padding:10px 12px}.home-fab b{display:none}}
+@media print{.home-fab{display:none}}

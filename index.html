@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="g3.css">
 </head>
 <body>
+<button class="home-fab" id="homeFab" type="button" aria-label="Về trang chủ" hidden><span aria-hidden="true">🏠</span> <b>Trang chủ</b></button>
 <div class="app">
 
   <header class="top">
@@ -27,6 +28,7 @@
       <div><span class="streak-flame">●</span> Streak <b id="streakCount">0</b> ngày</div>
       <div>Điểm <b id="totalScore">0</b></div>
       <div>Đã thuộc <b id="masteredCount">0</b>/<span id="totalWords">0</span></div>
+      <button class="hdr-btn" id="btnHome">🏠 Trang chủ</button>
       <span class="student-chip" id="studentChip" title="Đổi học sinh">👤 Đăng nhập</span>
       <button class="hdr-btn" id="btnReviewToday">📅 Ôn tập <span class="due-badge" id="dueBadge"></span></button>
       <button class="hdr-btn primary" id="btnReport">📤 Nộp kết quả</button>
@@ -168,6 +170,7 @@
 <script src="js/games.js"></script>
 <script src="js/actual-data.js"></script>
 <script src="js/actual.js"></script>
+<script src="js/post-exam.js"></script>
 <script src="js/firebase-config.js"></script>
 <script>window.IVY_FB_NAME = 'extensive';</script>
 <script src="js/fb.js"></script>

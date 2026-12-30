@@ -75,15 +75,15 @@ const atEl = s=> document.querySelector('#at '+s), atAll = s=> [...document.quer
 function atShell(){
   let el = document.getElementById('at');
   if(!el){ el = document.createElement('div'); el.id = 'at'; document.body.appendChild(el); }
-  document.documentElement.classList.add('at-on');
+  el.classList.remove('px'); document.documentElement.classList.add('at-on');
   return el;
 }
 function atClose(){
   if(AT){ clearInterval(AT.tm); if(AT.au){ AT.au.onpause = null; AT.au.pause(); AT.au.removeAttribute('src'); } window.removeEventListener('keydown', atKeys); }
-  AT = null;
+  const px = AT && AT.px; AT = null;
   const el = document.getElementById('at'); if(el) el.remove();
   document.documentElement.classList.remove('at-on');
-  renderTopicGrid();
+  if(px) px.close(); else renderTopicGrid();
 }
 const AT_I = {
   wifi:'<svg viewBox="0 0 24 24"><path d="M12 20 1.5 8a16 16 0 0 1 21 0z"/></svg>',
@@ -91,6 +91,7 @@ const AT_I = {
   menu:'<svg viewBox="0 0 24 24"><path d="M3 5h18v2.4H3zm0 5.8h18v2.4H3zm0 5.8h18V19H3z"/></svg>',
   mark:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z" stroke="currentColor" stroke-width="2"/></svg>',
   vol:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm12-1.5v9a5 5 0 0 0 0-9zm0-4.3v2.2a7 7 0 0 1 0 13.2v2.2a9 9 0 0 0 0-17.6z"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>',
   phone:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-4v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>'
 };
 function atOpen(id, sk){
@@ -101,7 +102,7 @@ function atOpen(id, sk){
   atShell().innerHTML = `
   <header class="at-top"><div class="at-logo"><span>IVY</span>IELTS</div>
     <div class="at-ttl"><b>${escHtml(atTitle(t,sk))}</b><div>${S.audio?`<button class="at-pill" id="atVol">${AT_I.vol} Audio player</button>`:''}<span id="atLeft"></span></div></div>
-    <div class="at-ic"><span id="atNet" title="Kết nối mạng">${AT_I.wifi}</span><button id="atBell" title="Nhắc khi còn 10 phút và 5 phút" aria-label="Nhắc giờ">${AT_I.bell}</button><button id="atMenu" title="Menu" aria-label="Menu">${AT_I.menu}</button></div>
+    <div class="at-ic"><button class="at-hm" id="atHm" title="Lưu bài và về trang chủ">${AT_I.home}<span>Trang chủ</span></button><span id="atNet" title="Kết nối mạng">${AT_I.wifi}</span><button id="atBell" title="Nhắc khi còn 10 phút và 5 phút" aria-label="Nhắc giờ">${AT_I.bell}</button><button id="atMenu" title="Menu" aria-label="Menu">${AT_I.menu}</button></div>
     <div class="at-pop" id="atPop" hidden></div></header>
   <main class="at-main" id="atMain"></main>
   <div class="at-arr"><button id="atPrev" aria-label="Câu trước">←</button><button id="atNext" aria-label="Câu sau">→</button></div>
@@ -111,6 +112,7 @@ function atOpen(id, sk){
   document.getElementById('at').classList.remove('nt','nohl');
   atEl('#atPrev').onclick = ()=> atStep(-1); atEl('#atNext').onclick = ()=> atStep(1);
   atEl('#atBell').onclick = ()=>{ AT.alert = !AT.alert; atEl('#atBell').classList.toggle('off', !AT.alert); atSay(AT.alert?'Đã bật nhắc giờ.':'Đã tắt nhắc giờ.'); };
+  atEl('#atHm').onclick = ()=>{ atSave(); atClose(); goHome(); };
   atEl('#atMenu').onclick = ()=> atPop('menu'); if(S.audio) atEl('#atVol').onclick = ()=> atPop('vol');
   atHlOn(atEl('#atMain'));
   atEl('#atMain').addEventListener('focusin', e=>{ const q = e.target.closest('[data-n]'); if(q && AT) atCur(+q.dataset.n); });
@@ -143,7 +145,7 @@ function atTick(first){
   const n = atEl('#atNet'); if(n) n.classList.toggle('off', navigator.onLine===false);
   if(AT.run && AT.left<=0) atSubmit();
 }
-function atSave(){ if(!AT || AT.fin) return; storage.set(atDraftKey(AT.id,AT.sk), {a:AT.a, mk:AT.mk, hl:AT.hl, left:AT.left, pos:AT.au?AT.au.currentTime||AT.pos:0, part:AT.part, cur:AT.cur}); }
+function atSave(){ if(!AT || AT.fin) return; if(AT.px) return AT.px.save(); storage.set(atDraftKey(AT.id,AT.sk), {a:AT.a, mk:AT.mk, hl:AT.hl, left:AT.left, pos:AT.au?AT.au.currentTime||AT.pos:0, part:AT.part, cur:AT.cur}); }
 function atSay(s){ let e = atEl('.at-say'); if(e) e.remove(); e = document.createElement('div'); e.className = 'at-say'; e.setAttribute('role','status'); e.textContent = s; document.getElementById('at').appendChild(e); setTimeout(()=>e.remove(), 3500); }
 function atPop(k){
   const p = atEl('#atPop'); if(!p.hidden && p.dataset.k===k){ p.hidden = true; return; }
@@ -154,20 +156,22 @@ function atPop(k){
   p.querySelectorAll('[data-f]').forEach(b=> b.onclick = ()=>{ AT.fs = +b.dataset.f; atEl('#atMain').style.setProperty('--fs', AT.fs); p.hidden = true; });
   p.querySelector('[data-x]').onclick = ()=>{ atSave(); atClose(); };
 }
+const atNo = n=> AT.lab ? AT.lab[n] : n;   /* số câu hiện trên màn hình */
 const atPartOf = n=> AT.ranges.findIndex(r=> n>=r[0] && n<=r[1]);
 const atDone = n=> !!String(AT.a[n]||'').trim();
 function atGapHtml(g, h){
   return h.replace(/\{\{(\d+)\}\}/g, (_,n)=> g.k==='drag'
     ? `<button class="at-drop" data-n="${n}" data-drop="${n}"></button>`
-    : `<span class="at-gapw"><input class="at-gap" data-n="${n}" data-in="${n}" placeholder="${n}" aria-label="Câu ${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${escHtml(AT.a[n]||'').replace(/"/g,'&quot;')}"></span>`);
+    : `<span class="at-gapw"><input class="at-gap" data-n="${n}" data-in="${n}" placeholder="${atNo(n)}" aria-label="Câu ${atNo(n)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${escHtml(AT.a[n]||'').replace(/"/g,'&quot;')}"></span>`);
 }
 function atGroup(g){
-  const [a,b] = g.r, bm = n=> `<button class="at-bm" data-bm="${n}" aria-label="Đánh dấu câu ${n}">${AT_I.mark}</button>`;
-  let h = `<section class="at-g"><h3>Questions ${b-a===1?a+' and '+b:a+'–'+b}</h3>${g.ins.map(x=>`<p>${x}</p>`).join('')}`;
+  const [a,b] = g.r.map(atNo), bm = n=> `<button class="at-bm" data-bm="${n}" aria-label="Đánh dấu câu ${atNo(n)}">${AT_I.mark}</button>`;
+  let h = `<section class="at-g"><h3>${b===a?'Question '+a:'Questions '+(b-a===1?a+' and '+b:a+'–'+b)}</h3>${g.ins.map(x=>`<p>${x}</p>`).join('')}`;
+  if(g.img && g.k!=='grid') h += `<div class="at-pic"><img src="${g.img}" alt="Diagram for questions ${a} to ${b}"></div>`;
   if(g.k==='gap') h += `<div class="at-text ${g.box?'box':''}">${atGapHtml(g, g.html)}</div>`;
-  if(g.k==='mcq') h += g.items.map(q=>`<fieldset class="at-q" data-n="${q.n}"><legend><b class="no">${q.n}</b><span>${escHtml(q.q)}</span></legend>${bm(q.n)}${q.o.map((o,i)=>{ const v = g.val?o:'ABCDEFGHI'[i]; return `<label><input type="radio" name="at${q.n}" data-rd="${q.n}" value="${v}" ${AT.a[q.n]===v?'checked':''}><span>${escHtml(o)}</span></label>`; }).join('')}</fieldset>`).join('');
-  if(g.k==='many') h += `<fieldset class="at-q" data-n="${g.n[0]}" data-many="${g.n.join(',')}"><legend><b class="no">${g.n[0]}–${g.n[g.n.length-1]}</b><span>${escHtml(g.q)}</span></legend>${bm(g.n[0])}${g.o.map((o,i)=>{ const v = 'ABCDEFGHI'[i]; return `<label><input type="checkbox" value="${v}" ${g.n.some(n=>AT.a[n]===v)?'checked':''}><span>${escHtml(o)}</span></label>`; }).join('')}</fieldset>`;
-  if(g.k==='grid') h += `<div class="at-map"><img src="${g.img}" alt="Plan for questions ${a} to ${b}"><div class="at-tw"><table class="at-grid"><thead><tr><th></th>${g.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${g.items.map(q=>`<tr data-n="${q.n}"><th><b class="no">${q.n}</b> ${escHtml(q.q)}</th>${g.cols.map(c=>`<td><label><input type="radio" name="at${q.n}" data-rd="${q.n}" value="${c}" aria-label="${q.n} ${c}" ${AT.a[q.n]===c?'checked':''}></label></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  if(g.k==='mcq') h += g.items.map(q=>`<fieldset class="at-q" data-n="${q.n}"><legend><b class="no">${atNo(q.n)}</b><span>${escHtml(q.q)}</span></legend>${bm(q.n)}${q.o.map((o,i)=>{ const v = g.val?o:'ABCDEFGHI'[i]; return `<label><input type="radio" name="at${q.n}" data-rd="${q.n}" value="${v}" ${AT.a[q.n]===v?'checked':''}><span>${escHtml(o)}</span></label>`; }).join('')}</fieldset>`).join('');
+  if(g.k==='many') h += `<fieldset class="at-q" data-n="${g.n[0]}" data-many="${g.n.join(',')}"><legend><b class="no">${atNo(g.n[0])}–${atNo(g.n[g.n.length-1])}</b><span>${escHtml(g.q)}</span></legend>${bm(g.n[0])}${g.o.map((o,i)=>{ const v = 'ABCDEFGHI'[i]; return `<label><input type="checkbox" value="${v}" ${g.n.some(n=>AT.a[n]===v)?'checked':''}><span>${escHtml(o)}</span></label>`; }).join('')}</fieldset>`;
+  if(g.k==='grid') h += `<div class="at-map ${g.img?'':'txt'}">${g.img?`<img src="${g.img}" alt="Plan for questions ${a} to ${b}">`:''}<div class="at-tw"><table class="at-grid"><thead><tr><th></th>${g.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${g.items.map(q=>`<tr data-n="${q.n}"><th><b class="no">${atNo(q.n)}</b> ${escHtml(q.q)}</th>${g.cols.map(c=>`<td><label><input type="radio" name="at${q.n}" data-rd="${q.n}" value="${c}" aria-label="${atNo(q.n)} ${c}" ${AT.a[q.n]===c?'checked':''}></label></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   if(g.k==='drag') h += `<div class="at-dd ${g.wide?'wide':''}"><div class="at-text ${g.box?'box':''}">${atGapHtml(g, g.html)}</div><div class="at-opts"><b>${g.title}</b><small>Kéo đáp án thả vào ô trống, hoặc bấm chọn đáp án rồi bấm vào ô trống để điền.</small><div>${g.opts.map(o=>`<button class="at-opt" draggable="true" data-o="${o[0]}">${escHtml(o[1])}</button>`).join('')}</div></div></div>`;
   return h+'</section>';
 }
@@ -176,12 +180,12 @@ function atPart(i, n){
   if(n) AT.cur = n; else if(atPartOf(AT.cur)!==i) AT.cur = a;
   const m = atEl('#atMain'), body = P.groups.map(atGroup).join('');
   m.style.setProperty('--fs', AT.fs);
-  m.innerHTML = `<div class="at-ban"><b>Part ${i+1}</b><span>${AT.sk==='listening'?'Listen':'Read the text'} and answer questions ${a}–${b}</span></div>${P.pass
+  m.innerHTML = `<div class="at-ban"><b>${P.name||'Part '+(i+1)}</b><span>${AT.sk==='listening'?'Listen':'Read the text'} and answer questions ${atNo(a)}–${atNo(b)}</span></div>${P.pass
     ? `<div class="at-split" id="atSplit"><article class="at-pass" id="atPass" tabindex="0"><h2>${escHtml(P.title)}</h2>${P.pass}</article><div class="at-div" id="atDiv" role="separator" aria-label="Kéo để đổi độ rộng"><i>↔</i></div><div class="at-qs" id="atQs">${body}</div></div>`
     : `<div class="at-qs one" id="atQs">${body}</div>`}`;
   atBind(P); atDrops(P); atMarks(); atTipOff(); atPaint();
   if(P.pass) atDivider();
-  atBot();
+  atBot(); if(AT.px) AT.px.paint();
 }
 function atBind(P){
   atAll('[data-in]').forEach(i=> i.oninput = ()=> atSet(+i.dataset.in, i.value));
@@ -199,7 +203,7 @@ function atBind(P){
   let pick = null, arm = 0;
   const wait = n=>{ arm = n; atAll('.at-drop').forEach(x=> x.classList.toggle('arm', +x.dataset.drop===n)); atAll('.at-opts').forEach(x=> x.classList.toggle('up', !!n)); };
   const sel = o=>{ pick = o; atAll('.at-opt').forEach(x=> x.classList.toggle('on', x.dataset.o===o)); atAll('.at-drop').forEach(x=> x.classList.toggle('wait', !!o)); };
-  const put = (n,o)=>{ Object.keys(AT.a).forEach(k=>{ if(P.groups.some(g=>g.k==='drag'&&k>=g.r[0]&&k<=g.r[1]) && AT.a[k]===o) AT.a[k] = ''; }); atCur(n); atSet(n, o); sel(null); wait(0); atDrops(P); };
+  const put = (n,o)=>{ Object.keys(AT.a).forEach(k=>{ if(P.groups.some(g=>g.k==='drag'&&!g.rep&&k>=g.r[0]&&k<=g.r[1]) && AT.a[k]===o) AT.a[k] = ''; }); atCur(n); atSet(n, o); sel(null); wait(0); atDrops(P); };
   atAll('.at-opt').forEach(b=>{ b.onclick = ()=> arm ? put(arm, b.dataset.o) : sel(pick===b.dataset.o?null:b.dataset.o); b.ondragstart = e=>{ e.dataTransfer.setData('text/plain', b.dataset.o); e.dataTransfer.effectAllowed = 'move'; }; });
   atAll('.at-drop').forEach(b=>{
     const n = +b.dataset.drop;
@@ -211,8 +215,8 @@ function atBind(P){
 }
 function atDrops(P){
   P.groups.filter(g=>g.k==='drag').forEach(g=>{
-    const used = {}; for(let n=g.r[0]; n<=g.r[1]; n++){ const o = g.opts.find(x=>x[0]===AT.a[n]), b = atEl(`[data-drop="${n}"]`); if(o) used[o[0]] = 1; b.textContent = o?o[1]:n; b.classList.toggle('full', !!o); b.setAttribute('aria-label', `Câu ${n}: ${o?o[1]+', bấm để bỏ':'trống'}`); }
-    atAll('.at-opt').forEach(b=>{ if(g.opts.some(x=>x[0]===b.dataset.o)) b.classList.toggle('used', !!used[b.dataset.o]); });
+    const used = {}; for(let n=g.r[0]; n<=g.r[1]; n++){ const o = g.opts.find(x=>x[0]===AT.a[n]), b = atEl(`[data-drop="${n}"]`); if(o) used[o[0]] = 1; b.textContent = o?o[1]:atNo(n); b.classList.toggle('full', !!o); b.setAttribute('aria-label', `Câu ${atNo(n)}: ${o?o[1]+', bấm để bỏ':'trống'}`); }
+    atAll('.at-opt').forEach(b=>{ if(g.opts.some(x=>x[0]===b.dataset.o)) b.classList.toggle('used', !g.rep && !!used[b.dataset.o]); });
   });
 }
 function atMarks(){ atAll('[data-bm]').forEach(b=> b.classList.toggle('on', !!AT.mk[b.dataset.bm])); }
@@ -222,14 +226,14 @@ function atBot(){
   const L = AT.S.parts.map((p,i)=>{
     const [a,b] = AT.ranges[i], ns = []; for(let n=a;n<=b;n++) ns.push(n);
     return i===AT.part && !AT.sub
-      ? `<div class="at-p on"><b>Part ${i+1}</b><span class="at-ns">${ns.map(n=>`<button data-j="${n}" class="${atDone(n)?'done':''} ${AT.cur===n?'cur':''} ${AT.mk[n]?'mk':''}" aria-label="Câu ${n}">${n}</button>`).join('')}</span></div>`
-      : `<button class="at-p" data-p="${i}"><b>Part ${i+1}</b> <span>${ns.filter(atDone).length} of ${ns.length}</span></button>`;
+      ? `<div class="at-p on"><b>${p.name||'Part '+(i+1)}</b><span class="at-ns">${ns.map(n=>`<button data-j="${n}" class="${AT.r?(AT.r[n]===1?'ok':AT.r[n]===0?'no':''):atDone(n)?'done':''} ${AT.cur===n?'cur':''} ${AT.mk[n]?'mk':''}" aria-label="Câu ${atNo(n)}">${atNo(n)}</button>`).join('')}</span></div>`
+      : `<button class="at-p" data-p="${i}"><b>${p.name||'Part '+(i+1)}</b> <span>${ns.filter(atDone).length} of ${ns.length}</span></button>`;
   }).join('');
-  atEl('#atBot').innerHTML = L+`<button class="at-ok" id="atOk" aria-label="Nộp bài">✓</button>`;
+  atEl('#atBot').innerHTML = L+(AT.fin?'':`<button class="at-ok" id="atOk" aria-label="Nộp bài" title="Nộp bài">✓</button>`);
   atAll('[data-p]').forEach(b=> b.onclick = ()=> atPart(+b.dataset.p));
   atAll('[data-j]').forEach(b=> b.onclick = ()=> atJump(+b.dataset.j));
-  atEl('#atOk').onclick = atEnd;
-  atEl('#atPrev').disabled = !AT.sub && AT.cur<=1;
+  if(!AT.fin) atEl('#atOk').onclick = atEnd;
+  atEl('#atPrev').disabled = !AT.sub && AT.cur<=AT.ranges[0][0];
 }
 /* nhóm chọn nhiều đáp án tính là một chỗ */
 function atHead(n){ const g = AT.S.parts[atPartOf(n)].groups.find(g=>g.k==='many' && g.n.includes(n)); return g ? g.n : [n]; }
@@ -242,14 +246,14 @@ function atJump(n){
 function atStep(d){
   if(AT.sub) return d<0 ? atJump(AT.cur) : atSubmit();
   const h = atHead(AT.cur), n = d>0 ? h[h.length-1]+1 : h[0]-1;
-  if(n>40) return atEnd(); if(n<1) return;
+  if(n>AT.ranges[AT.ranges.length-1][1]) return AT.fin ? null : atEnd(); if(n<AT.ranges[0][0]) return;
   atJump(atHead(n)[0]);
 }
 function atKeys(e){ if(e.key==='Escape'){ atTipOff(); const p = atEl('#atPop'); if(p) p.hidden = true; } }
 function atEnd(){
   atTipOff();
-  AT.sub = true; let left = 0; for(let n=1;n<=40;n++) if(!atDone(n)) left++;
-  atEl('#atMain').innerHTML = `<div class="at-end"><span>Click next to continue</span><button id="atGo">➤ Next</button></div><p class="at-endn">${left?`Em còn ${left} câu chưa trả lời.`:'Em đã trả lời đủ 40 câu.'} Bấm Next để nộp bài, hoặc bấm một Part ở dưới để xem lại.</p>`;
+  AT.sub = true; const lo = AT.ranges[0][0], hi = AT.ranges[AT.ranges.length-1][1]; let left = 0; for(let n=lo;n<=hi;n++) if(!atDone(n)) left++;
+  atEl('#atMain').innerHTML = `<div class="at-end"><span>Click next to continue</span><button id="atGo">➤ Next</button></div><p class="at-endn">${left?`Em còn ${left} câu chưa trả lời.`:`Em đã trả lời đủ ${hi-lo+1} câu.`} Bấm Next để nộp bài, hoặc bấm ${AT.px?'phần câu hỏi':'một Part'} ở dưới để xem lại.</p>`;
   atEl('#atGo').onclick = atSubmit; atBot();
 }
 function atDivider(){
@@ -371,7 +375,7 @@ function atGrade(S, a){
   return r;
 }
 function atSubmit(){
-  if(!AT || AT.fin) return; AT.fin = true;
+  if(!AT || AT.fin) return; if(AT.px) return AT.px.submit(); AT.fin = true;
   const {id, sk, S, a} = AT, r = atGrade(S, a), c = Object.values(r).filter(x=>x===1).length;
   const res = {c, b:atBand(sk,c), a:Object.assign({}, a), t:Math.round(S.min*60-AT.left), at:Date.now()};
   state.actual = state.actual || {};

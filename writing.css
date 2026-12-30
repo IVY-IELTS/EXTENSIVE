@@ -102,3 +102,8 @@ dialog label{display:block;font-weight:600;margin:12px 0}dialog input,dialog tex
 .les input.kok,.les textarea.kok{border-color:var(--ok)}.les input.kno,.les textarea.kno{border-color:#C24100}
 @media(max-width:640px){.les table.two{min-width:0}.les table.two textarea{min-width:0;width:100%}}
 .wcl{max-width:1100px;margin:14px auto 0;padding:0 20px;font-size:14.5px;color:#5c5650}.wcl a{color:#1a5fb0;font-weight:600}
+
+/* nút trang chủ */
+.home-fab{position:fixed;left:16px;bottom:18px;z-index:60;display:flex;align-items:center;gap:7px;background:#fff;color:#A8001C;border:1.5px solid #A8001C;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;box-shadow:0 6px 18px #0003}.home-fab:hover{background:#FDF0F0}
+@media(max-width:760px){.home-fab{left:10px;bottom:12px;padding:10px 12px}.home-fab b{display:none}}
+@media print{.home-fab{display:none}}

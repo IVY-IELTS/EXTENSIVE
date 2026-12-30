@@ -93,7 +93,7 @@ function tkRenderList(part){
   tkLoad(tid, part).then(list=>{
     if(state.currentTopic!==tid) return;
     const done = list.filter((_,i)=>(tkStore(tid,part,i)||{}).f).length;
-    const intro = part==='pre' ? `Làm <b>trước buổi học</b> để làm quen với từ vựng và kỹ năng của unit.` : `Làm <b>sau buổi học</b>. Phần Review ôn lại nội dung trên lớp, phần Further practice luyện thêm bài dạng thi.`;
+    const intro = part==='pre' ? `Làm <b>trước buổi học</b> để làm quen với từ vựng và kỹ năng của unit.` : `Làm <b>sau buổi học</b>. Phần Review ôn lại nội dung trên lớp, phần Further practice luyện dạng đề thi, bài có nhãn <b>Thi máy</b> mở bằng giao diện như trong Actual Test.`;
     const groups = []; list.forEach((e,i)=>{ const g = groups[groups.length-1]; if(g && g.s===(e.sec||'')) g.L.push([e,i]); else groups.push({s:e.sec||'', L:[[e,i]]}); });
     wrap.innerHTML = `<div class="rt-hero"><div class="rt-hero-ic">${sk==='Listening'?'🎧':'📖'}</div><div class="grow"><h3>${name} · ${escHtml(topicName(tid))}</h3><p>${intro}</p>
         <p class="tk-mini">Bài tự lưu khi em gõ. Nộp xong, web chấm từng câu và em xem được đáp án. Đã nộp <b>${done}/${list.length}</b> bài.</p></div></div>
@@ -103,7 +103,7 @@ function tkRenderList(part){
         const [a,b] = m ? [(m[1]||'')+m[2], m[3]||''] : ['', e.t];
         const now = f ? tkScore(e, st) : null, begun = !f && st && Object.keys(st.a).length;
         return `<button class="tk-row${f?' done':''}" data-i="${i}"><span class="tk-no">${f?'✓':i+1}</span><span class="grow">${a?`<small>${escHtml(a)}</small>`:''}<b>${escHtml(b||a)}</b></span>
-          <span class="tk-meta">${e.au?'🎧 ':''}${n} câu</span><span class="tk-st">${f ? (now.tot?`${st.d?now.sc:f.sc}/${now.tot}`:'Đã nộp') : begun ? 'Đang làm' : 'Làm bài'}</span></button>`; }).join('')}</div>`).join('')}`;
+          ${typeof pxIs==='function' && pxIs(e, part)?'<span class="tk-ex">Thi máy</span>':''}<span class="tk-meta">${e.au?'🎧 ':''}${n} câu</span><span class="tk-st">${f ? (now.tot?`${st.d?now.sc:f.sc}/${now.tot}`:'Đã nộp') : begun ? 'Đang làm' : 'Làm bài'}</span></button>`; }).join('')}</div>`).join('')}`;
     wrap.querySelectorAll('.tk-row').forEach(b=> b.onclick = ()=> tkOpen(part, +b.dataset.i));
   }).catch(()=>{ wrap.innerHTML = `<div class="rt-empty">Chưa tải được bài. Em kiểm tra mạng rồi thử lại nhé.<br><br><button class="ar-btn" id="tkRetry">Thử lại</button></div>`; const r = document.getElementById('tkRetry'); if(r) r.onclick = ()=> tkRenderList(part); });
 }
@@ -168,6 +168,7 @@ function tkOpen(part, i){
   tkLoad(tid, part).then(list=>{ TK = {tid, part, i, list, e:list[i], st: tkStore(tid, part, i, true), show:false}; tkDraw(true); });
 }
 function tkDraw(top){
+  if(typeof pxIs==='function'){ if(pxIs(TK.e, TK.part)) return pxOpen(); pxOff(); }   /* bài dạng đề thi: js/post-exam.js */
   const {part, i, list, e, st} = TK, wrap = document.getElementById('tkWrap-'+part); tkClearOther(part);
   /* bài đọc dài đứng trước câu hỏi: chia hai cột */
   const isQ = b=> b.m!=null||b.c||b.s!=null||b.l!=null||b.w!=null||/⟦\d/.test(JSON.stringify(b));
