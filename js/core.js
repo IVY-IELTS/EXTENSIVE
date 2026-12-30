@@ -779,7 +779,7 @@ function renderDiscoverStep(){
       <div class="vc-label">Nghĩa tiếng Việt</div>
       <p class="vi">${v.viet}</p>
       <div class="vc-label">Example</div>
-      <p class="ex">${v.example.replace(new RegExp(v.word,'i'), `<b>${v.word}</b>`)} ${sayBtn(v.example)}</p>
+      <p class="ex">${hlWord(v.example, v.word)} ${sayBtn(v.example)}</p>
     </div>
     <div class="pg-actions" style="margin-top:18px;">
       <button class="pg-btn go" id="discNext">Mình đã hiểu, tiếp theo →</button>
@@ -932,7 +932,7 @@ function renderListenRepeatStep(){
 function renderQuickTrueFalseStep(){
   const v = currentJourneyWord();
   const list = vocabOf(state.currentTopic);
-  const others = shuffle(list.filter(x=>x.word!==v.word));
+  const others = shuffle(list.filter(x=>x.word!==v.word && !tooClose(x.word,v.word)));
 
   // 3 rapid-fire rounds, each a 4-option multiple choice: correct meaning + 3 distractors
   const rounds = [];
@@ -1008,7 +1008,7 @@ function renderSentenceShadowStep(){
   function render(){
     stationShell(undefined, `
       <div class="pg-mascot-zone" id="mz-shadow">${currentMascotSvg()}</div>
-      <p class="shadow-sentence">${v.example.replace(new RegExp(v.word,'i'), `<b>${v.word}</b>`)}</p>
+      <p class="shadow-sentence">${hlWord(v.example, v.word)}</p>
       <div class="audio-row">
         <button class="pg-btn" id="shadowPlay">▶ Nghe cả câu</button>
         <button class="pg-btn alt" id="shadowRec">● Lặp lại câu này</button>
@@ -1075,7 +1075,7 @@ function renderContextExplorerStep(){
   let idx = 0;
 
   function highlight(sentence){
-    return sentence.replace(new RegExp(v.word,'i'), `<b>${v.word}</b>`);
+    return hlWord(sentence, v.word);
   }
 
   function render(){
@@ -1191,7 +1191,7 @@ function renderLetterBuilderStep(){
 function renderListenGuessMeaningStep(){
   const v = currentJourneyWord();
   const list = vocabOf(state.currentTopic);
-  const distractor = shuffle(list.filter(x=>x.word!==v.word))[0];
+  const distractor = shuffle(list.filter(x=>x.word!==v.word && !tooClose(x.word,v.word)))[0];
   const options = shuffle([v.viet, distractor.viet]);
   let playCount = 0;
 
@@ -1233,15 +1233,15 @@ function renderListenGuessMeaningStep(){
 function renderSentenceFitStep(){
   const v = currentJourneyWord();
   const list = vocabOf(state.currentTopic);
-  const blanked = v.example.replace(new RegExp(v.word, 'i'), '__________');
-  const distractors = shuffle(list.filter(x=>x.word!==v.word)).slice(0,3).map(x=>x.word);
+  const blanked = gapEx(v).replace(new RegExp(v.word, 'i'), '__________');
+  const distractors = shuffle(list.filter(x=>x.word!==v.word && !tooClose(x.word,v.word))).slice(0,3).map(x=>x.word);
   const options = shuffle([v.word, ...distractors]);
   stationShell(undefined, `
-    <p class="pg-prompt">${blanked} ${sayBtn(v.example)}</p>
+    <p class="pg-prompt">${blanked} ${sayBtn(gapEx(v))}</p>
     <div class="pg-choice-grid" id="sfChoices"></div>
     <div class="pg-feedback" id="sfFb"></div>
   `);
-  state.pendingTimeout = setTimeout(()=>speakRate(v.example), 400);
+  state.pendingTimeout = setTimeout(()=>speakRate(gapEx(v)), 400);
   document.getElementById('sfChoices').innerHTML = options.map(o=>
     `<button class="pg-choice" data-opt="${o}">${o}</button>`).join('');
   document.querySelectorAll('#sfChoices .pg-choice').forEach(btn=>{
@@ -1349,7 +1349,7 @@ function runGuessWord(){
     const clues = [
       `This word is related to "${topicById(state.currentTopic).name}".`,
       `Meaning: ${v.meaning}.`,
-      `It often appears in: "${v.example.replace(new RegExp(v.word,'i'), '_____')}"`
+      `It often appears in: "${gapEx(v).replace(new RegExp(v.word,'i'), '_____')}"`
     ];
     let clueIdx = 0;
     let answered = false;
@@ -1535,7 +1535,7 @@ function buildWordFamilyQuestion(v){
   if(distinct.length < 2 || /\s/.test(v.word)) return null;
   // The sentence uses v.word verbatim (every example contains it), so that's our guaranteed-correct answer.
   const answer = v.word;
-  const sentence = v.example.replace(new RegExp(v.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), '__________');
+  const sentence = gapEx(v).replace(new RegExp(v.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), '__________');
   // Build distractor options from the OTHER distinct forms (excluding the answer itself).
   let distractors = [v.family.verb, v.family.noun, v.family.adj]
     .filter(f=>f && f!=='—' && f.toLowerCase()!==answer.toLowerCase());
@@ -1577,11 +1577,11 @@ function runWordFamily(){
       <div class="family-row" style="margin-bottom:18px;font-size:14px;">
         <div><b>Verb</b>${q.verb}</div><div><b>Noun</b>${q.noun}</div><div><b>Adjective</b>${q.adj}</div>
       </div>
-      <p class="q-prompt" style="font-size:17px;">${q.sentence} ${sayBtn(words[qIdx].example)}</p>
+      <p class="q-prompt" style="font-size:17px;">${q.sentence} ${sayBtn(gapEx(words[qIdx]))}</p>
       <div class="choice-list" id="choiceListWF"></div>
       <div class="feedback" id="fbWF"></div>
     `);
-    sayLater(words[qIdx].example, 350);
+    sayLater(gapEx(words[qIdx]), 350);
     const letters=['A','B','C','D'];
     document.getElementById('choiceListWF').innerHTML = q.options.map((o,i)=>
       `<button class="choice" data-opt="${o}"><span class="letter">${letters[i]}</span>${o}</button>`).join('');
@@ -1614,11 +1614,11 @@ function buildErrorCorrectionQuestion(v){
   if(!wfq) return null;
   const wrongForm = wfq.options.find(o=>o.toLowerCase()!==wfq.answer.toLowerCase());
   if(!wrongForm) return null;
-  const wrongSentence = v.example.replace(new RegExp(v.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), wrongForm);
-  const correctSentence = v.example;
+  const wrongSentence = gapEx(v).replace(new RegExp(v.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), wrongForm);
+  const correctSentence = gapEx(v);
   // Build 2 more plausible-wrong full sentences using the other distractor forms (if available)
   const otherWrongForms = wfq.options.filter(o=>o.toLowerCase()!==wfq.answer.toLowerCase() && o!==wrongForm);
-  const extraWrongSentences = otherWrongForms.slice(0,2).map(f=>v.example.replace(new RegExp(v.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), f));
+  const extraWrongSentences = otherWrongForms.slice(0,2).map(f=>gapEx(v).replace(new RegExp(v.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'), f));
   const options = shuffle([correctSentence, wrongSentence, ...extraWrongSentences].filter((s,i,arr)=>arr.indexOf(s)===i)).slice(0,4);
   if(!options.includes(correctSentence)) options[0] = correctSentence; // safety: never lose the right answer
   return {wrong: wrongSentence, options, answer: correctSentence,
@@ -2036,8 +2036,33 @@ function buildReviewKeys(topicId, onlyKeys){
   return shuffle(picked);
 }
 
+/* example = câu trong giáo trình (hiện trên flashcard); gap = câu dùng cho bài điền từ, chứa đúng dạng gốc của từ */
+const gapEx = w=> w.gap || w.example;
+/* tô đậm từ trong câu, kể cả khi từ đã chia (ploughed back, evacuated…) */
+function hlWord(s, word){
+  const q = x=> x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), p = word.split(' '), stem = x=> x.length>4 ? q(x.replace(/(e|y)$/,'')) : q(x);
+  const re = new RegExp('\\b'+p.map((x,i)=> stem(x)+'[a-z]{0,4}').join('[ -]')+'\\b','i'), ex = new RegExp('\\b'+q(word)+'(s|es|d|ed|ing)?\\b','i');
+  return s.replace(ex.test(s) ? ex : re, m=>`<b>${m}</b>`);
+}
+/* những từ gần nghĩa: không bao giờ đứng chung trong một câu hỏi, để chỉ có một đáp án đúng */
+const CLOSE = [
+  ['annual membership','subscription','joining fee'],['suppress','quash','stifle','self-restraint'],['therapy','psychotherapy','catharsis'],['clinician','practitioner'],['rage','distress','outpouring'],['erupt','discharge','outpouring'],
+  ['on the far side','on the other side','on either side','in the far corner','furthest from'],['apiary','beehive'],['take the left-hand path','take the first right','keep on along','fork','head'],['winding','in a bend'],
+  ['pave','pavement','pedestrianise'],['refurbish','pave','expand'],['shabby-looking','refurbish'],['pigment','dye','ochre'],['motif','geometric design','decorative','abstract'],['textile','canvas','weaving','craft'],['tree sap','binder'],['depict','symbolise','reflect','portrait'],['artefact','cultural heritage'],
+  ['broadcaster','news gathering','current affairs'],['concise','snappy'],['conservation','preservation','sustainable'],['crop','produce','harvest'],['plough','cultivation','sow'],['infest','invasive','proliferate'],['aquatic plant','algae','free-floating'],
+  ['revenue','income','profit','return','margin','profitable'],['plough back','reinvest'],['variable costs','fixed costs','operational costs','expenditure','running costs'],['share','shareholder','capital'],['found','establish yourself','business venture'],
+  ['cosmic','celestial'],['comet','meteor','satellite'],['spacecraft','satellite'],['astronomy','astrophysics','stargazing','observatory'],['collision','collide with','explode'],['base cap','plinth'],['casing','capsule'],['reinforced','durable','galvanised'],['bolt','spindle','spring'],['brass','copper'],
+  ['arid','scarce','desertification','famine','scarcity'],['deteriorate','depletion','irreversible'],['biodegradable','compost'],['carbon-neutral','zero-emission'],['overcultivation','overgraze','desertification'],['ecosystem','sanctuary'],
+  ['conquer','defeat'],['monarchy','emperor','reign','monarch'],['portray','interpret'],['heritage','memorial'],['enforce','impose','legislation'],['monarch','authority'],['liberate','enfranchise'],['alleviate','eliminate','abolish'],['inferior','vulnerable'],['restrict','undermine','intimidate'],['dominate','authority','monarch'],
+  ['vocational','academic','lifelong'],['linguistic','literacy'],['comprehend','acknowledge','presume'],['impress','astonishment'],['retain','resist'],['push notification','ride-hailing app'],['petroleum','fossil fuel','non-renewable'],['carbon dioxide','exhaust fumes'],['extract','filter','isolate'],['deduce','rule out'],['piston','cylinder','valve'],
+  ['algorithm','artificial intelligence'],['outperform','thrive'],['evolve','innovate','revolution'],['workforce','occupation'],['neuroscience','critical analysis','intellectual'],['bacterial infection','viral infection','epidemic'],['impair','undermine'],['depression','anxiety','pessimism','psychological'],['medication','tranquilliser','prescription'],['fatal','premature death'],['chronic','hereditary'],['rampant','epidemic'],
+  ['penniless','bankrupt','run up a debt'],['frugal','stingy','tight budget'],['deflation','recession','inflation'],['pioneer','entrepreneur'],['cost of living','expenditure','running costs'],['pay off','put down a deposit','mortgage'],['mimic','humanoid'],['genuine','transparent'],['ethical','morality'],['prototype','gadget'],['virtual reality','augmented reality'],['superhuman','capability'],['considerable','widespread'],['neural network','data mining']
+];
+const CLOSE_IX = (()=>{ const m = {}; CLOSE.forEach((g,i)=> g.forEach(x=> (m[x] = m[x]||[]).push(i))); return m; })();
+function tooClose(a, b){ a = a.toLowerCase(); b = b.toLowerCase(); if(a.includes(b) || b.includes(a)) return true; const x = CLOSE_IX[a], y = CLOSE_IX[b]; return !!(x && y && x.some(i=>y.includes(i))); }
+
 function gapSentence(w){
-  const pool = [w.example, ...(w.examples||[])].filter(Boolean);
+  const pool = [gapEx(w), ...(w.examples||[])].filter(Boolean);
   const esc = w.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const re = new RegExp('\\b'+esc+'\\b','i');
   const s = shuffle(pool).find(x=> re.test(x));
@@ -2051,7 +2076,7 @@ function makeQuestion(key){
   let type = types[Math.floor(Math.random()*types.length)];
   let gap = null;
   if(type==='gap'){ gap = gapSentence(w); if(!gap) type = 'listen'; }
-  const sameTopic = vocabOf(topicId).filter(x=>x.word!==w.word);
+  const sameTopic = vocabOf(topicId).filter(x=>x.word!==w.word && !tooClose(x.word,w.word));
   const others = sameTopic.length>=3 ? sameTopic : TOPICS.flatMap(t=>t.words).filter(x=>x.word!==w.word);
   const distract = shuffle(others).slice(0,3);
   return {key, topicId, w, type, gap, options: shuffle([w, ...distract])};
@@ -2559,7 +2584,7 @@ function renderSpeedRoundQuestion(){
   }
   const list = vocabOf(state.currentTopic);
   const v = list[Math.floor(Math.random()*list.length)];
-  const distractors = shuffle(list.filter(x=>x.word!==v.word)).slice(0,3);
+  const distractors = shuffle(list.filter(x=>x.word!==v.word && !tooClose(x.word,v.word))).slice(0,3);
   const options = shuffle([v, ...distractors]);
   if(state.battle.timer) clearInterval(state.battle.timer);
   state.battle.timeLeft = 8;
@@ -2973,7 +2998,7 @@ function learnPick(n){
   return shuffle(scored.slice(0, Math.min(n, words.length)).map(x=>x.w));
 }
 function arOptions(w, field, n){
-  const pool = shuffle(arWords().filter(x=>x.word!==w.word && x[field]!==w[field]));
+  const pool = shuffle(arWords().filter(x=>x.word!==w.word && x[field]!==w[field] && !tooClose(x.word,w.word)));
   const seen = new Set([String(w[field]).toLowerCase()]);
   const out = [w];
   for(const x of pool){ const v = String(x[field]).toLowerCase(); if(seen.has(v)) continue; seen.add(v); out.push(x); if(out.length>=n) break; }
@@ -2982,7 +3007,7 @@ function arOptions(w, field, n){
 function arSimilarOptions(w, n){
   const lw = w.word.toLowerCase();
   const pref = (a,b)=>{ let i=0; while(i<a.length && i<b.length && a[i]===b[i]) i++; return i; };
-  const pool = arWords().filter(x=>x.word.toLowerCase()!==lw).map(x=>{
+  const pool = arWords().filter(x=>x.word.toLowerCase()!==lw && !w.word.includes(x.word) && !x.word.includes(w.word)).map(x=>{
     const xw = x.word.toLowerCase();
     return {x, s: pref(xw,lw)*3 - Math.abs(xw.length-lw.length) + (xw[xw.length-1]===lw[lw.length-1]?1:0) + Math.random()*3};
   }).sort((a,b)=>b.s-a.s).slice(0, 6);
@@ -3147,8 +3172,7 @@ function arFlash(){
   const words = arWords();
   const g = AR.g = {i:0, flipped:false, known:new Set()};
   function exHtml(w){
-    const re = new RegExp('\\b'+w.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');
-    return escHtml(w.example).replace(re, m=>`<b>${m}</b>`);
+    return hlWord(escHtml(w.example), w.word);
   }
   function render(){
     if(g.dead) return;
@@ -3680,7 +3704,7 @@ function normTok(t){
 function useSentenceFor(w){
   const esc = w.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const re = new RegExp('\\b'+esc+'\\b','i');
-  const pool = [w.example, ...(w.examples||[])].filter(s=> s && re.test(s));
+  const pool = [w.example, w.gap, ...(w.examples||[])].filter(s=> s && re.test(s));
   const scored = pool.map(s=>({s, n:s.split(/\s+/).length})).sort((a,b)=> Math.abs(a.n-11)-Math.abs(b.n-11));
   return scored.length ? scored[0].s : w.example;
 }

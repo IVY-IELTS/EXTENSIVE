@@ -13,7 +13,7 @@ const AC_CLOCK = '<div class="ac-clock"><i><u id="acBar"></u></i><b id="acSec"><
 /* "gồm 2 từ" hoặc "8 chữ cái" */
 const arShape = w=>{ const p = w.word.trim().split(/\s+/); return p.length>1 ? `gồm ${p.length} từ` : `${w.word.replace(/[^a-z]/gi,'').length} chữ cái`; };
 /* từ gây nhiễu: ưu tiên cùng loại từ để không lộ đáp án */
-function arNear(w, n){ const L = shuffle(arWords().filter(x=> x.word!==w.word && x.viet!==w.viet && x.meaning!==w.meaning)); return L.filter(x=>x.pos===w.pos).concat(L.filter(x=>x.pos!==w.pos)).slice(0,n); }
+function arNear(w, n){ const L = shuffle(arWords().filter(x=> x.word!==w.word && x.viet!==w.viet && x.meaning!==w.meaning && !tooClose(x.word,w.word))); return L.filter(x=>x.pos===w.pos).concat(L.filter(x=>x.pos!==w.pos)).slice(0,n); }
 
 /* =================== GHÉP THẺ: hai thẻ có khớp nhau không? =================== */
 function arMemory(){
@@ -94,7 +94,7 @@ function arRace(){
           <div class="ar-opts">${opts.map((o,i)=>`<button class="ar-opt" data-i="${i}">${escHtml(o[f])}</button>`).join('')}</div><button class="ar-btn sun sm" id="rcH">💡 Gợi ý</button>`;
         if(aud){ $('rcS').onclick = ()=> speak(w.word); speak(w.word); } const O = [...document.querySelectorAll('#rcBox .ar-opt')], ri = opts.indexOf(w); let shut = 0;
         $('rcH').onclick = ()=>{ $('rcH').disabled = true; const j = shuffle([0,1,2]).find(i=> i!==ri && O[i]); O[j].disabled = true; O[j].classList.add('gone'); };
-        const pick = i=>{ if(shut) return; shut = 1; arClockStop(); const ok = i===ri; O[ri].classList.add('right'); if(i>=0 && !ok) O[i].classList.add('wrong'); $('rcH').disabled = true; learnCredit(w, ok); g.n++; speak(k==='gap'?w.example:w.word); if(ok){ g.ok++; sfx('good'); } else { g.miss.push(w); sfx('bad'); }
+        const pick = i=>{ if(shut) return; shut = 1; arClockStop(); const ok = i===ri; O[ri].classList.add('right'); if(i>=0 && !ok) O[i].classList.add('wrong'); $('rcH').disabled = true; learnCredit(w, ok); g.n++; speak(k==='gap'?gapEx(w):w.word); if(ok){ g.ok++; sfx('good'); } else { g.miss.push(w); sfx('bad'); }
           arT(()=>{ if(g.dead) return; B.hidden = true; B.innerHTML = ''; const me = $('rcMe'), im = $('rcBlock'); g.q = null; $('rcQ').textContent = `Chướng ngại vật ${g.k+1}/${N}`;
             if(ok){ me.classList.remove('jump'); void me.offsetWidth; me.classList.add('jump'); msg('Vượt qua rồi!','ok'); g.me += 22; g.v = 30; im.classList.add('out'); g.k++; arT(next,500); $('rcGo').disabled = false; }
             else { g.spin = Date.now()+2300; me.classList.add('spin'); msg(i<0?'Hết giờ! Thuyền quay vòng vòng…':'Ôi! Thuyền quay vòng vòng…','no'); arT(()=>{ me.classList.remove('spin'); g.me += 22; im.classList.add('out'); g.k++; arT(next,500); $('rcGo').disabled = false; }, 2300); }
