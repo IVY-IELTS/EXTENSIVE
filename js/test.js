@@ -469,4 +469,4 @@ function rtRenderHub(){
 RT_TIME.type = 50;
 function rtNorm(s){ return ivyNum(String(s||'')).toLowerCase().replace(/[‘’]/g, "'").replace(/[-_.,!?;:"()]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function rtTypeOk(it, a){ if(a==null) return false; const v = rtNorm(a); return (it.a||[]).some(x=> rtNorm(x)===v); }
-function testReport(tid){ const p = rtData(tid,'test')[0], st = p && rtStore(tid,'test',p.id), f = st && st.first; return f ? `${rtTen(f,p)}/10${f.viol?` (rời trang ${f.viol} lần)`:''}` : ''; }
+function testReport(tid){ const p = rtData(tid,'test')[0], st = p && rtStore(tid,'test',p.id), f = st && st.first; return f ? `${rtTen(f,p)}/10${f.end==='abandoned'?' (bỏ dở)':f.end==='left'?' (thoát giữa chừng)':''}${f.viol?` (rời trang ${f.viol} lần)`:''}` : ''; }

@@ -3,7 +3,7 @@ let afterLogin = null;
 function requireLogin(go){ if(currentStudent) return go(); afterLogin = go; showLogin(); }
 (function(){
   const _login = loginAs;
-  loginAs = function(s){ _login(s); const f = afterLogin; afterLogin = null; if(f) f(); };
+  loginAs = function(s){ _login(s); /* bài kiểm tra đang làm mà tải lại hoặc tắt trang: tính là bỏ dở, 0 điểm */ TOPICS.forEach(t=> rtSettleAbandoned(t.id,'test')); const f = afterLogin; afterLogin = null; if(f) f(); };
   const _open = openTopic;
   openTopic = function(id){
     requireLogin(()=>{
