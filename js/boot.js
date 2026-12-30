@@ -22,5 +22,5 @@ function requireLogin(go){ if(currentStudent) return go(); afterLogin = go; show
   if(NAV_SKILLS.pre.some(s=>s.id===h)) navSel = {level:'pre', skill:h};
   renderTopicGrid(); updateHeaderStats(); renderBadgeShelf();
   const s = (storage.get('students')||[]).find(x=>x.id===storage.get('last'));
-  if(s && !!s.cloud===FB.on) loginAs(s.cloud ? {id:s.id, name:s.name, cls:s.cls, cid:s.cid, cloud:true} : {id:s.id, name:s.name, cls:s.cls});
+  if(s && (FB.on || !s.cloud)) loginAs(s.cloud ? {id:s.id, name:s.name, cls:s.cls, cid:s.cid, cloud:true} : {id:s.id, name:s.name, cls:s.cls});
 })();

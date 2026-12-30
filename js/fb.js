@@ -2,7 +2,7 @@
 const FB = {on: !!window.IVY_FB, app:null, auth:null, db:null};
 FB.ready = !FB.on ? Promise.resolve(false) : (async()=>{
   const add = f=> new Promise((ok,no)=>{ const s = document.createElement('script'); s.src = 'js/vendor/'+f; s.onload = ok; s.onerror = ()=> no(new Error('load '+f)); document.head.appendChild(s); });
-  await add('firebase-app-compat.js'); await Promise.all([add('firebase-auth-compat.js'), add('firebase-firestore-compat.js')]);
+  await add('firebase-app-compat.js'); await Promise.all([add('firebase-auth-compat.js'), add('firebase-firestore-compat.js'), add('lz-string.min.js')]);
   FB.app = firebase.initializeApp(window.IVY_FB, window.IVY_FB_NAME||undefined); FB.auth = FB.app.auth(); FB.db = FB.app.firestore();
   if(window.IVY_EMU){ FB.auth.useEmulator('http://127.0.0.1:9099', {disableWarnings:true}); FB.db.useEmulator('127.0.0.1', 8085); }
   return true;
@@ -38,20 +38,39 @@ function fbMerge(a, b, key){
   return a;
 }
 const fbHash = s=>{ let h = 5381; for(let i=0;i<s.length;i++) h = (h*33 ^ s.charCodeAt(i))|0; return s.length+'_'+h; };
-/* lưu một khối JSON dài thành nhiều mảnh (mỗi tài liệu Firestore tối đa 1 MB) */
+/* ---------- cách lưu trong Firebase chung với web Vocab ----------
+   classes/{EXT-…}            lớp Extensive, có app:'ext' để không lẫn với lớp Vocab; xatt = điểm danh, xoff = em bị khoá
+   classes/{…}/roster/{uid}   họ tên, email, mật khẩu cấp cho học sinh (chỉ giáo viên đọc được)
+   classes/{…}/assignments    bài giao
+   students/{uid}             hồ sơ của em; mọi thứ của Extensive nằm trong ô x: sum, sw, seen, dev, days, p (tiến độ), w (bài Writing) */
+const fbStu = uid=> FB.db.collection('students').doc(uid), fbCls = c=> FB.db.collection('classes').doc(c);
+/* học sinh gõ email thật; trong Firebase tên tài khoản được đổi sang dạng tài khoản học sinh của IVY để không đụng tài khoản giáo viên */
+const fbStuMail = m=>{ m = m.trim().toLowerCase(); return `ext.${m.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)}-${(parseInt(fbHash(m).split('_')[1],10)>>>0).toString(36)}@hocsinh.ivy-word-quest.app`; };
+const fbIsStu = u=> /@hocsinh\./.test((u&&u.email)||'');
+const fbJ = s=>{ try{ return JSON.parse(s||'null'); }catch(e){ return null; } };
+/* hồ sơ Firestore → dạng trang web dùng */
+function fbRead(d){ const x = d.x||{}, days = {}; Object.entries(x.days||{}).forEach(([k,v])=>{ const ev = {}; Object.entries(v.ev||{}).forEach(([i,s])=>{ const e = fbJ(s); if(e) ev[i] = e; }); days[k] = {date:k, m:v.m||0, ev}; });
+  return {name:d.name, cls:d.classCode||'', sum:fbJ(x.sum)||undefined, sw:fbJ(x.sw)||{}, seen:x.seen||0, dev:x.dev||'', days, raw:x}; }
 async function fbPutBlob(uid, name, str, at){
-  const N = 250000, col = FB.db.collection('students').doc(uid).collection('data'), n = Math.max(1, Math.ceil(str.length/N)), w = FB.db.batch();
-  for(let i=0;i<n;i++) w.set(col.doc(name+i), {at, n, s:str.slice(i*N,(i+1)*N)});
-  await w.commit();
+  const z = LZString.compressToBase64(str); if(z.length>380000) throw {code:'too-big'};
+  await fbStu(uid).set({x:{[name]:z, [name+'At']:at}}, {merge:true});
 }
-async function fbGetBlob(uid, name){
-  const col = FB.db.collection('students').doc(uid).collection('data'), d = await col.doc(name+'0').get(); if(!d.exists) return null;
-  const x = d.data(); let s = x.s; for(let i=1;i<x.n;i++){ const y = await col.doc(name+i).get(); if(!y.exists || y.data().at!==x.at) return null; s += y.data().s; }
-  try{ return {at:x.at, data:JSON.parse(s)}; }catch(e){ return null; }
-}
+function fbBlobOf(x, name){ if(!x || !x[name]) return null; const d = fbJ(LZString.decompressFromBase64(x[name])); return d ? {at:x[name+'At'], data:d} : null; }
+async function fbGetBlob(uid, name){ const d = await fbStu(uid).get(); return d.exists ? fbBlobOf(d.data().x, name) : null; }
+const fbPutInfo = (uid, o)=> fbStu(uid).set({x:o, clientUpdatedAt:Date.now()}, {merge:true});
 /* hàng đợi nhật ký học: {ngày:{m:phút, ev:{id:{…}}}} */
 async function fbFlushDays(uid, q){
-  const days = Object.keys(q); if(!days.length) return; const w = FB.db.batch(), col = FB.db.collection('students').doc(uid).collection('days');
-  days.forEach(d=> w.set(col.doc(d), {date:d, m:firebase.firestore.FieldValue.increment(q[d].m||0), ev:q[d].ev||{}}, {merge:true}));
-  await w.commit();
+  const days = {}; Object.keys(q).forEach(d=>{ const ev = {}; Object.entries(q[d].ev||{}).forEach(([k,e])=> ev[k] = JSON.stringify(e)); days[d] = {m:firebase.firestore.FieldValue.increment(q[d].m||0), ev}; });
+  if(Object.keys(days).length) await fbStu(uid).set({x:{days}}, {merge:true});
 }
+/* hồ sơ của chính em: kind = none (không phải học sinh Extensive) hoặc off (đang khoá) */
+async function fbMe(uid){
+  const bad = k=> Object.assign(new Error(k), {kind:k}), d = await fbStu(uid).get(); if(!d.exists || d.data().app!=='ext') throw bad('none');
+  const s = fbRead(d.data()), c = s.cls ? await fbCls(s.cls).get() : null, k = c && c.exists ? c.data() : {}; if((k.xoff||{})[uid]) throw bad('off');
+  return Object.assign(s, {clsName:k.name||'Chưa xếp lớp'});
+}
+/* bài giao: hạn ghi thêm theo kiểu của web Vocab để trang giáo viên bên đó vẫn mở được lớp này */
+const fbAsgCol = c=> fbCls(c).collection('assignments');
+const fbAsgOut = a=>{ const d = new Date(a.due), p = n=> String(n).padStart(2,'0'); return {app:'ext', title:a.title, topicIds:[], due:fbDay(d), dueTime:`${p(d.getHours())}:${p(d.getMinutes())}`, xdue:a.due, xat:a.at, xitems:JSON.stringify(a.items), to:a.to||null, xext:a.ext||{}}; };
+const fbAsgIn = d=>{ const a = d.data(); return {id:d.id, title:a.title, due:a.xdue, at:a.xat, items:fbJ(a.xitems)||[], to:a.to||null, ext:a.xext||{}}; };
+const fbAsgs = async c=> (await fbAsgCol(c).get()).docs.filter(d=> d.data().app==='ext').map(fbAsgIn);

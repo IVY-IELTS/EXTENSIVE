@@ -9,9 +9,9 @@ Web học khoá Extensive (đầu vào 5.5, đầu ra 6.5+). Web tĩnh, không c
 ## Tài khoản và trang giáo viên
 
 - Bật bằng cách dán cấu hình Firebase vào `js/firebase-config.js`. Để `null` thì web chạy không cần tài khoản, tiến độ chỉ lưu trên máy.
-- `firestore.rules`: quyền xem dữ liệu, dán nguyên văn vào Firebase.
-- Trang giáo viên vào bằng mã 6 số. Mã là mật khẩu của tài khoản `giaovien.extensive@example.com` tạo trong Firebase, mục Authentication (địa chỉ này chỉ là tên, không phải hộp thư thật). Không ghi mã vào kho này. Đổi mã: đổi mật khẩu tài khoản đó.
-- `js/teacher-demo.js`: lớp mẫu với dữ liệu bịa, chỉ hiện khi chưa nối Firebase.
+- Lớp, tài khoản và điểm lưu ở Firebase chung với web IVY Vocab. Quyền xem do Rules của Firebase đó quyết định; web này không cần sửa Rules. Cách lưu ghi ở phần giữa `js/fb.js`. Lớp Extensive có mã bắt đầu bằng `EXT-`.
+- Giáo viên đăng nhập bằng tài khoản giáo viên của web Vocab. Thêm hoặc khoá giáo viên: làm ở mục Quản trị của trang giáo viên Vocab.
+- `js/teacher-demo.js`: lớp mẫu với dữ liệu bịa, mở từ màn hình đăng nhập giáo viên.
 - `js/cloud.js` đăng nhập học sinh, đồng bộ tiến độ, ghi nhật ký học; `js/cloud-writing.js` cho trang Writing; `js/teacher.js` và `js/teacher-report.js` cho trang giáo viên.
 
 ## Sửa nội dung

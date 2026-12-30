@@ -1385,3 +1385,4 @@ a.never{background:var(--ivy-red) !important;border:none !important;color:#fff !
 
 .sh-stage .sh-q{background:rgba(20,6,32,.72);color:#fff;border:0;border-top:2px solid #FFD86B;border-bottom:2px solid #FFD86B;border-radius:14px;padding:14px 18px;margin:4px auto 16px;text-shadow:0 1px 2px #000}
 .sh-stage .sh-q *{color:inherit}.sh-stage .sh-gap{color:#FFE9B0}
+.cl-try{background:none;border:0;padding:8px 4px;font:inherit;font-weight:700;color:#1F5FA8;text-decoration:underline;cursor:pointer}

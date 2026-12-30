@@ -1,6 +1,6 @@
 /* ===================================================================
    TRANG GIÁO VIÊN: lớp, tài khoản học sinh, giao bài, điểm danh
-   Báo cáo ở js/teacher-report.js. Dữ liệu ở Firestore, quyền ở firestore.rules
+   Báo cáo ở js/teacher-report.js. Dữ liệu ở Firebase chung với web Vocab, cách lưu ghi ở js/fb.js
    =================================================================== */
 const $ = i=> document.getElementById(i), E = s=> String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 var state = {}; const escHtml = E;                       // js/task.js cần hai tên này khi chấm lại bài
@@ -22,38 +22,46 @@ const clsOpts = (all)=> [...(all?[['all','Tất cả lớp']]:[]), ...T.cls.map(
 const seg = (id, v, L)=> `<span class="seg" id="${id}">${L.map(([a,b])=>`<button type="button" data-v="${a}" class="${a===v?'on':''}" aria-pressed="${a===v}">${b}</button>`).join('')}</span>`;
 const onSeg = (id, f)=> $(id) && $(id).querySelectorAll('button').forEach(b=> b.onclick = ()=> f(b.dataset.v));
 
-/* ---------- vào trang bằng mã 6 số ----------
-   Mã là mật khẩu của tài khoản quản lý trong Firebase (TEACHER_ID). Mã không nằm trong web: Firebase kiểm tra và tự chặn khi nhập sai nhiều lần. */
-const TEACHER_ID = 'giaovien.extensive@example.com';
-function showPin(msg){
+/* ---------- đăng nhập: dùng chung tài khoản giáo viên với web Vocab ---------- */
+const VOCAB = 'https://ivy-ielts.github.io/Vocab/teacher.html';
+function showLogin(msg){
   $('nav').hidden = $('btnOut').hidden = true; $('demo').hidden = true;
-  $('app').innerHTML = `<div class="box login pin"><h1>Trang giáo viên</h1><p class="mut" id="lt">Nhập mã 6 số để xem lớp và báo cáo.</p>
-    <form id="lf"><input id="lp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" aria-labelledby="lt" placeholder="••••••"><p class="err" id="le" role="alert">${E(msg||'')}</p><button class="btn" id="lb">Vào trang</button></form>
-    ${FB.on?'':'<div class="nt"><b>Chưa có điểm thật của học sinh.</b> Web đang chờ nối nơi lưu điểm, nên mã chưa dùng được. Trong lúc chờ, thầy cô xem thử bằng lớp mẫu.<br><button class="btn g" id="dm" type="button">Xem thử với lớp mẫu</button></div>'}
-    <p class="mut sm">Học sinh vào <a href="index.html">trang học</a>.</p></div>`;
-  if($('dm')) $('dm').onclick = async()=>{ $('dm').disabled = true; $('dm').textContent = 'Đang mở…'; try{ if(!window.demoStart) await new Promise((ok,no)=>{ const s = document.createElement('script'); s.src = 'js/teacher-demo.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); await demoStart(); }catch(e){ console.error(e); showPin('Chưa mở được lớp mẫu. Tải lại trang giúp mình nhé.'); } };
-  const go = async()=>{ const v = $('lp').value.replace(/\D/g,''); if(v.length!==6) return $('le').textContent = 'Mã gồm đúng 6 chữ số.'; if(!FB.on) return $('le').textContent = 'Mã chưa dùng được vì web chưa nối nơi lưu điểm.';
-    $('lb').disabled = true; $('le').textContent = ''; try{ await FB.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); await FB.auth.signInWithEmailAndPassword(TEACHER_ID, v); }
-    catch(x){ if(!$('lb')) return; $('le').textContent = /invalid-credential|wrong-password|user-not-found|invalid-login/.test(x.code||'') ? 'Mã chưa đúng.' : fbErr(x); $('lb').disabled = false; $('lp').value = ''; $('lp').focus(); } };
-  $('lf').onsubmit = e=>{ e.preventDefault(); go(); }; $('lp').oninput = ()=>{ $('lp').value = $('lp').value.replace(/\D/g,''); $('le').textContent = ''; if($('lp').value.length===6 && FB.on) go(); }; $('lp').focus();
+  $('app').innerHTML = `<div class="box login"><h1>Đăng nhập giáo viên</h1><p class="mut">Dùng email và mật khẩu của <a href="${VOCAB}">trang giáo viên Vocab</a>.</p>
+    <form id="lf"><label class="f">Email<input id="lm" type="email" autocomplete="username" required></label><label class="f">Mật khẩu<input id="lp" type="password" autocomplete="current-password" required></label><p class="err" id="le" role="alert">${E(msg||'')}</p><div class="row"><button class="btn" id="lb">Đăng nhập</button><button class="btn g" type="button" id="lq">Quên mật khẩu</button></div></form>
+    <p class="mut sm" style="margin-top:18px"><button class="lk" type="button" id="dm">Xem thử báo cáo với lớp mẫu</button><br>Học sinh vào <a href="index.html">trang học</a>.</p></div>`;
+  $('dm').onclick = async()=>{ $('dm').disabled = true; $('dm').textContent = 'Đang mở…'; try{ if(!window.demoStart) await new Promise((ok,no)=>{ const s = document.createElement('script'); s.src = 'js/teacher-demo.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); await demoStart(); }catch(e){ console.error(e); showLogin('Chưa mở được lớp mẫu. Tải lại trang giúp mình nhé.'); } };
+  $('lq').onclick = async()=>{ const m = $('lm').value.trim(); if(!m) return $('le').textContent = 'Nhập email trước rồi bấm lại nhé.'; try{ await FB.auth.sendPasswordResetEmail(m); toast('Đã gửi email đặt lại mật khẩu'); }catch(x){ $('le').textContent = fbErr(x); } };
+  $('lf').onsubmit = async e=>{ e.preventDefault(); $('lb').disabled = true; $('le').textContent = ''; try{ await FB.auth.signInWithEmailAndPassword($('lm').value.trim(), $('lp').value); }catch(x){ if($('le')){ $('le').textContent = fbErr(x); $('lb').disabled = false; } } };
 }
 FB.ready.then(ok=>{
-  if(!FB.on) return showPin();
   if(!ok) return $('app').innerHTML = `<div class="box login"><h1>Chưa kết nối được</h1><p>Mạng đang yếu hoặc bị chặn. Tải lại trang giúp mình nhé.</p></div>`;
-  FB.auth.onAuthStateChanged(async u=>{ T.un.forEach(f=>f()); T.un = [];
-    if(!u) return showPin(T.msg||''); T.msg = '';
-    $('app').innerHTML = '<p class="mut">Đang tải lớp…</p>';
-    try{ await FB.db.collection('accounts').limit(1).get(); }catch(e){ T.msg = /permission/.test(e.code) ? 'Chưa mở được dữ liệu lớp: phần phân quyền trong Firebase chưa đúng.' : fbErr(e); return FB.auth.signOut(); }
-    start(); });
+  FB.auth.onAuthStateChanged(async u=>{ if(T.demo) return; stop();
+    if(!u || fbIsStu(u)) return showLogin(T.msg||''); T.msg = '';
+    $('app').innerHTML = '<p class="mut">Đang tải lớp…</p>'; T.me = (u.email||'').toLowerCase(); T.staff = null;
+    try{ const d = await FB.db.collection('staff').doc(T.me).get(); T.staff = d.exists ? d.data() : null; if(!d.exists){ const o = await FB.db.collection('staff').doc('_owner').get(); if(o.exists && String(o.data().email).toLowerCase()!==T.me) return denied(); } }catch(e){}
+    if(T.staff && T.staff.active===false) return denied(); start(); });
 });
+function denied(){ stop(); $('nav').hidden = true; $('btnOut').hidden = false; $('app').innerHTML = `<div class="box login"><h1>Chưa có quyền giáo viên</h1><p>Email <b>${E(T.me)}</b> chưa có quyền giáo viên trên web Vocab. Quản lí thêm email này ở mục Quản trị của <a href="${VOCAB}">trang giáo viên Vocab</a> là vào được.</p></div>`; }
 $('btnOut').onclick = ()=> T.demo ? location.reload() : FB.auth.signOut();
 const TABS = [['home','Tổng quan'],['class','Lớp và học sinh'],['assign','Giao bài'],['attend','Điểm danh'],['report','Báo cáo']];
+function stop(){ T.un.forEach(f=>f()); T.un = []; Object.values(T.sub||{}).forEach(L=> L.forEach(f=>f())); T.sub = {}; T.ros = {}; T.doc = {}; T.cls = []; T.stu = {}; T.acc = {}; T.asg = {}; T.att = {}; T.days = {}; }
+/* quyền xem lớp giống web Vocab: quản lí và người được xem tất cả lớp thấy hết, còn lại thấy lớp được giao hoặc lớp mình tạo */
+const sees = c=> T.demo || !T.staff || T.staff.role==='admin' || T.staff.allClasses===true || (T.staff.classes||[]).includes(c.id) || c.ownerEmail===T.me;
+/* ghép danh sách lớp + hồ sơ học tập thành T.stu, T.acc */
+function build(){ T.stu = {}; T.acc = {}; T.days = {};
+  T.cls.forEach(c=> Object.entries(T.ros[c.id]||{}).forEach(([uid,r])=>{ const d = (T.doc[c.id]||{})[uid]||fbRead({}); T.acc[uid] = {email:r.email, pass:r.password, name:r.name, login:r.username}; T.days[uid] = d.days;
+    T.stu[uid] = {uid, name:r.name, email:r.email, cls:c.id, at:r.at, on:!(c.xoff||{})[uid], sum:d.sum, sw:d.sw, seen:d.seen, dev:d.dev}; })); }
 function start(){
-  let left = 3; const got = ()=>{ if(left>0 && --left===0){ $('nav').hidden = $('btnOut').hidden = false; route(); } else if(left<=0) soft(); }, once = {};
-  const L = (k, ref, f)=> T.un.push(ref.onSnapshot(q=>{ f(q); if(!once[k]){ once[k] = 1; got(); } else soft(); }, e=> console.warn(k, e.code)));
-  L('c', FB.db.collection('classes'), q=> T.cls = q.docs.map(d=>Object.assign({id:d.id}, d.data())).sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true})));
-  L('a', FB.db.collection('accounts'), q=>{ T.acc = {}; q.docs.forEach(d=> T.acc[d.id] = d.data()); });
-  L('s', FB.db.collection('students'), q=>{ T.stu = {}; q.docs.forEach(d=> T.stu[d.id] = Object.assign({uid:d.id}, d.data())); });
+  let shown = false; T.ready = T.ready||{}; const need = ()=> T.cls.every(c=> T.ros[c.id] && T.doc[c.id]), upd = ()=>{ if(!need()) return; build(); if(!shown){ shown = true; $('nav').hidden = $('btnOut').hidden = false; route(); } else soft(); };
+  const fail = (c,k)=> e=>{ console.warn(k, c, e.code); (k==='roster'?T.ros:T.doc)[c] = {}; upd(); };
+  T.un.push(FB.db.collection('classes').onSnapshot(q=>{
+    /* lớp vừa tạo: chờ Firebase ghi xong rồi mới mở danh sách, nếu không sẽ bị từ chối */
+    T.cls = q.docs.filter(d=> T.sub[d.id] || !(d.metadata&&d.metadata.hasPendingWrites)).map(d=>Object.assign({id:d.id}, d.data())).filter(c=> c.app==='ext' && sees(c)).sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true}));
+    Object.keys(T.sub).filter(i=> !clsOf(i)).forEach(i=>{ T.sub[i].forEach(f=>f()); delete T.sub[i]; delete T.ros[i]; delete T.doc[i]; });
+    T.cls.forEach(c=>{ T.att[c.id] = c.xatt||{}; if(T.sub[c.id]) return; const i = c.id;
+      T.sub[i] = [fbCls(i).collection('roster').onSnapshot(q=>{ T.ros[i] = Object.fromEntries(q.docs.map(d=>[d.id, d.data()])); upd(); }, fail(i,'roster')),
+        FB.db.collection('students').where('classCode','==',i).onSnapshot(q=>{ T.doc[i] = Object.fromEntries(q.docs.map(d=>[d.id, fbRead(d.data())])); upd(); }, fail(i,'students'))]; });
+    upd(); }, e=>{ console.warn('classes', e.code); if(/permission/.test(e.code||'')) denied(); else $('app').innerHTML = `<p class="err">${E(fbErr(e))}</p>`; }));
 }
 /* dữ liệu đổi trong lúc đang xem: chỉ vẽ lại trang Tổng quan, các trang khác đợi bấm */
 function soft(){ clearTimeout(soft.t); soft.t = setTimeout(()=>{ if(T.tab==='home' && !$('dlg').open) route(); }, 1500); }
@@ -67,14 +75,8 @@ const sLink = s=> `<button type="button" class="lk" data-stu="${s.uid}">${E(s.na
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-stu]'); if(b){ if($('dlg').open) $('dlg').close(); R.scope = b.dataset.stu; R.cls = (T.stu[R.scope]||{}).cls||'all'; R.v = 'sum'; go('report'); } });
 document.addEventListener('pointerover', e=>{ const b = e.target.closest('[data-tip]'), t = $('tip'); if(!b){ t.hidden = true; return; } t.textContent = b.dataset.tip; t.hidden = false; const r = b.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(innerWidth-t.offsetWidth-8, r.left+r.width/2-t.offsetWidth/2))+'px'; t.style.top = Math.max(8, r.top-t.offsetHeight-8)+'px'; });
 
-/* ---------- nhật ký học theo ngày (đọc phần còn thiếu) ---------- */
-async function loadDays(uids, from, to){
-  const today = fbDay(); if(to>today) to = today; if(from>to) return;
-  await Promise.all(uids.map(async uid=>{ const r = T.rng[uid], D = T.days[uid] = T.days[uid]||{}, get = async(a,b)=>{ if(a>b) return; const q = await FB.db.collection('students').doc(uid).collection('days').where('date','>=',a).where('date','<=',b).get(); q.docs.forEach(d=> D[d.id] = d.data()); };
-    if(!r){ await get(from, to); T.rng[uid] = {a:from, b:to, at:Date.now()}; return; }
-    if(from<r.a){ await get(from, dAdd(r.a,-1)); r.a = from; }
-    if(to>r.b || (to===r.b && Date.now()-r.at>20000)){ await get(r.b, to); r.b = to; r.at = Date.now(); } }));
-}
+/* ---------- nhật ký học theo ngày: đã có sẵn trong hồ sơ của em ---------- */
+async function loadDays(){}
 const evs = (uid, from, to)=>{ const D = T.days[uid]||{}, o = []; Object.keys(D).forEach(d=>{ if(d>=from && d<=to) Object.values(D[d].ev||{}).forEach(e=> o.push(Object.assign({}, e, {day:d}))); }); return o.sort((a,b)=>a.t-b.t); };
 const mins = (uid, from, to)=> Object.keys(T.days[uid]||{}).filter(d=>d>=from&&d<=to).reduce((a,d)=>a+(T.days[uid][d].m||0),0);
 
@@ -94,7 +96,7 @@ function asgState(a, s){
 }
 const ASG = {ok:['ok','Đúng hạn'], late:['wa','Nộp trễ'], miss:['no','Quá hạn, chưa xong'], part:['bl','Đang làm'], wait:['','Chưa làm']};
 const asgTag = x=> `<span class="tag ${ASG[x.st][0]}">${ASG[x.st][1]}${x.n>1&&x.st!=='ok'&&x.st!=='late'?` ${x.done}/${x.n}`:''}</span>`;
-async function loadAsg(cid){ const q = await FB.db.collection('classes').doc(cid).collection('assigns').get(); return T.asg[cid] = q.docs.map(d=>Object.assign({id:d.id, cid}, d.data())).sort((a,b)=>b.due-a.due); }
+async function loadAsg(cid){ return T.asg[cid] = (await fbAsgs(cid)).map(a=>Object.assign(a,{cid})).sort((a,b)=>b.due-a.due); }
 const asgFor = (a)=> studs(a.cid).filter(s=> !a.to || a.to.includes(s.uid));
 
 /* ---------- Tổng quan ---------- */
@@ -122,14 +124,16 @@ const feed = L=> L.length ? `<div class="tw"><table>${L.map(e=>`<tr><td class="m
 
 /* ---------- Lớp và học sinh ---------- */
 const newPass = ()=>{ const A = 'abcdefghjkmnpqrstuvwxyz', D = '23456789', r = n=>{ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }, w = n=> Array.from({length:n}, ()=>A[r(A.length)]).join(''), d = n=> Array.from({length:n}, ()=>D[r(D.length)]).join(''); return w(4)+d(3)+w(3); };
-function maker(){ if(!T.mk){ T.mk = firebase.initializeApp(window.IVY_FB, 'maker').auth(); T.mk.setPersistence(firebase.auth.Auth.Persistence.NONE); if(window.IVY_EMU) T.mk.useEmulator('http://127.0.0.1:9099', {disableWarnings:true}); } return T.mk; }
+function maker(){ if(!T.mk){ const app = firebase.initializeApp(window.IVY_FB, 'maker'); T.mk = {auth:app.auth(), db:app.firestore()}; T.mk.auth.setPersistence(firebase.auth.Auth.Persistence.NONE); if(window.IVY_EMU){ T.mk.auth.useEmulator('http://127.0.0.1:9099', {disableWarnings:true}); T.mk.db.useEmulator('127.0.0.1', 8085); } } return T.mk; }
 const accMsg = s=>{ const a = T.acc[s.uid]||{}; return `Chào ${s.name}, đây là tài khoản học trên web IVY IELTS Extensive của em:\nTrang học: ${WEB}\nEmail: ${a.email}\nMật khẩu: ${a.pass}`; };
 async function makeStudent(name, email, cid){
-  const pass = newPass(), m = maker(), c = await m.createUserWithEmailAndPassword(email, pass), uid = c.user.uid, w = FB.db.batch();
-  w.set(FB.db.collection('accounts').doc(uid), {email, pass, name, at:Date.now()}); w.set(FB.db.collection('students').doc(uid), {name, email, cls:cid||'', on:true, at:Date.now()});
-  try{ await w.commit(); }catch(e){ try{ await c.user.delete(); }catch(x){} throw e; }
-  T.acc[uid] = {email, pass, name}; await m.signOut(); return {uid, name, email, pass};
+  const pass = newPass(), m = maker(), login = fbStuMail(email), c = await m.auth.createUserWithEmailAndPassword(login, pass), uid = c.user.uid;
+  try{ await m.db.collection('students').doc(uid).set({name, classCode:cid, app:'ext', email, createdAt:fbNow()}); await fbCls(cid).collection('roster').doc(uid).set({name, email, username:login, password:pass, uid, app:'ext', at:Date.now(), createdAt:fbNow()}); }
+  catch(e){ try{ await c.user.delete(); }catch(x){} throw e; }
+  T.acc[uid] = {email, pass, name, login}; await m.auth.signOut(); return {uid, name, email, pass};
 }
+const fbNow = ()=> T.demo ? Date.now() : firebase.firestore.FieldValue.serverTimestamp();
+const newCid = name=>{ const b = 'EXT-'+(name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'LOP'); return b+'-'+Math.random().toString(36).slice(2,5).toUpperCase(); };
 function vClass(){
   const cid = T.arg.c;
   if(!cid){ const un = studs('none').length;
@@ -147,32 +151,32 @@ function vClass(){
     <div class="box">${L.length?stuTable(L):'<p class="mut">Lớp chưa có học sinh.</p>'}</div>`;
   $('bk').onclick = ()=> go('class'); $('ns').onclick = ()=> addStudents(cid==='none'?'':cid); if($('ec')) $('ec').onclick = ()=> editClass(c);
   if($('dc')) $('dc').onclick = async()=>{ if(L.length) return dlg('<h2>Lớp còn học sinh</h2><p>Chuyển các em sang lớp khác trước, rồi xoá lớp này.</p><div class="row end"><button class="btn" data-x>Đã hiểu</button></div>'); if(!await ask('Xoá lớp '+c.name+'?', 'Bài giao và điểm danh của lớp này cũng bị xoá và không lấy lại được.', 'Xoá lớp')) return;
-    const r = FB.db.collection('classes').doc(cid); try{ for(const k of ['assigns','attend']){ const q = await r.collection(k).get(); for(const d of q.docs) await d.ref.delete(); } await r.delete(); toast('Đã xoá lớp'); go('class'); }catch(e){ toast(fbErr(e)); } };
+    const r = fbCls(cid); try{ const q = await r.collection('assignments').get(); for(const d of q.docs) await d.ref.delete(); await r.delete(); toast('Đã xoá lớp'); go('class'); }catch(e){ toast(fbErr(e)); } };
   if($('pc')) $('pc').onclick = ()=> printCards(L); if($('xc')) $('xc').onclick = ()=> xlsx('Tai-khoan-'+(c?c.name:'chua-xep-lop'), [{n:'Tài khoản', r:[['Họ tên','Email','Mật khẩu','Lớp','Trạng thái'], ...L.map(s=>[s.name, s.email, (T.acc[s.uid]||{}).pass||'', clsName(s.cls), s.on===false?'Đang khoá':'Đang dùng'])]}]);
   bindStu();
 }
 const stuTable = L=> `<div class="tw"><table><tr><th>Họ tên</th><th>Email</th><th>Mật khẩu</th><th>Lớp</th><th>Vào học</th><th></th></tr>${L.map(s=>`<tr><td>${sLink(s)}${s.on===false?' <span class="tag no">Đang khoá</span>':''}</td><td>${E(s.email)}</td><td><code>${E((T.acc[s.uid]||{}).pass||'—')}</code></td><td>${E(clsName(s.cls))}</td><td class="sm">${s.seen&&Date.now()-s.seen<18e4?'<i class="live"></i>':''}${ago(s.seen)}${s.dev?`<br><span class="mut">${E(s.dev)}</span>`:''}</td><td><button class="btn g s" data-cp="${s.uid}">Chép tin gửi em</button> <button class="btn g s" data-ed="${s.uid}">Sửa</button></td></tr>`).join('')}</table></div>`;
 function bindStu(){ document.querySelectorAll('[data-cp]').forEach(b=> b.onclick = ()=> copy(accMsg(T.stu[b.dataset.cp]), 'Đã chép, dán vào Zalo gửi em')); document.querySelectorAll('[data-ed]').forEach(b=> b.onclick = ()=> editStu(T.stu[b.dataset.ed])); }
 function editClass(c){ dlg(`<h2>${c?'Sửa lớp':'Tạo lớp'}</h2><form id="cf"><label class="f">Tên lớp<input id="cn" required maxlength="40" value="${E(c?c.name:'')}" placeholder="VD: Extensive 01"></label><label class="f">Ghi chú (không bắt buộc)<input id="co" maxlength="80" value="${E(c?c.note:'')}" placeholder="VD: Tối 2-4-6, phòng 3"></label><p class="err" id="ce"></p><div class="row end"><button type="button" class="btn g" data-x>Thôi</button><button class="btn">Lưu</button></div></form>`, d=>{
-  $('cf').onsubmit = async e=>{ e.preventDefault(); const name = $('cn').value.trim(), note = $('co').value.trim(); if(!name) return; if(T.cls.some(x=>x.name.toLowerCase()===name.toLowerCase() && x!==c)) return $('ce').textContent = 'Đã có lớp tên này.'; try{ c ? await FB.db.collection('classes').doc(c.id).update({name,note}) : await FB.db.collection('classes').add({name, note, at:Date.now()}); d.close(); toast(c?'Đã lưu':'Đã tạo lớp'); setTimeout(route, 300); }catch(x){ $('ce').textContent = fbErr(x); } }; }); }
+  $('cf').onsubmit = async e=>{ e.preventDefault(); const name = $('cn').value.trim(), note = $('co').value.trim(); if(!name) return; if(T.cls.some(x=>x.name.toLowerCase()===name.toLowerCase() && x!==c)) return $('ce').textContent = 'Đã có lớp tên này.'; try{ c ? await fbCls(c.id).update({name,note}) : await fbCls(newCid(name)).set({app:'ext', name, note, ownerEmail:T.me||'', managed:true, strict:true, at:Date.now(), createdAt:fbNow()}); d.close(); toast(c?'Đã lưu':'Đã tạo lớp'); setTimeout(route, 300); }catch(x){ $('ce').textContent = fbErr(x); } }; }); }
 function addStudents(cid){
-  dlg(`<h2>Tạo tài khoản học sinh</h2><p class="mut">Mỗi dòng một em: họ tên, dấu phẩy, rồi email. Có thể chép thẳng hai cột từ Excel. Web tự tạo mật khẩu.</p><form id="af"><label class="f">Danh sách<textarea id="al" rows="7" required placeholder="Nguyễn Minh Anh, minhanh@gmail.com&#10;Trần Bảo Long, baolong@gmail.com"></textarea></label><label class="f">Lớp${pick('ac', cid, [['','Chưa xếp lớp'], ...T.cls.map(c=>[c.id,c.name])])}</label><p class="err" id="ae"></p><div class="row end"><button type="button" class="btn g" data-x>Thôi</button><button class="btn" id="ab">Tạo tài khoản</button></div></form>`, ()=>{
+  dlg(`<h2>Tạo tài khoản học sinh</h2><p class="mut">Mỗi dòng một em: họ tên, dấu phẩy, rồi email. Có thể chép thẳng hai cột từ Excel. Web tự tạo mật khẩu.</p><form id="af"><label class="f">Danh sách<textarea id="al" rows="7" required placeholder="Nguyễn Minh Anh, minhanh@gmail.com&#10;Trần Bảo Long, baolong@gmail.com"></textarea></label><label class="f">Lớp${pick('ac', cid, T.cls.map(c=>[c.id,c.name]))}</label><p class="err" id="ae"></p><div class="row end"><button type="button" class="btn g" data-x>Thôi</button><button class="btn" id="ab">Tạo tài khoản</button></div></form>`, ()=>{
     $('af').onsubmit = async e=>{ e.preventDefault(); const bad = [], L = $('al').value.split('\n').map(x=>x.trim()).filter(Boolean).map((l,i)=>{ const m = l.match(/[^\s,;\t<>()]+@[^\s,;\t<>()]+\.[^\s,;\t<>()]+/), name = m ? l.replace(m[0],'').replace(/[,;\t<>()]+/g,' ').replace(/\s+/g,' ').trim() : ''; if(!m || name.length<2) bad.push(i+1); return m && {name, email:m[0].toLowerCase()}; });
       if(bad.length) return $('ae').textContent = `Dòng ${bad.join(', ')} thiếu họ tên hoặc email.`; const dup = L.filter((x,i)=> L.findIndex(y=>y.email===x.email)!==i); if(dup.length) return $('ae').textContent = `Email bị lặp: ${dup.map(x=>x.email).join(', ')}`;
-      const c = $('ac').value, ok = [], no = []; $('ab').disabled = true;
+      const c = $('ac').value; if(!c) return $('ae').textContent = 'Tạo lớp trước rồi tạo tài khoản nhé.'; const ok = [], no = []; $('ab').disabled = true;
       for(const x of L){ $('ab').textContent = `Đang tạo ${ok.length+no.length+1}/${L.length}…`; try{ ok.push(await makeStudent(x.name, x.email, c)); }catch(err){ no.push([x, fbErr(err)]); } }
       dlg(`<h2>${ok.length?`Đã tạo ${ok.length} tài khoản`:'Chưa tạo được tài khoản nào'}</h2>${no.length?`<div class="err">${no.map(([x,r])=>`${E(x.name)} (${E(x.email)}): ${E(r)}`).join('<br>')}</div>`:''}${ok.length?`<div class="tw"><table><tr><th>Họ tên</th><th>Email</th><th>Mật khẩu</th></tr>${ok.map(s=>`<tr><td>${E(s.name)}</td><td>${E(s.email)}</td><td><code>${s.pass}</code></td></tr>`).join('')}</table></div><p class="mut sm">Mật khẩu xem lại được bất cứ lúc nào trong danh sách lớp.</p>`:''}<div class="row end">${ok.length?'<button class="btn g" id="cpa">Chép tất cả tin gửi các em</button>':''}<button class="btn" data-x>Xong</button></div>`);
       if($('cpa')) $('cpa').onclick = ()=> copy(ok.map(s=>accMsg(s)).join('\n\n'), 'Đã chép'); setTimeout(route, 400); }; });
 }
 function editStu(s){ const a = T.acc[s.uid]||{};
-  dlg(`<h2>${E(s.name)}</h2><form id="ef"><label class="f">Họ tên<input id="en" value="${E(s.name)}" required maxlength="50"></label><label class="f">Lớp${pick('ec2', s.cls||'', [['','Chưa xếp lớp'], ...T.cls.map(c=>[c.id,c.name])])}</label><p class="sm mut">Email đăng nhập: ${E(s.email)} · Mật khẩu: <code>${E(a.pass||'—')}</code></p><p class="err" id="ee"></p><div class="row"><button type="button" class="btn g s" id="ep">Đổi mật khẩu mới</button><button type="button" class="btn g s" id="ek">${s.on===false?'Mở khoá':'Khoá tài khoản'}</button><button type="button" class="btn g s" id="ex" style="color:var(--bad)">Xoá tài khoản</button><span class="sp"></span><button class="btn">Lưu</button></div></form>`, d=>{
-    const run = async(f, ok)=>{ try{ await f(); d.close(); toast(ok); setTimeout(route, 400); }catch(e){ if($('ee')) $('ee').textContent = fbErr(e); else toast(fbErr(e)); } }, st = FB.db.collection('students').doc(s.uid), ac = FB.db.collection('accounts').doc(s.uid);
-    $('ef').onsubmit = e=>{ e.preventDefault(); const name = $('en').value.trim(), cls = $('ec2').value; run(async()=>{ await st.update({name, cls}); await ac.update({name}); }, 'Đã lưu'); };
-    $('ek').onclick = ()=> run(()=> st.update({on: s.on===false}), s.on===false?'Đã mở khoá':'Đã khoá, em ấy không vào học được nữa');
-    $('ep').onclick = ()=>{ $('ep').disabled = true; run(async()=>{ const p = newPass(), c = await maker().signInWithEmailAndPassword(a.email, a.pass); await c.user.updatePassword(p); await ac.update({pass:p}); a.pass = p; await maker().signOut(); copy(accMsg(s), 'Đã đổi mật khẩu và chép tin gửi em'); }, 'Đã đổi mật khẩu'); };
+  dlg(`<h2>${E(s.name)}</h2><form id="ef"><label class="f">Họ tên<input id="en" value="${E(s.name)}" required maxlength="50"></label><label class="f">Lớp${pick('ec2', s.cls||'', T.cls.map(c=>[c.id,c.name]))}</label><p class="sm mut">Email đăng nhập: ${E(s.email)} · Mật khẩu: <code>${E(a.pass||'—')}</code></p><p class="err" id="ee"></p><div class="row"><button type="button" class="btn g s" id="ep">Đổi mật khẩu mới</button><button type="button" class="btn g s" id="ek">${s.on===false?'Mở khoá':'Khoá tài khoản'}</button><button type="button" class="btn g s" id="ex" style="color:var(--bad)">Xoá tài khoản</button><span class="sp"></span><button class="btn">Lưu</button></div></form>`, d=>{
+    const run = async(f, ok)=>{ try{ await f(); d.close(); toast(ok); setTimeout(route, 400); }catch(e){ if($('ee')) $('ee').textContent = fbErr(e); else toast(fbErr(e)); } }, st = fbStu(s.uid), ac = fbCls(s.cls).collection('roster').doc(s.uid);
+    $('ef').onsubmit = e=>{ e.preventDefault(); const name = $('en').value.trim(), cls = $('ec2').value; run(async()=>{ if(cls!==s.cls){ const r = await ac.get(), w = FB.db.batch(); w.set(fbCls(cls).collection('roster').doc(s.uid), Object.assign({}, r.data(), {name})); w.update(st, {name, classCode:cls}); w.delete(ac); if(s.on===false) w.set(fbCls(cls), {xoff:{[s.uid]:true}}, {merge:true}); await w.commit(); } else { await st.set({name}, {merge:true}); await ac.update({name}); } }, 'Đã lưu'); };
+    $('ek').onclick = ()=> run(()=> fbCls(s.cls).set({xoff:{[s.uid]:s.on!==false}}, {merge:true}), s.on===false?'Đã mở khoá':'Đã khoá, em ấy không vào học được nữa');
+    $('ep').onclick = ()=>{ $('ep').disabled = true; run(async()=>{ const p = newPass(), c = await maker().auth.signInWithEmailAndPassword(a.login, a.pass); await c.user.updatePassword(p); await ac.update({password:p}); a.pass = p; await maker().auth.signOut(); copy(accMsg(s), 'Đã đổi mật khẩu và chép tin gửi em'); }, 'Đã đổi mật khẩu'); };
     $('ex').onclick = async()=>{ if(!await ask(`Xoá tài khoản ${s.name}?`, 'Toàn bộ tiến độ, điểm và nhật ký học của em bị xoá và không lấy lại được. Nếu em chỉ tạm nghỉ thì nên khoá tài khoản.', 'Xoá hẳn')) return;
-      try{ try{ const c = await maker().signInWithEmailAndPassword(a.email, a.pass); await c.user.delete(); }catch(e){ if(!/user-not-found/.test(e.code||'')) throw e; }
-        for(const k of ['data','days']){ const q = await st.collection(k).get(); for(const x of q.docs) await x.ref.delete(); } await st.delete(); await ac.delete(); toast('Đã xoá tài khoản'); setTimeout(route, 400); }catch(e){ toast(fbErr(e)); } }; }); }
+      try{ try{ const c = await maker().auth.signInWithEmailAndPassword(a.login, a.pass); await st.delete(); await c.user.delete(); }catch(e){ if(!/user-not-found/.test(e.code||'')) throw e; await st.delete(); }
+        await ac.delete(); toast('Đã xoá tài khoản'); setTimeout(route, 400); }catch(e){ toast(fbErr(e)); } }; }); }
 function printCards(L){ dlg(`<div class="row np" style="margin-bottom:14px"><h2 style="flex:1;margin:0">Phiếu tài khoản</h2><button class="btn g" data-x>Đóng</button><button class="btn" id="pr">In</button></div><div class="cards">${L.map(s=>{ const a = T.acc[s.uid]||{}; return `<div><b>${E(s.name)}</b> · ${E(clsName(s.cls))}<br>Trang học: ${E(WEB.replace(/^https?:\/\//,''))}<br>Email: ${E(a.email)}<br>Mật khẩu: <code>${E(a.pass)}</code></div>`; }).join('')}</div>`, ()=>{ $('pr').onclick = ()=>{ document.body.classList.add('pc'); print(); document.body.classList.remove('pc'); }; }); }
 
 /* ---------- Giao bài ---------- */
@@ -187,10 +191,10 @@ async function vAssign(){
   $('gl').innerHTML = L.length ? L.map(a=>{ const S = asgFor(a), X = S.map(s=>asgState(a,s)), k = f=> X.filter(x=>f.includes(x.st)).length; return `<details class="box" style="padding:14px 20px" data-a="${a.id}"${T.arg.o===a.id?' open':''}><summary><span class="row" style="display:inline-flex;width:calc(100% - 24px);vertical-align:middle"><span style="flex:1;min-width:220px">${E(a.title)}<br><span class="mut sm" style="font-weight:500">Hạn ${ivDue(a.due)} · ${a.to?`giao riêng ${S.length} em`:'cả lớp'}</span></span><span class="tag ok">${k(['ok'])} đúng hạn</span>${k(['late'])?`<span class="tag wa">${k(['late'])} trễ</span>`:''}<span class="tag ${k(['miss'])?'no':''}">${k(['miss','part','wait'])} chưa xong</span></span></summary>
       <p class="sm" style="margin-top:12px">Gồm: ${a.items.map(it=>E(ivItem(it))).join('; ')}</p><div class="tw"><table><tr><th>Học sinh</th><th>Tình trạng</th><th>Xong lúc</th><th>Hạn</th><th class="np"></th></tr>${S.map((s,i)=>`<tr><td>${sLink(s)}</td><td>${asgTag(X[i])}</td><td class="sm">${X[i].at?ivDue(X[i].at):X[i].st==='ok'?'trước khi giao':'—'}</td><td class="sm">${ivDue(X[i].due)}${(a.ext||{})[s.uid]?' (gia hạn)':''}</td><td class="np"><button class="btn g s" data-ext="${s.uid}">Gia hạn</button></td></tr>`).join('')}</table></div>
       <div class="row np" style="margin-top:12px"><button class="btn g s" data-rem>Chép tin nhắc em chưa xong</button><button class="btn g s" data-due>Đổi hạn cả lớp</button><button class="btn g s" data-del style="color:var(--bad)">Xoá bài giao</button></div></details>`; }).join('') : '<div class="box"><p class="mut">Lớp này chưa có bài giao nào.</p></div>';
-  $('gl').querySelectorAll('[data-a]').forEach(el=>{ const a = L.find(x=>x.id===el.dataset.a), ref = FB.db.collection('classes').doc(cid).collection('assigns').doc(a.id), re = ()=> go('assign', {c:cid, o:a.id});
+  $('gl').querySelectorAll('[data-a]').forEach(el=>{ const a = L.find(x=>x.id===el.dataset.a), ref = fbAsgCol(cid).doc(a.id), re = ()=> go('assign', {c:cid, o:a.id});
     const askDue = (t, v, f)=> dlg(`<h2>${E(t)}</h2><label class="f">Hạn mới<input type="datetime-local" id="dd" value="${dtv(v)}"></label><div class="row end"><button class="btn g" data-x>Thôi</button><button class="btn" id="dk">Lưu</button></div>`, d=>{ $('dk').onclick = async()=>{ const t = new Date($('dd').value).getTime(); if(!t) return; try{ await f(t); d.close(); re(); }catch(e){ toast(fbErr(e)); } }; });
-    el.querySelectorAll('[data-ext]').forEach(b=> b.onclick = ()=>{ const u = b.dataset.ext; askDue('Gia hạn cho '+T.stu[u].name, Math.max(Date.now(), (a.ext||{})[u]||a.due)+864e5, t=> ref.set({ext:{[u]:t}}, {merge:true})); });
-    el.querySelector('[data-due]').onclick = ()=> askDue('Đổi hạn: '+a.title, a.due, t=> ref.update({due:t}));
+    el.querySelectorAll('[data-ext]').forEach(b=> b.onclick = ()=>{ const u = b.dataset.ext; askDue('Gia hạn cho '+T.stu[u].name, Math.max(Date.now(), (a.ext||{})[u]||a.due)+864e5, t=> ref.set({xext:{[u]:t}}, {merge:true})); });
+    el.querySelector('[data-due]').onclick = ()=> askDue('Đổi hạn: '+a.title, a.due, t=> ref.set(Object.assign(fbAsgOut(Object.assign({}, a, {due:t}))), {merge:true}));
     el.querySelector('[data-del]').onclick = async()=>{ if(await ask('Xoá bài giao này?', 'Kết quả học của các em vẫn còn, chỉ mất phần theo dõi hạn nộp.', 'Xoá')) try{ await ref.delete(); go('assign',{c:cid}); }catch(e){ toast(fbErr(e)); } };
     el.querySelector('[data-rem]').onclick = ()=>{ const N = asgFor(a).filter(s=> !['ok','late'].includes(asgState(a,s).st)); copy(N.length ? `Nhắc bài: ${a.title}\nHạn: ${ivDue(a.due)}\nCác em chưa xong: ${N.map(s=>s.name).join(', ')}\nVào làm tại ${WEB}` : `Cả lớp đã xong bài: ${a.title}`); }; });
 }
@@ -206,7 +210,7 @@ function newAssign(cid){
     $('iu').onchange = secs; secs(); $('ia').onclick = add; d.querySelectorAll('[name=iw]').forEach(r=> r.onchange = ()=> $('ip').hidden = d.querySelector('[name=iw]:checked').value==='all');
     $('ig').onclick = async()=>{ add(); const t = new Date($('ix').value).getTime(), to = $('ip').hidden ? null : [...$('ip').querySelectorAll(':checked')].map(c=>c.value); if(!items.length) return $('ie').textContent = 'Chọn ít nhất một phần để giao.'; if(!t || t<Date.now()) return $('ie').textContent = 'Hạn nộp phải ở sau lúc này.'; if(to && !to.length) return $('ie').textContent = 'Chọn ít nhất một em.';
       const G = {}; items.forEach(it=> (G[it.u] = G[it.u]||[]).push(it.s==='actual'?'':IV_SEC[it.s])); const title = $('it').value.trim() || Object.entries(G).map(([u,s])=> ivUnit(u)+(s[0]?': '+s.join(', '):'')).join('; ').slice(0,120);
-      $('ig').disabled = true; try{ await FB.db.collection('classes').doc(cid).collection('assigns').add({title, items, due:t, at:Date.now(), to, ext:{}}); d.close(); toast('Đã giao bài'); go('assign', {c:cid}); }catch(e){ $('ie').textContent = fbErr(e); $('ig').disabled = false; } }; });
+      $('ig').disabled = true; try{ await fbAsgCol(cid).add(Object.assign(fbAsgOut({title, items, due:t, at:Date.now(), to}), {createdAt:fbNow()})); d.close(); toast('Đã giao bài'); go('assign', {c:cid}); }catch(e){ $('ie').textContent = fbErr(e); $('ig').disabled = false; } }; });
 }
 
 /* ---------- Điểm danh ---------- */
@@ -218,10 +222,10 @@ async function vAttend(){
   let H; try{ H = await loadAtt(cid); }catch(e){ return $('tb') && ($('tb').innerHTML = `<p class="err">${E(fbErr(e))}</p>`); } if(!$('tb')) return; const cur = H[day] = H[day]||{};
   const draw = ()=>{ $('tb').innerHTML = `<div class="box">${S.length?`<div class="tw"><table><tr><th>Học sinh</th><th>${dShow(day)}</th><th class="n">Đã vắng</th><th class="n">Đi trễ</th></tr>${S.map(s=>{ const all = Object.values(H).map(x=>x[s.uid]); return `<tr><td>${sLink(s)}</td><td><span class="pick">${Object.entries(AT).map(([k,[,l]])=>`<label><input type="radio" name="r${s.uid}" data-u="${s.uid}" value="${k}"${cur[s.uid]===k?' checked':''}> ${l}</label>`).join('')}</span></td><td class="n">${all.filter(x=>x==='a'||x==='e').length}</td><td class="n">${all.filter(x=>x==='l').length}</td></tr>`; }).join('')}</table></div>`:'<p class="mut">Lớp chưa có học sinh.</p>'}</div>`;
     $('tb').querySelectorAll('[data-u]').forEach(r=> r.onchange = ()=> put({[r.dataset.u]:r.value})); };
-  const put = async o=>{ Object.assign(cur, o); draw(); try{ await FB.db.collection('classes').doc(cid).collection('attend').doc(day).set(o, {merge:true}); toast('Đã lưu điểm danh'); }catch(e){ toast(fbErr(e)); } };
+  const put = async o=>{ Object.assign(cur, o); draw(); try{ await fbCls(cid).set({xatt:{[day]:o}}, {merge:true}); toast('Đã lưu điểm danh'); }catch(e){ toast(fbErr(e)); } };
   $('ta').onclick = ()=> S.length && put(Object.fromEntries(S.map(s=>[s.uid,'p']))); draw();
 }
-async function loadAtt(cid){ T.att = T.att||{}; const q = await FB.db.collection('classes').doc(cid).collection('attend').get(), H = {}; q.docs.forEach(d=> H[d.id] = d.data()); return T.att[cid] = H; }
+async function loadAtt(cid){ return T.att[cid] = JSON.parse(JSON.stringify((clsOf(cid)||{}).xatt||{})); }
 
 /* ---------- xuất Excel ---------- */
 async function xlsx(name, sheets){
