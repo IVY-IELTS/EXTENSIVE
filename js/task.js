@@ -103,7 +103,7 @@ function tkRenderList(part){
         const [a,b] = m ? [(m[1]||'')+m[2], m[3]||''] : ['', e.t];
         const now = f ? tkScore(e, st) : null, begun = !f && st && Object.keys(st.a).length;
         return `<button class="tk-row${f?' done':''}" data-i="${i}"><span class="tk-no">${f?'✓':i+1}</span><span class="grow">${a?`<small>${escHtml(a)}</small>`:''}<b>${escHtml(b||a)}</b></span>
-          ${typeof pxIs==='function' && pxIs(e, part)?'<span class="tk-ex">Thi máy</span>':''}<span class="tk-meta">${e.au?'🎧 ':''}${n} câu</span><span class="tk-st">${f ? (now.tot?`${st.d?now.sc:f.sc}/${now.tot}`:'Đã nộp') : begun ? 'Đang làm' : 'Làm bài'}</span></button>`; }).join('')}</div>`).join('')}`;
+          ${typeof peIs==='function' && peIs(e, part)?'<span class="tk-ex">Thi máy</span>':''}<span class="tk-meta">${e.au?'🎧 ':''}${n} câu</span><span class="tk-st">${f ? (now.tot?`${st.d?now.sc:f.sc}/${now.tot}`:'Đã nộp') : begun ? 'Đang làm' : 'Làm bài'}</span></button>`; }).join('')}</div>`).join('')}`;
     wrap.querySelectorAll('.tk-row').forEach(b=> b.onclick = ()=> tkOpen(part, +b.dataset.i));
   }).catch(()=>{ wrap.innerHTML = `<div class="rt-empty">Chưa tải được bài. Em kiểm tra mạng rồi thử lại nhé.<br><br><button class="ar-btn" id="tkRetry">Thử lại</button></div>`; const r = document.getElementById('tkRetry'); if(r) r.onclick = ()=> tkRenderList(part); });
 }
@@ -168,7 +168,7 @@ function tkOpen(part, i){
   tkLoad(tid, part).then(list=>{ TK = {tid, part, i, list, e:list[i], st: tkStore(tid, part, i, true), show:false}; tkDraw(true); });
 }
 function tkDraw(top){
-  if(typeof pxIs==='function'){ if(pxIs(TK.e, TK.part)) return pxOpen(); pxOff(); }   /* bài dạng đề thi: js/post-exam.js */
+  if(typeof peIs==='function'){ if(peIs(TK.e, TK.part)) return peOpen(); peOff(); }   /* bài dạng đề thi: js/post-exam.js */
   const {part, i, list, e, st} = TK, wrap = document.getElementById('tkWrap-'+part); tkClearOther(part);
   /* bài đọc dài đứng trước câu hỏi: chia hai cột */
   const isQ = b=> b.m!=null||b.c||b.s!=null||b.l!=null||b.w!=null||/⟦\d/.test(JSON.stringify(b));

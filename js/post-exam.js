@@ -3,28 +3,28 @@
    mở bằng giao diện của Actual Test (js/actual.js).
    Đáp án vẫn lưu ở state.taskAns và chấm bằng tkMark trong js/task.js.
    =================================================================== */
-function pxIs(e, part){
+function peIs(e, part){
   return part==='post' && e.sec==='Further practice' && !/choose the correct words|read the definitions/i.test(e.t) && !e.open && e.a.every(x=>x!=null) && !e.b.some(b=>b.w!=null||b.l!=null||b.th);
 }
-const PX_RULE = /^(complete|choose|write|use|using|label|match|answer|questions?)\b[^.]*(NO MORE THAN|ONE WORD|ONE OR TWO|TWO WORDS|below|letter)/i;
-const pxCap = s=> tkTxt(s).replace(/\b(NO MORE THAN [A-Z]+(?: WORDS?| NUMBERS?)?(?: AND\/OR A NUMBER)?|ONE WORD(?: ONLY)?(?: AND\/OR A NUMBER)?|ONE OR TWO WORDS|TWO|THREE|FOUR|SIX|[A-K]-[A-K])\b/g, '<b>$1</b>');
+const PE_RULE = /^(complete|choose|write|use|using|label|match|answer|questions?)\b[^.]*(NO MORE THAN|ONE WORD|ONE OR TWO|TWO WORDS|below|letter)/i;
+const peCap = s=> tkTxt(s).replace(/\b(NO MORE THAN [A-Z]+(?: WORDS?| NUMBERS?)?(?: AND\/OR A NUMBER)?|ONE WORD(?: ONLY)?(?: AND\/OR A NUMBER)?|ONE OR TWO WORDS|TWO|THREE|FOUR|SIX|[A-K]-[A-K])\b/g, '<b>$1</b>');
 /* tên bài: bỏ "Exercise 2a." và phần lệnh đề */
-function pxName(t){ return t.replace(/^Exercise\s*\w+\.\s*/i,'').replace(/(:|\?|\.)\s+(complete|match|choose|which|label)\b.*$/i, (_,c)=> c==='?'?'?':'').trim(); }
+function peName(t){ return t.replace(/^Exercise\s*\w+\.\s*/i,'').replace(/(:|\?|\.)\s+(complete|match|choose|which|label)\b.*$/i, (_,c)=> c==='?'?'?':'').trim(); }
 
 /* đổi một bài Post sang cấu trúc đề của Actual Test */
-function pxBuild(tid, list, idx){
+function peBuild(tid, list, idx){
   const e = list[idx], sk = tkSkill(tid)==='Listening' ? 'listening' : 'reading', K = tkMap(e), N = e.a.length;
   const isQ = b=> b.m!=null||b.c||b.s!=null||/⟦\d/.test(JSON.stringify(b));
-  const lead = L=>{ const f = L.b.findIndex(b=> isQ(b) || b.box!=null || b.img || (b.p!=null && PX_RULE.test(b.p))); let x = L.b.slice(0, f<0?0:f); return x; };
-  let pass = [], rest = e.b, ins = [], box = null, img = null, title = pxName(e.t);
+  const lead = L=>{ const f = L.b.findIndex(b=> isQ(b) || b.box!=null || b.img || (b.p!=null && PE_RULE.test(b.p))); let x = L.b.slice(0, f<0?0:f); return x; };
+  let pass = [], rest = e.b, ins = [], box = null, img = null, title = peName(e.t);
   if(sk==='reading'){
     const long = b=> b.p!=null && b.p.length>250;
     /* khung chọn có thể đứng trước bài đọc (matching headings) */
     const first = e.b.findIndex(b=> isQ(b)), cut = (()=>{ let k = -1; e.b.slice(0, first<0?0:first).forEach((b,i)=>{ if(long(b)) k = i; }); 
-      while(k+1<first && e.b[k+1].p!=null && !PX_RULE.test(e.b[k+1].p) && /^([¹²³]|[A-K]$)/.test(e.b[k+1].p)) k++; return k; })();
+      while(k+1<first && e.b[k+1].p!=null && !PE_RULE.test(e.b[k+1].p) && /^([¹²³]|[A-K]$)/.test(e.b[k+1].p)) k++; return k; })();
     e.b.slice(0, cut+1).forEach(b=>{ if(b.p!=null) pass.push(b.p); else if(b.box!=null) box = b.box; else if(b.n!=null) ins.push(b.n); else if(b.img) pass.push(b); });
     rest = e.b.slice(cut+1);
-    if(!pass.length && idx>0){ const pr = pxBuild(tid, list, idx-1); pass = pr.passRaw; title = pr.title; }   /* bài dùng chung bài đọc với bài trước */
+    if(!pass.length && idx>0){ const pr = peBuild(tid, list, idx-1); pass = pr.passRaw; title = pr.title; }   /* bài dùng chung bài đọc với bài trước */
   }
   /* số câu in sẵn trong đề */
   const lab = {}, body = [];
@@ -37,7 +37,7 @@ function pxBuild(tid, list, idx){
   const qtx = s=>{ const m = String(s||'').match(/^\s*(\d{1,2})(?:\s*[-–]\s*\d{1,2})?[.)]?\s+([\s\S]*)$/); return m ? [+m[1], m[2]] : [null, String(s||'')]; };
   rest.forEach(b=>{
     if(b.n!=null) ins.push(b.n); else if(b.box!=null) box = b.box; else if(b.img) img = b.img;
-    else if(b.p!=null && PX_RULE.test(b.p) && !/⟦/.test(b.p) && !body.length) ins.push(b.p);
+    else if(b.p!=null && PE_RULE.test(b.p) && !/⟦/.test(b.p) && !body.length) ins.push(b.p);
     else if(b.p!=null) b.p.split('\n').forEach(x=> body.push({p:num(x, true)}));
     else if(b.t) body.push({t:b.t.map(r=>r.map(c=>num(c)))});
     else { const [n,q] = qtx(b.q), i = b.m!=null ? b.m : b.c ? b.c[0] : b.s; if(n!=null) (b.c||[i]).forEach((x,j)=> lab[x] = n+j); body.push(Object.assign({}, b, {q})); }
@@ -84,7 +84,7 @@ function pxBuild(tid, list, idx){
   /* lệnh đề chuẩn khi đề gốc không in */
   G.forEach(g=>{
     if(g.raw) return;
-    let L = g.ins.map(pxCap);
+    let L = g.ins.map(peCap);
     if(g.val){ const yn = g.items[0].o[0]==='Yes';
       L = [yn?'Do the following statements agree with the claims of the writer in the reading passage?':'Do the following statements agree with the information given in the reading passage?',
         `<b>${yn?'YES':'TRUE'}</b> if the statement agrees with the ${yn?'claims of the writer':'information'}`, `<b>${yn?'NO':'FALSE'}</b> if the statement contradicts the ${yn?'claims of the writer':'information'}`, `<b>NOT GIVEN</b> if ${yn?'it is impossible to say what the writer thinks about this':'there is no information on this'}`]; }
@@ -113,35 +113,35 @@ function pxBuild(tid, list, idx){
   return {sk, S:{parts:[P]}, lab:no, n, N, title, passRaw:pass};
 }
 /* đáp án: kiểu lưu của Post <-> kiểu của phòng thi */
-function pxIn(e, st, n){
+function peIn(e, st, n){
   const K = tkMap(e), a = {};
   e.a.forEach((_,i)=>{ const v = K[i].k==='c' ? (st.a[K[i].b.c[0]]||[])[K[i].j] : st.a[i]; a[n(i)] = v==null ? '' : K[i].k==='m'||K[i].k==='c' ? 'ABCDEFGHI'[v] : String(v); });
   return a;
 }
-function pxOut(e, a, n){
+function peOut(e, a, n){
   const K = tkMap(e), o = {};
   e.a.forEach((_,i)=>{ const v = a[n(i)];
     if(K[i].k==='c'){ if(!K[i].j) o[i] = K[i].b.c.map(x=>a[n(x)]).filter(Boolean).map(x=>'ABCDEFGHI'.indexOf(x)); }
     else if(v!=null && v!=='') o[i] = K[i].k==='m' ? 'ABCDEFGHI'.indexOf(v) : v; });
   return o;
 }
-function pxKey(){ return 'px_'+(currentStudent?currentStudent.id:'')+'_'+TK.tid+'_'+TK.i; }
-function pxOff(){ if(AT && AT.px){ AT.px.close = ()=>{}; atClose(); } }
-function pxOpen(){
-  pxOff(); clearInterval(tkSave.t);
-  const me = TK, {tid, part, i, list, e, st} = TK, B = pxBuild(tid, list, i), lo = B.n(0), hi = B.n(B.N-1), d = st.d ? null : storage.get(pxKey());
+function peKey(){ return 'pe_'+(currentStudent?currentStudent.id:'')+'_'+TK.tid+'_'+TK.i; }
+function peOff(){ if(AT && AT.px){ AT.px.close = ()=>{}; atClose(); } }
+function peOpen(){
+  peOff(); clearInterval(tkSave.t);
+  const me = TK, {tid, part, i, list, e, st} = TK, B = peBuild(tid, list, i), lo = B.n(0), hi = B.n(B.N-1), d = st.d ? null : storage.get(peKey());
   const mins = B.sk==='reading' ? Math.ceil(3+B.N*1.3) : 0;
   const tidy = ()=>{ const el = document.getElementById('at'); if(el) el.remove(); document.documentElement.classList.remove('at-on'); };
   tidy();
-  AT = {sk:B.sk, S:B.S, a:pxIn(e, st, B.n), mk:(d&&d.mk)||{}, hl:(d&&d.hl)||[], left:d&&d.left!=null?d.left:mins*60, part:0, cur:lo, lab:B.lab, ranges:[[lo,hi]], run:!st.d, alert:true, fs:1, fin:!!st.d, au:null,
+  AT = {sk:B.sk, S:B.S, a:peIn(e, st, B.n), mk:(d&&d.mk)||{}, hl:(d&&d.hl)||[], left:d&&d.left!=null?d.left:mins*60, part:0, cur:lo, lab:B.lab, ranges:[[lo,hi]], run:!st.d, alert:true, fs:1, fin:!!st.d, au:null,
     px:{
-      save(){ if(st.d) return; st.a = pxOut(e, AT.a, B.n); storage.set(pxKey(), {mk:AT.mk, hl:AT.hl, left:AT.left}); tkSave(); },
+      save(){ if(st.d) return; st.a = peOut(e, AT.a, B.n); storage.set(peKey(), {mk:AT.mk, hl:AT.hl, left:AT.left}); tkSave(); },
       submit(){
-        st.a = pxOut(e, AT.a, B.n); st.d = 1; st.n = (st.n||0)+1; const s = tkScore(e, st);
+        st.a = peOut(e, AT.a, B.n); st.d = 1; st.n = (st.n||0)+1; const s = tkScore(e, st);
         if(!st.f){ st.f = tkFirst(); addXp(5 + s.sc*2); }
-        storage.set(pxKey(), null); saveProgress(); updateSectionScores(); pxOpen(); if(s.tot && s.sc/s.tot>=.8) fireConfetti(24);
+        storage.set(peKey(), null); saveProgress(); updateSectionScores(); peOpen(); if(s.tot && s.sc/s.tot>=.8) fireConfetti(24);
       },
-      paint(){ pxPaint(me, B); },
+      paint(){ pePaint(me, B); },
       close(){ saveProgress(); tkRenderList(part); }
     }};
   if(st.d){ AT.r = {}; e.a.forEach((_,k)=>{ AT.r[B.n(k)] = tkMark(e, k, st); }); }
@@ -162,8 +162,8 @@ function pxOpen(){
   atEl('#atMenu').onclick = ()=> atPop('menu'); atEl('#pxList').onclick = ()=>{ atSave(); atClose(); };
   atEl('#atHm').onclick = ()=>{ atSave(); atClose(); goHome(); };
   if(s){
-    if(atEl('#pxShow')) atEl('#pxShow').onclick = ()=>{ TK.show = !TK.show; atEl('#pxShow').textContent = TK.show?'Ẩn đáp án':'Xem đáp án'; pxPaint(me, B); };
-    atEl('#pxRedo').onclick = ()=>{ st.a = {}; delete st.s; delete st.d; TK.show = false; storage.set(pxKey(), null); saveProgress(); pxOpen(); };
+    if(atEl('#pxShow')) atEl('#pxShow').onclick = ()=>{ TK.show = !TK.show; atEl('#pxShow').textContent = TK.show?'Ẩn đáp án':'Xem đáp án'; pePaint(me, B); };
+    atEl('#pxRedo').onclick = ()=>{ st.a = {}; delete st.s; delete st.d; TK.show = false; storage.set(peKey(), null); saveProgress(); peOpen(); };
     if(atEl('#pxNext')) atEl('#pxNext').onclick = ()=> tkOpen(part, i+1);
   }
   atHlOn(atEl('#atMain'));
@@ -173,12 +173,12 @@ function pxOpen(){
     const t0 = Date.now(), l0 = AT.left; let bk = 0;
     const tick = ()=>{ if(!AT) return; const was = AT.left; AT.left = Math.max(0, l0-(Date.now()-t0)/1000); const l = atEl('#atLeft'), m = Math.ceil(AT.left/60); if(!l) return;
       l.textContent = !AT.left ? 'Hết giờ. Em làm nốt rồi nộp bài nhé.' : AT.left<60 ? Math.ceil(AT.left)+' seconds remaining' : m+(m===1?' minute':' minutes')+' remaining'; l.classList.toggle('low', AT.left<=60);
-      if(was>0 && !AT.left) atSay('Hết giờ. Em làm nốt rồi nộp bài nhé.'); if(++bk%10===0) storage.set(pxKey(), {mk:AT.mk, hl:AT.hl, left:AT.left}); };
+      if(was>0 && !AT.left) atSay('Hết giờ. Em làm nốt rồi nộp bài nhé.'); if(++bk%10===0) storage.set(peKey(), {mk:AT.mk, hl:AT.hl, left:AT.left}); };
     tick(); AT.tm = setInterval(tick, 500);
   }
 }
 /* sau khi nộp: khoá ô trả lời, hiện đúng sai và đáp án */
-function pxPaint(T, B){
+function pePaint(T, B){
   if(!AT || !AT.fin) return;
   const {e, st} = T, K = tkMap(e), m = atEl('#atMain'), G = B.S.parts[0].groups;
   m.querySelectorAll('.at-ans').forEach(x=>x.remove()); m.querySelectorAll('.key').forEach(x=>x.classList.remove('key'));
