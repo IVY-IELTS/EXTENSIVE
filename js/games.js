@@ -139,15 +139,15 @@ function vgHud(){
     h.innerHTML = `${me}<span class="vg-coin" title="Số sao của unit">⭐ <b>${L.reduce((a,x)=>a+(x||0),0)}/${L.length*3}</b></span><span class="vg-coin">🏁 <b>${n}/${L.length}</b></span><span class="grow"></span>${[['quest','📜','Nhiệm vụ',vgQuest],['shop','🛒','Cửa hàng',vgShop],['hero','🎒','Nhân vật',vgHero]].map(x=>`<button class="rm-b" data-p="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}`;
     h.querySelectorAll('[data-p]').forEach(b=> b.onclick = ()=>{ sfx('tap'); ({quest:vgQuest, shop:vgShop, hero:vgHero})[b.dataset.p](); }); return; }
   const full = sgEl('vg').classList.contains('full');
-  h.innerHTML = `${me}<span class="grow"></span>${VG.phone()?'':`<button class="vg-ib" id="vgFs" aria-label="${full?'Thu nhỏ':'Toàn màn hình'}">${full?'↙':'⛶'}</button>`}<button class="vg-ib quit" id="vgOut">✕ Thoát</button>`;
-  if(sgEl('vgFs')) sgEl('vgFs').onclick = ()=> vgFull(!full); sgEl('vgOut').onclick = vgHome;
+  h.innerHTML = `${me}<span class="grow"></span>${VG.phone()?'':`<button class="vg-ib" id="vgFs" aria-label="${full?'Thu nhỏ':'Toàn màn hình'}">${full?'↙':'⛶'}</button>`}<button class="vg-ib" id="vgHm" aria-label="Về trang chủ">🏠</button><button class="vg-ib quit" id="vgOut">✕ Thoát</button>`;
+  if(sgEl('vgFs')) sgEl('vgFs').onclick = ()=> vgFull(!full); sgEl('vgOut').onclick = vgHome; sgEl('vgHm').onclick = ()=> goHome();
 }
 function vgCoins(n){ const s = vgS(); s.coins += n; const c = sgEl('vgCoin'); if(c){ c.querySelector('b').textContent = s.coins; c.classList.remove('up'); void c.offsetWidth; c.classList.add('up'); } }
 /* về lại đường chơi, đưa chặng vừa chơi vào giữa màn hình */
 function vgHome(){ const id = SGX && SGX.id; showGame(); const b = id && document.querySelector(`.rm-n[data-id="${id}"]`); if(b) b.scrollIntoView({block:'center'}); }
 
 /* ---------- bảng nổi ---------- */
-function vgSheet(title, html, cls){ const s = sgEl('vgSheet'); s.hidden = false; s.className = 'vg-sheet '+(cls||''); s.innerHTML = `<div class="vg-card" role="dialog" aria-label="${title.replace(/<[^>]+>/g,'')}"><header><h3>${title}</h3><button class="vg-x" data-close aria-label="Đóng">✕</button></header><div class="vg-cb">${html}</div></div>`; s.onclick = e=>{ if((e.target===s && !s.dataset.ar) || e.target.closest('[data-close]')) vgClose(); }; return s; }
+function vgSheet(title, html, cls){ const s = sgEl('vgSheet'); s.hidden = false; s.className = 'vg-sheet '+(cls||''); s.innerHTML = `<div class="vg-card" role="dialog" aria-label="${title.replace(/<[^>]+>/g,'')}"><header><h3>${title}</h3><button class="vg-x vg-hm" data-home aria-label="Về trang chủ">🏠</button><button class="vg-x" data-close aria-label="Đóng">✕</button></header><div class="vg-cb">${html}</div></div>`; s.onclick = e=>{ if(e.target.closest('[data-home]')) return goHome(); if((e.target===s && !s.dataset.ar) || e.target.closest('[data-close]')) vgClose(); }; return s; }
 function vgClose(){ const s = sgEl('vgSheet'); if(!s || s.hidden) return; const ar = s.dataset.ar; if(ar){ delete s.dataset.ar; arStop(); ttsStop(); try{ speechSynthesis.cancel(); }catch(e){} } s.hidden = true; s.innerHTML = ''; if(ar && sgEl('rmMap')){ vgHud(); rmDraw(); } }
 function vgToast(t){ const d = document.createElement('div'); d.className = 'vg-toast'; d.innerHTML = t; const v = sgEl('vg'); if(!v) return; v.appendChild(d); setTimeout(()=> d.remove(), 3200); }
 const VG_Q = [['play','Chơi 3 game',3,20],['ok','Trả lời đúng 25 câu',25,20],['castle','Công phá lâu đài 1 lần',1,15]];

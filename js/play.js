@@ -316,7 +316,7 @@ pxRun.shoot = ()=>{
     pxE('shG').innerHTML = O.map((o,j)=>`<button class="sh-b b${j}" data-j="${j}"><span>${pxH(o.t)}</span></button>`).join(''); pxE('shG').querySelectorAll('button').forEach(b=> b.onclick = ()=> fire(+b.dataset.j)); rise(0);
     pxHint(()=>{ const j = O.findIndex(o=>o.i===2), b = pxE('shG').querySelector(`[data-j="${j}"]`); b.disabled = true; b.classList.add('pop'); sfx('flip'); pxMsg('💡 Một quả bóng nước đã tự vỡ.'); }); pxClock(lis?pxTime(pxW(q.o),8,20):pxTime(pxW(q.x,q.o),12,26), ()=> fire(-1), rise); g3Pose(pxE('shH'),'idle'); if(L) pxSay(L,true);
   }
-  function rise(p){ const e = pxE('shG'); if(e && !g.lock) e.style.transform = `translateY(${(38-Math.max(0,p)*58).toFixed(1)}%)`; }
+  function rise(p){ const e = pxE('shG'); if(e && !g.lock) e.style.transform = `translateY(${(innerWidth<=760?14-Math.max(0,p)*22:38-Math.max(0,p)*58).toFixed(1)}%)`; }
   function fire(j){
     if(g.lock) return; g.lock = 1; ttsStop(); g.hold = 0; const r = O.findIndex(o=>o.i===0), ok = j===r, B = k=> pxE('shG') && pxE('shG').querySelector(`[data-j="${k}"]`); g.n++;
     if(j>=0) g3Pose(pxE('shH'),'act'); if(j>=0){ const A = pxE('shA').getBoundingClientRect(), t = B(j).getBoundingClientRect(), h = pxE('shH').getBoundingClientRect(), w = pxE('shW'), x0 = h.left+h.width/2-A.left, y0 = h.top-A.top, x1 = t.left+t.width/2-A.left, y1 = t.top+t.height/2-A.top; w.hidden = false; w.style.transition = 'none'; w.style.transform = `translate(${x0}px,${y0}px) rotate(${Math.atan2(y1-y0,x1-x0)}rad)`; void w.offsetWidth; w.style.transition = 'transform .26s linear'; w.style.transform = `translate(${x1}px,${y1}px) rotate(${Math.atan2(y1-y0,x1-x0)}rad)`; sfx('tap'); }

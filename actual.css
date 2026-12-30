@@ -105,3 +105,6 @@ html.at-on,html.at-on body{overflow:hidden}
  .home-fab{left:10px;bottom:12px;padding:10px 12px}.home-fab:not(.ask) b{display:none}
 }
 @media print{.home-fab{display:none}}
+/* đang chơi game: nút Trang chủ nằm trên đầu khung game, không nổi đè lên đáp án */
+body:has(#panel-game.active #vgSheet:not([hidden])) .home-fab:not(.ask),body:has(#panel-game.active #vgQ:not([hidden])) .home-fab:not(.ask){display:none}
+.vg-card header{gap:8px}.vg-hm{flex:none}
