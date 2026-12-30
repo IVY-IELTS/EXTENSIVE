@@ -10,25 +10,11 @@ const SG = {
   L: {
     1:{t:'Sound & Meaning Match', ic:'🛡️', sc:'battle', c:'#4DB6F0', d:'Quái vật kéo tới cổng làng. Chúng chỉ sợ người nghe đúng từ. Nghe và chọn đúng để đánh lui từng con.'},
     3:{t:'Decode the Speech', ic:'🌉', sc:'bridge', c:'#2EB5A5', d:'Mỗi câu nghe rõ là một tấm ván. Bắt cho được những từ nhỏ bị đọc lướt để bắc cầu qua sông.'},
-    4:{t:'Paraphrase Matcher', ic:'🪢', sc:'tug', c:'#F2994A', d:'Kéo co với đội quái vật. Nghe một câu, chọn đúng câu cùng nghĩa thì đội em kéo được dây về một nấc.'},
-    5:{t:"What's the Main Idea?", ic:'📰', sc:'office', npc:'boss', c:'#D9A21C', d:'Báo sắp in. Nghe từng đoạn ngắn rồi chọn đúng tin chính để dán lên trang nhất.'},
-    6:{t:'Prediction Challenge', ic:'⚽', sc:'goal', c:'#D63A68', d:'Đoán xem chỗ trống điền được gì rồi sút vào đúng góc khung thành. Sau đó nghe để điền câu trả lời thật.'},
-    7:{t:'Follow the Speaker', ic:'🧭', sc:'train', c:'#2C8443', d:'Nghe từng đoạn ngắn và làm theo: chỉ đúng chỗ, xếp đúng bước.'},
-    9:{t:'Distractor Detective', ic:'🗝️', sc:'chests', c:'#BB0000', d:'Ba chiếc rương, chỉ một chiếc thật. Người nói hay đổi ý, đừng mở nhầm rương bẫy.'},
-    10:{t:'Read the Speaker', ic:'🫖', sc:'talk', npc:'lady', c:'#9B51E0', d:'Người ta không phải lúc nào cũng nói thẳng. Nghe một câu ngắn và đoán xem họ thật sự nghĩ gì.'},
-    11:{t:'Connect the Ideas', ic:'⚙️', sc:'gears', c:'#3D9BC2', d:'Câu chuyện bị mất một vế. Chọn vế còn thiếu cho hợp lý để lắp thêm cánh cho cối xay.'}
+    6:{t:'Prediction Challenge', ic:'⚽', sc:'goal', c:'#D63A68', d:'Đoán xem chỗ trống điền được gì rồi sút vào đúng góc khung thành. Sau đó nghe để điền câu trả lời thật.'}
   },
   R: {
     1:{t:'Word Vault', ic:'🛡️', sc:'battle', c:'#4DB6F0', d:'Quái vật kéo tới cổng làng. Mỗi từ em nhớ đúng là một đòn đánh.'},
-    2:{t:'Context Detective', ic:'🏮', sc:'lantern', c:'#2EB5A5', d:'Một từ lạ giữa phố tối. Đoán nghĩa, tìm manh mối, và mỗi lần đúng một ngọn đèn sẽ sáng.'},
-    4:{t:'Meaning Matcher', ic:'🪢', sc:'tug', c:'#F2994A', d:'Kéo co với đội quái vật. Chọn đúng câu cùng nghĩa thì đội em kéo được dây về một nấc.'},
-    5:{t:'Information Locator', ic:'⛏️', sc:'dig', c:'#2C8443', d:'Kho báu giấu trong một đoạn ngắn. Bấm đúng câu chứa thông tin rồi đào.'},
-    6:{t:'Heading Architect', ic:'🏗️', sc:'tower', c:'#D9A21C', d:'Mỗi đoạn văn ngắn là một tầng nhà. Chọn đúng tiêu đề thì tầng mới đứng vững.'},
-    7:{t:'Text to Map', ic:'🗺️', sc:'dia', c:'#2A8FC8', d:'Đọc một câu và nhìn hình vẽ. Tìm đúng bộ phận được nhắc tới ở trên hình.'},
-    8:{t:'Claim Lab', ic:'🧪', sc:'cauldron', c:'#BB0000', d:'Ba chiếc vạc: đúng, sai và bài không nói tới. Đọc vài câu rồi đổ nhận định vào đúng vạc.'},
-    9:{t:"Author's Voice", ic:'🫖', sc:'talk', npc:'old', c:'#9B51E0', d:'Tác giả bài báo ngồi ngay trước mặt. Đọc vài câu và đoán xem họ thật sự nghĩ gì.'},
-    11:{t:'Evidence Court', ic:'⚖️', sc:'court', c:'#6A48CC', d:'Trước toà, nói thôi chưa đủ. Chọn câu trả lời rồi chỉ ra câu chứng minh trong đoạn ngắn.'},
-    12:{t:'Summary Auditor', ic:'🖊️', sc:'office', npc:'boss', c:'#D63A68', d:'Bản tóm tắt sắp lên báo nhưng có chỗ sai. So từng câu với đoạn gốc và sửa trước giờ in.'}
+    2:{t:'Context Detective', ic:'🏮', sc:'lantern', c:'#2EB5A5', d:'Một từ lạ giữa phố tối. Đoán nghĩa, tìm manh mối, và mỗi lần đúng một ngọn đèn sẽ sáng.'}
   }
 };
 SG.L.G = SG.R.G = {t:'Công phá lâu đài', ic:'💣', sc:'castle', c:'#B5523B', d:'Trả lời đúng, em ném lựu đạn sang lâu đài đối thủ. Trả lời sai, lựu đạn bị dội ngược lại lâu đài của em.'};
@@ -40,14 +26,14 @@ let SGX = null;                                       // lượt chơi hiện t�
 const sgS = tid=> tid.replace('PRE-','')[0];
 const sgAll = tid=> window.EX_GAMES[tid.replace('PRE-','')] || {m1:{g:{},s:[]}, m2:{g:{},s:[]}};
 const sgU = (tid,m)=> sgAll(tid)['m'+(m||1)];
-function sgList(tid){ const A = sgAll(tid); return ['1', ...new Set(Object.keys(A.m1.g).concat(Object.keys(A.m2.g)))].sort((x,y)=>x-y); }
+function sgList(tid){ const A = sgAll(tid); return ['1', ...new Set(Object.keys(A.m1.g).concat(Object.keys(A.m2.g)))].filter(k=> SG[sgS(tid)][k]).sort((x,y)=>x-y); }
 function sgRec(tid, id){ return ((state.skillGames||{})[tid]||{})[id] || null; }
-function sgRatio(tid){ const L = sgList(tid); return L.length ? L.filter(id=>sgRec(tid,id)).length/L.length : 0; }
+function sgRatio(tid){ const L = sgList(tid), Q = pxList(tid); return (L.filter(id=>sgRec(tid,id)).length + Q.filter(k=> pxBest(tid,k)!=null).length)/(L.length+Q.length); }
 function sgPct(r){ return r && r.tot ? Math.round(r.sc/r.tot*100) : 0; }
 const sgStarOf = p=> p>=90?3:p>=70?2:p>=40?1:0;
 function sgReport(tid){
-  const L = sgList(tid).filter(id=>sgRec(tid,id)); if(!L.length) return '';
-  return `${L.length}/${sgList(tid).length} game (${L.map(id=>`${SG[sgS(tid)][id].t} ${sgPct(sgRec(tid,id).first)}%`).join(', ')})`;
+  const L = sgList(tid).filter(id=>sgRec(tid,id)), Q = pxList(tid).filter(k=> pxBest(tid,k)!=null); if(!L.length && !Q.length) return '';
+  return `${L.length+Q.length}/${sgList(tid).length+pxList(tid).length} game (${L.map(id=>`${SG[sgS(tid)][id].t} ${sgPct(sgRec(tid,id).first)}%`).concat(Q.map(k=>`${(pxData(tid,k)||{}).t||PX[k].t} ${pxBest(tid,k)} sao`)).join(', ')})`;
 }
 const vgS = ()=>{ const s = state.vg = state.vg||{}; s.coins = s.coins||0; s.own = s.own||[]; s.decos = s.decos||[]; return s; };
 
@@ -98,11 +84,12 @@ function sgLines(U){ return U.s.map(s=> s.at ? Object.assign({au:U.au}, s) : s);
 /* =================== ĐƯỜNG CHƠI (road map) =================== */
 const VG = {phone:()=> window.innerWidth<760};
 /* thứ tự các chặng trên đường; id có trong unit mới hiện */
-const RM_ORDER = ['a:memory','1','a:race','a:bee','a:meteor','G','a:show','a:arena','2','3','4','5','6','7','8','9','10','11','12'];
+const RM_ORDER = ['a:memory','1','a:race','a:bee','a:meteor','G','a:show','a:arena','2','3','x:shoot','x:walk','6','x:order','x:lab','x:catch','x:domino','x:train','x:board','x:liar','x:fix'];
 const RM_COL = ['#3FA4E8','#6F7FB5','#EC6699','#2F9E54','#8CBF2C','#E3A233','#1F6FD0','#8E5BD6','#E0603A','#1FA39A'];
-function vgStations(tid){ const have = sgList(tid); return RM_ORDER.filter(id=> id==='G' || id.startsWith('a:') || have.includes(id)).map(id=>({id})); }
+function vgStations(tid){ const have = sgList(tid); return RM_ORDER.filter(id=> id==='G' || id.startsWith('a:') || (id.startsWith('x:') ? pxData(tid,id.slice(2)) : have.includes(id))).map(id=>({id})); }
 function vgInfo(id){ const tid = state.currentTopic, S = sgS(tid);
   if(id==='G') return Object.assign({}, SG[S].G, {st:(vgS().gd||{})[tid], im:'castle'});
+  if(id.startsWith('x:')) return pxInfo(id.slice(2));
   if(id.startsWith('a:')){ const k = id.slice(2), m = AR_MODES.find(x=>x.id===k), a = SG_AR[k]; return {t:m.title, ic:a.ic, d:a.d, st:((state.gameBest||{})[tid]||{})[k], ar:k, im:'a-'+k}; }
   const g = SG[S][id], r = sgRec(tid,id); return Object.assign({}, g, {st: r ? sgStarOf(sgPct(r.best)) : undefined, r, im:S+id}); }
 const vgStars = n=> n==null ? '' : `<span class="vg-st" aria-label="${n} sao">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">★</i>`).join('')}</span>`;
@@ -163,7 +150,7 @@ function vgHome(){ const id = SGX && SGX.id; showGame(); const b = id && documen
 
 /* ---------- bảng nổi ---------- */
 function vgSheet(title, html, cls){ const s = sgEl('vgSheet'); s.hidden = false; s.className = 'vg-sheet '+(cls||''); s.innerHTML = `<div class="vg-card" role="dialog" aria-label="${title.replace(/<[^>]+>/g,'')}"><header><h3>${title}</h3><button class="vg-x" data-close aria-label="Đóng">✕</button></header><div class="vg-cb">${html}</div></div>`; s.onclick = e=>{ if((e.target===s && !s.dataset.ar) || e.target.closest('[data-close]')) vgClose(); }; return s; }
-function vgClose(){ const s = sgEl('vgSheet'); if(!s || s.hidden) return; const ar = s.dataset.ar; if(ar){ delete s.dataset.ar; arStop(); try{ speechSynthesis.cancel(); }catch(e){} } s.hidden = true; s.innerHTML = ''; if(ar && sgEl('rmMap')){ vgHud(); rmDraw(); } }
+function vgClose(){ const s = sgEl('vgSheet'); if(!s || s.hidden) return; const ar = s.dataset.ar; if(ar){ delete s.dataset.ar; arStop(); ttsStop(); try{ speechSynthesis.cancel(); }catch(e){} } s.hidden = true; s.innerHTML = ''; if(ar && sgEl('rmMap')){ vgHud(); rmDraw(); } }
 function vgToast(t){ const d = document.createElement('div'); d.className = 'vg-toast'; d.innerHTML = t; const v = sgEl('vg'); if(!v) return; v.appendChild(d); setTimeout(()=> d.remove(), 3200); }
 const VG_Q = [['play','Chơi 3 game',3,20],['ok','Trả lời đúng 25 câu',25,20],['castle','Công phá lâu đài 1 lần',1,15]];
 function vgDay(k,n){ const s = vgS(), d = localDateStr(); if(!s.day || s.day.d!==d) s.day = {d}; if(k){ const q = VG_Q.find(x=>x[0]===k), b = s.day[k]||0; s.day[k] = b+n; if(b<q[2] && b+n>=q[2]){ vgCoins(q[3]); vgToast(`Xong nhiệm vụ hôm nay: ${q[1]} · +${q[3]} xu 🪙`); } } return s.day; }
@@ -189,11 +176,11 @@ function vgIntro(id){
   S.querySelectorAll('[data-c]').forEach(b=> b.onclick = ()=> f.ar ? vgArcade(f.ar) : sgStart(id, b.dataset.c==='1'?'check':'practice'));
 }
 function vgArcade(k){
-  const s = vgSheet((AR_MODES.find(x=>x.id===k)||{}).title, `<div class="ar-wrap"><div class="ar-panel" id="arPanel"><div id="arStage"></div></div></div>`, 'wide'); s.dataset.ar = 1; AR.group = 'game'; startArMode(k);
+  const s = vgSheet(k.startsWith('x:') ? vgInfo(k).t : (AR_MODES.find(x=>x.id===k)||{}).title, `<div class="ar-wrap"><div class="ar-panel" id="arPanel"><div id="arStage"></div></div></div>`, 'wide'); s.dataset.ar = 1; AR.group = 'game'; startArMode(k);
 }
 (function(){ const _l = showLevelUp; showLevelUp = function(){ if(sgEl('vg') && sgEl('panel-game').classList.contains('active')) return vgToast(`🎉 Lên cấp ${state.level}!`); return _l.apply(this,arguments); };
   const _f = arFinish; arFinish = function(game, correct, total, miss, opts){ _f(game, correct, total, miss, opts); const b = ((state.gameBest||{})[state.currentTopic]||{})[game]||0, c = correct*2+b*3; if(AR.group==='game' && sgEl('vgSheet')){ vgCoins(c); vgDay('play',1); vgDay('ok',correct); const o = sgEl('arOther'), p = document.querySelector('#arStage .ar-result p'); if(p) p.insertAdjacentHTML('beforeend', ` · +${c} xu 🪙`); if(o){ o.textContent = 'Về đường chơi'; o.onclick = vgClose; } saveProgress(); } };
-  const _s = startArMode; startArMode = function(m){ const g = (AR_MODES.find(x=>x.id===m)||{}).group; if(AR.group==='game' && g==='game' && !sgEl('arStage')){ if(!sgEl('vg')) return; return vgArcade(m); } return _s(m); }; })();
+  const _s = startArMode; startArMode = function(m){ if(m.startsWith('x:')){ if(!sgEl('arStage')) return; arStop(); AR.mode = m; return pxRun[m.slice(2)](pxData(null,m.slice(2))); } const g = (AR_MODES.find(x=>x.id===m)||{}).group; if(AR.group==='game' && g==='game' && !sgEl('arStage')){ if(!sgEl('vg')) return; return vgArcade(m); } return _s(m); }; })();
 
 /* =================== MỘT LƯỢT CHƠI =================== */
 function sgStart(id, mode){
@@ -202,25 +189,14 @@ function sgStart(id, mode){
   const X = SGX = {tid, id, S, U:{s:[]}, L:[], Us:[], mode, i:0, hints:0, combo:0, best:0, done:false, g:SG[S][id]};
   X.beats = sgMix(X); X.U = {s:[]};
   if(Village.ok) Village.V.onPick = i=>{ const b = document.querySelector(`#vgQ [data-v="${i}"]`); if(b) b.click(); };
-  if(Village.ok) Village.V.hh = .035; sgScene(id==='7' ? X.beats.filter(b=>b.U===X.beats[0].U) : X.beats); vgHud(); sgStep();
+  if(Village.ok) Village.V.hh = .035; sgScene(X.beats); vgHud(); sgStep();
 }
 function sgScene(B){
-  const X = SGX, U = (B[0]||{}).U||X.U, so = {n:B.length, npc:X.g.npc}, it = X.id==='7' ? (U.g['7']||[])[0]||{} : {}, pic = sgEl('vgPic'); let sc = X.g.sc;
-  pic.hidden = true; pic.innerHTML = '';
-  if(it.k==='map'){ sc = 'route'; so.map = SG_MAPS[it.m||'fernhill']; }
-  if(it.k==='dia'){ X.sc = sgPicture(it.m); return; }
-  X.sc = Village.ok && Village.V.r ? Village.play(sc, so) : {good(){},bad(){},end(){}};
-}
-/* hình vẽ có chấm số thay cho cảnh 3D; bấm được ngay trên hình */
-function sgPicture(m){
-  const D = window.EX_DIA[m], el = sgEl('vgPic'); el.hidden = false; if(Village.ok && Village.V.r) Village.play('route', {n:1, map:{start:[50,60], L:{}, paths:[]}});
-  el.innerHTML = `<svg viewBox="0 0 420 250" role="img" aria-label="Hình minh hoạ">${D.v}${D.p.map((q,i)=>`<g class="dot" data-i="${i}" transform="translate(${q[0]} ${q[1]})"><circle r="17" fill="transparent"/><circle class="c" r="11.5"/><text y="4.6">${i+1}</text></g>`).join('')}</svg>`;
-  el.querySelectorAll('.dot').forEach(g=> g.onclick = ()=>{ const b = document.querySelector(`#vgQ [data-v="${g.dataset.i}"]`); if(b) b.click(); });
-  const mark = (i,c)=>{ const g = el.querySelector(`.dot[data-i="${i}"]`); if(g) g.classList.add(c); };
-  return {good:(c,v)=> mark(v,'ok'), bad:v=>{ mark(v,'no'); setTimeout(()=>{ const g = el.querySelector(`.dot[data-i="${v}"]`); if(g) g.classList.remove('no'); }, 1600); }, end(){} };
+  const X = SGX, pic = sgEl('vgPic'); pic.hidden = true; pic.innerHTML = '';
+  X.sc = Village.ok && Village.V.r ? Village.play(X.g.sc, {n:B.length}) : {good(){},bad(){},end(){}};
 }
 /* sang bài nghe hoặc bài đọc khác trong cùng một game */
-function sgTurn(b){ const X = SGX, was = X.U; X.U = b.U; X.L = sgLines(b.U); ttsStop(); if(X.id==='7' && was.g) sgScene(X.beats.filter(z=>z.U===b.U)); }
+function sgTurn(b){ const X = SGX; X.U = b.U; X.L = sgLines(b.U); ttsStop(); }
 /* báo cho cảnh 3D biết bảng câu hỏi cao bao nhiêu */
 function vgFit(){ const q = sgEl('vgQ'), v = sgEl('vg'); if(Village.ok && q && v && !q.hidden) Village.V.qh = Math.min(.68, (q.offsetHeight+12)/v.clientHeight); if(v && q) v.style.setProperty('--qh', q.offsetHeight+'px'); }
 function sgParas(U){ const P = []; U.s.forEach((s,i)=>{ if(s.p || !P.length) P.push([]); P[P.length-1].push(i); }); return P; }
@@ -266,7 +242,7 @@ function sgJudge(b, r){
   SG_UI[b.k].lock(b, r); const body = sgEl('sgBody'); body.querySelectorAll('button:not([data-say]):not([data-clip]),input').forEach(z=> z.disabled = true); if(sgEl('qHt')) sgEl('qHt').remove();
   const last = X.i>=X.beats.length-1;
   sgEl('sgFb').innerHTML = `<div class="fb ${r.good?'ok':r.sc?'half':'no'}"><div><b>${r.good?(X.combo>=3?`Tuyệt! ${X.combo} câu liên tiếp`:'Đúng rồi!'):r.sc?`Đúng ${r.sc}/${r.tot}`:r.out?'Hết giờ rồi':'Chưa đúng'}</b>${!r.good&&r.right?` Đáp án: <b class="in">${r.right}</b>`:''}${r.why?`<div>${r.why}</div>`:''}</div><button class="ar-btn big" id="sgOk">${last?'Xem kết quả':'Tiếp →'}</button></div>`;
-  const n = sgEl('sgOk'); n.onclick = ()=>{ if(SGX!==X) return; X.i++; sgStep(); }; n.focus({preventScroll:true}); sgEl('vgQ').scrollTop = sgEl('vgQ').scrollHeight; vgFit(); ttsStop(); if(b.aft) ttsPlay([].concat(b.aft));
+  const n = sgEl('sgOk'); n.onclick = ()=>{ if(SGX!==X) return; X.i++; sgStep(); }; n.focus({preventScroll:true}); if(r.good && !last) setTimeout(()=>{ if(SGX===X && n.isConnected && !TTS.on) n.click(); }, b.aft?4200:r.why?2600:1400); sgEl('vgQ').scrollTop = sgEl('vgQ').scrollHeight; vgFit(); ttsStop(); if(b.aft) ttsPlay([].concat(b.aft));
 }
 /* các kiểu trả lời */
 const SG_UI = {
@@ -275,18 +251,14 @@ const SG_UI = {
     key:b=> escHtml(b.o.find(z=>z.ok).t),
     lock(b, r){ document.querySelectorAll('#sgBody .vg-o').forEach((x,j)=>{ if(b.o[j].ok) x.classList.add('right'); else if(j===r.v) x.classList.add('wrong'); else x.classList.add('dim'); }); } },
   ty:{ html:b=> `<div class="vg-ty">${b.line?`<p class="sg-line">${b.line.replace('___','<input class="tk-in" id="tyI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Câu trả lời">')}</p>`:'<input class="tk-in wide" id="tyI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Câu trả lời">'}<button class="ar-btn big" id="tyG">Gửi</button></div>`,
-    bind(b, go){ const i = sgEl('tyI'), f = ()=>{ const v = i.value.trim(); if(!v){ sgEl('sgFb').innerHTML = '<p class="hint">Em gõ thử nhé.</p>'; return; } const ok = [].concat(b.a).some(a=> tkSame(v,a) || sgNorm(v)===sgNorm(a)); go({sc:ok?1:0, tot:1, mine:escHtml(v), right:escHtml([].concat(b.a)[0]), w:!ok&&b.diff?`<span class="sg-diff">${sgDiff(v,[].concat(b.a)[0])}</span>`:''}); }; sgEl('tyG').onclick = f; i.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); f(); } }; if(!VG.phone()) i.focus({preventScroll:true}); },
+    bind(b, go){ const i = sgEl('tyI'), f = ()=>{ const v = i.value.trim(); if(!v){ sgEl('sgFb').innerHTML = '<p class="hint">Em gõ thử nhé.</p>'; return; } const A1 = [].concat(b.a), ok = A1.some(a=> tkSame(v,a) || sgNorm(v)===sgNorm(a)), pl = x=> sgNorm(x).replace(/ies$/,'y').replace(/(ch|sh|x|ss)es$/,'$1').replace(/s$/,''), post = !ok && A1.find(a=> /[a-z]/i.test(a) && pl(a)===pl(v)); if(post) return go({sc:0, tot:1, mine:escHtml(v), right:escHtml(post), w:`<b>Bóng trúng cột dọc!</b> Đúng từ rồi, nhưng ${sgNorm(post).length>sgNorm(v).length?'thiếu':'thừa'} đuôi số nhiều.`}); go({sc:ok?1:0, tot:1, mine:escHtml(v), right:escHtml([].concat(b.a)[0]), w:!ok&&b.diff?`<span class="sg-diff">${sgDiff(v,[].concat(b.a)[0])}</span>`:''}); }; sgEl('tyG').onclick = f; i.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); f(); } }; if(!VG.phone()) i.focus({preventScroll:true}); },
     key:b=> escHtml([].concat(b.a)[0]), lock(b, r){ sgEl('tyI').classList.add(r.good?'good':'bad'); } },
   gp:{ html:b=> `<div class="vg-ty"><p class="sg-line">${b.tk.map((x,i)=> b.ix.includes(i)?`<input class="tk-in xs" data-g="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Từ thứ ${i+1}">${escHtml(x.replace(/^[A-Za-z']+/,''))}`:escHtml(x)).join(' ')}</p><button class="ar-btn big" id="tyG">Đặt ván</button></div>`,
     bind(b, go){ const I = [...document.querySelectorAll('#sgBody [data-g]')], f = ()=>{ if(I.every(x=>!x.value.trim())){ sgEl('sgFb').innerHTML = '<p class="hint">Em nghe và điền thử nhé.</p>'; return; } go({sc:I.filter(x=> sgCl(x.value)===sgCl(b.tk[+x.dataset.g])).length, tot:I.length, mine:I.map(x=>escHtml(x.value||'…')).join(' / '), right:b.ix.map(i=>sgCl(b.tk[i])).join(' / ')}); }; sgEl('tyG').onclick = f; I.forEach((x,j)=> x.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); if(I[j+1]) I[j+1].focus(); else f(); } }); if(!VG.phone()&&I[0]) I[0].focus({preventScroll:true}); },
     key:b=> b.ix.map(i=>sgCl(b.tk[i])).join(' / '), lock(b){ document.querySelectorAll('#sgBody [data-g]').forEach(x=> x.classList.add(sgCl(x.value)===sgCl(b.tk[+x.dataset.g])?'good':'bad')); } },
   or:{ html:b=> `<div class="sg-seq ${b.ic?'st':''}" id="sqA"></div><div class="sg-pool ${b.ic?'st':''}" id="sqB"></div>`, key:b=> escHtml(b.c.join(b.ic?' → ':' ')),
     bind(b, go){ const L = shuffle(b.c.map((t,i)=>({t,i}))), sel = [], sep = b.ic?' → ':' ', card = x=> b.ic?`<i>${b.ic[x.i]}</i>${escHtml(x.t)}`:escHtml(x.t); if(L.every((x,j)=>x.i===j)) L.reverse(); const draw = ()=>{ sgEl('sqA').innerHTML = sel.length?sel.map((k,j)=>`<button data-u="${j}">${card(L[k])}</button>`).join(''):`<small>${b.ic?'Bấm từng bước theo thứ tự em nghe được.':'Bấm từng cụm theo thứ tự em nghe được.'} Bấm lại để bỏ ra.</small>`; sgEl('sqB').innerHTML = L.map((x,k)=> sel.includes(k)?'':`<button data-k="${k}" data-t="${escHtml(x.t)}">${card(x)}</button>`).join('') + (sel.length===L.length?`<button class="ar-btn big" id="sqG">${b.go||'Đặt ván'}</button>`:''); sgEl('sqB').querySelectorAll('[data-k]').forEach(z=> z.onclick = ()=>{ sfx('tap'); sel.push(+z.dataset.k); draw(); }); sgEl('sqA').querySelectorAll('[data-u]').forEach(z=> z.onclick = ()=>{ sel.splice(+z.dataset.u,1); draw(); }); if(sgEl('sqG')) sgEl('sqG').onclick = ()=>{ b.sel = sel.map(k=>L[k].t); const ok = b.sel.every((t,j)=> t===b.c[j]); go({sc:ok?1:0, tot:1, mine:escHtml(b.sel.join(sep)), right:escHtml(b.c.join(sep))}); }; }; draw(); },
-    lock(b){ sgEl('sqA').querySelectorAll('button').forEach((z,j)=> z.classList.add((b.sel||[])[j]===b.c[j]?'ok':'no')); } },
-  /* bấm đúng câu trong một đoạn ngắn */
-  ev:{ html:b=> `<div class="vg-sents">${b.cand.map((i,j)=>`<button data-v="${j}" class="vg-sn">${escHtml(SGX.U.s[i].t)}</button>`).join('')}</div>`, key:b=> escHtml(SGX.U.s[b.e.find(i=> b.cand.includes(i))].t),
-    bind(b, go){ document.querySelectorAll('#sgBody .vg-sn').forEach(x=> x.onclick = ()=>{ const i = b.cand[+x.dataset.v], ok = b.e.includes(i); go({sc:ok?1:0, tot:1, pk:i, v:+x.dataset.v, mine:escHtml(SGX.U.s[i].t), right:SG_UI.ev.key(b)}); }); },
-    lock(b, r){ document.querySelectorAll('#sgBody .vg-sn').forEach((x,j)=>{ if(b.e.includes(b.cand[j])) x.classList.add('right'); else if(b.cand[j]===r.pk) x.classList.add('wrong'); }); } }
+    lock(b){ sgEl('sqA').querySelectorAll('button').forEach((z,j)=> z.classList.add((b.sel||[])[j]===b.c[j]?'ok':'no')); } }
 };
 function sgFinish(){
   const X = SGX, R = X.beats.filter(b=>b.r).map(b=>b.r), sum = (k,e)=> R.filter(r=>!!r.ev===e).reduce((a,r)=>a+r[k],0); let sc = sum('sc',false), tot = sum('tot',false), ev = sum('sc',true), et = X.beats.filter(b=>b.ev).length;
@@ -336,21 +308,13 @@ function qWeak(t, say, w){
 }
 function qChunk(t, say, w){ const tk = t.split(' '), n = Math.min(6, Math.max(3, Math.round(tk.length/2.6))), c = []; let i = 0; for(let k=0;k<n;k++){ const m = Math.round((tk.length-i)/(n-k)); c.push(tk.slice(i,i+m).join(' ')); i += m; } return {k:'or', say, c, words:w?[w]:null, q:'Nghe rồi xếp các cụm theo đúng thứ tự', rq:'Xếp câu theo thứ tự nghe được', why:`${sgSaySrc(say)} Người nói ngắt hơi theo cụm, không đọc rời từng từ.`, hint:`Bắt đầu bằng: “${escHtml(c[0])}”`}; }
 const sgQuote = e=> e && e.length ? e.slice(0,2).map(i=>`<q>${escHtml(SGX.U.s[i].t)}</q>${SGX.S==='L'?' '+sgSaySrc(SGX.L[i]):''}`).join(' ') : '';
-/* đoạn ngắn từ câu a đến câu b: bài nghe thì phát, bài đọc thì hiện ra */
 const sgCut = r=> SGX.L.slice(r[0], r[1]+1);
-const sgSeen = r=>{ const t = SGX.U.s.slice(r[0], r[1]+1); return {rd:t.map(x=>x.t).join(' ').split(' ').length, quote:t.map((x,i)=>`<span class="sg-s" data-i="${r[0]+i}">${escHtml(x.t)}</span>`).join(' ')}; };
-const sgHintAt = e=> ()=>{ if(SGX.S==='L'){ ttsPlay([SGX.L[e[0]]]); return 'Nghe lại đúng câu quan trọng nhất.'; } const x = document.querySelector(`#sgBody .sg-s[data-i="${e[0]}"]`); if(x) x.classList.add('key'); return 'Câu cần đọc kỹ đã được tô màu.'; };
-/* cửa sổ n câu quanh các câu chứng cứ */
-function sgWin(e, n, rand){ const N = SGX.U.s.length, L = e.filter(x=> Math.abs(x-e[0])<n), a = Math.min(...L), b = Math.max(...L), lo = Math.max(0, b-n+1), hi = Math.min(a, N-n), k = rand ? lo+Math.floor(Math.random()*(hi-lo+1)) : Math.max(lo, Math.min(hi, a-1)); return [k, Math.min(N-1, k+n-1)]; }
-
 /* một lượt chơi: trộn câu của các bài trong unit */
-const SG_N = {2:5, 4:8, 5:6, 6:5, 7:99, 8:7, 9:6, 10:7, 11:8, 12:5};
 function sgMix(X){
-  const {id, S, tid} = X, A = sgAll(tid), P = [A.m1, A.m2].filter(U=> ((U.g||{})[id]||[]).length);
+  const {id, tid} = X, A = sgAll(tid), P = [A.m1, A.m2].filter(U=> ((U.g||{})[id]||[]).length);
   if(id==='G' || id==='1' || id==='3') return sgBuild(X);
-  const n = S==='R' && id==='11' ? 4 : S==='R' && id==='5' ? 7 : S==='R' && id==='6' ? 6 : SG_N[id]; let Q = shuffle(P).flatMap(U=> U.g[id].flatMap((it,i)=> it.k==='head' ? it.h.map((_,j)=>({U,it,j})) : [{U,it,i}]));
-  if(id!=='7') Q = shuffle(Q); Q = Q.slice(0,n); if(id==='6'||id==='12') Q.sort((a,b)=> P.indexOf(a.U)-P.indexOf(b.U) || (a.i||a.j||0)-(b.i||b.j||0));
-  const out = Q.flatMap(q=>{ X.U = q.U; X.L = sgLines(q.U); if(X.id!=='4' && X.id!=='2' && X.id!=='11' && !X.Us.includes(q.U)) X.Us.push(q.U); return SG_MK[q.it.k](q.it, X, q.j).map(b=> Object.assign(b, {U:q.U})); });
+  const Q = shuffle(shuffle(P).flatMap(U=> U.g[id].map((it,i)=>({U,it,i})))).slice(0, id==='6'?6:5); if(id==='6') Q.sort((a,b)=> P.indexOf(a.U)-P.indexOf(b.U) || a.i-b.i);
+  const out = Q.flatMap(q=>{ X.U = q.U; X.L = sgLines(q.U); if(id==='6' && !X.Us.includes(q.U)) X.Us.push(q.U); return SG_MK[q.it.k](q.it, X).map(b=> Object.assign(b, {U:q.U})); });
   X.L = []; return out;
 }
 function sgBuild(X){
@@ -360,38 +324,9 @@ function sgBuild(X){
   const m = sgAll(X.tid).m1, D = shuffle((m.g['3']||[]).slice()).slice(0,4).map((d,j)=>{ const say = {t:d.t, at:d.at, au:m.au}; return j%3===2 && d.t.split(' ').length<16 ? qChunk(d.t,say) : qWeak(d.t,say); });
   return shuffle(D.concat(sgWords(4).map((w,j)=> j%2 ? qChunk(w.example,{t:w.example},w) : qWeak(w.example,{t:w.example},w))));
 }
-const SG_ART = {
-  spiral:'<path d="M50 50q6-8 12 0t-8 14q-18 4-20-14t22-22q28-2 28 24t-32 30" fill="none"/>', zigzag:'<path d="M10 66l16-32l16 32l16-32l16 32l16-32" fill="none"/>', dots:[20,50,80].map(x=>[25,50,75].map(y=>`<circle cx="${x}" cy="${y}" r="6" fill="#7A4B2A" stroke="none"/>`).join('')).join(''), squares:'<rect x="16" y="16" width="68" height="68" fill="none"/><rect x="34" y="34" width="32" height="32" fill="none"/>'
-};
 const SG_MK = {
-  mc:(it,X)=>{ const o = sgOpts(it.o,it.w), L = X.S==='L', say = L ? {t:it.x0||it.x, at:it.at, au:X.U.au} : null;
-    return [{k:'ch', o, say, rd:10, quote:L?null:escHtml(it.x), q:L?'Câu nào cùng nghĩa với câu em vừa nghe?':'Câu nào cùng nghĩa với câu trên?', rq:escHtml(it.x0||it.x), hint:()=>{ const j = o.findIndex(x=>!x.ok), e = document.querySelector(`#sgBody .vg-o[data-v="${j}"]`); if(e){ e.disabled = true; e.classList.add('dim'); } return `Bỏ câu ${'ABC'[j]}${o[j].w?`: ${escHtml(o[j].w)}`:''}.`; }, why:L?`Câu gốc: <i>${escHtml(it.x0||it.x)}</i> ${sgSaySrc(say)} `:''}]; },
   ctx:it=>{ const o = sgOpts(it.o), wd = new RegExp('('+it.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'), hl = escHtml(it.x).replace(wd,'<b class="hl">$1</b>'), parts = it.x.match(/[^.,;:!?]+[.,;:!?]*\s*/g)||[it.x], c0 = it.x.indexOf(it.c), c1 = c0+it.c.length; let p0 = 0, best = -1, bi = 0; const P = parts.map((p,i)=>{ const a = p0; p0 += p.length; const ov = Math.min(p0,c1)-Math.max(a,c0); if(ov>best){ best = ov; bi = i; } return {t:p.trim(), ov}; });
     const out = [{k:'ch', o, quote:hl, q:`<b class="in">${escHtml(it.w)}</b> ở đây có nghĩa gì?`, rq:`${escHtml(it.w)}: <i>${escHtml(it.x)}</i>`, hint:'Tìm phần mô tả nguyên nhân, kết quả hoặc ví dụ của từ này.'}]; if(P.length>1) out.push({k:'ch', slot:0, quote:hl, o:P.map((p,i)=>({t:p.t, ok: i===bi})).map((x,i)=> P[i].ov>3 && i!==bi ? Object.assign(x,{ok:true}) : x), q:'Vế nào giúp em đoán ra nghĩa đó?', rq:`Manh mối của “${escHtml(it.w)}”`, why:`Manh mối: <q>${escHtml(it.c)}</q>`}); return out; },
-  main:it=> [{k:'ch', say:sgCut(it.r), o:sgOpts(it.o), q:'Tin chính của đoạn vừa nghe là gì?', rq:`Ý chính: ${escHtml(it.o[0])}`, rd:12, why:escHtml(it.y), hint:sgHintAt([it.r[0]])}],
-  /* nối ý: chọn vế còn thiếu */
-  con:it=>{ const at0 = it.x.startsWith('___'), part = it.x.replace('___','').replace(/^[\s,.;]+/,'').trim().replace(/\s+\./,''), full = it.x.replace('___', it.o[0]), end = at0 && /^___\./.test(it.x) ? '. ' : at0 && /^___,/.test(it.x) ? ', ' : ' ', g = '<u class="gap">&emsp;&emsp;&emsp;</u>', heard = '<span class="sg-hear">🔊 nghe vế này</span>', op = it.o.map(t=> at0 ? t : t[0].toLowerCase()+t.slice(1));
-    return [{k:'ch', say:it.a?{t:part}:null, quote:it.a ? (at0?g+end+heard:heard+' '+g) : escHtml(it.x).replace('___',g), o:sgOpts(it.o), q:'Vế nào điền vào chỗ trống thì hợp lý nhất?', rq:escHtml(it.x), rd:10, aft:{t:full}, why:`<b class="in">${escHtml(full)}</b> ${sayBtn(full)} ${escHtml(it.y)}`, hint:it.a?()=>`Vế em nghe được là: “${escHtml(part)}”`:null}]; },
-  dis:it=>{ const a = it.it.find(x=>x.c==='đáp án đúng'), d = it.it.find(x=>x.c==='thông tin gây nhiễu'), n = it.it.find(x=>x!==a&&x!==d); return [{k:'ch', say:sgCut(it.r), q:`<b class="in">${escHtml(it.q)}</b>: rương nào chứa thông tin đúng?`, rq:escHtml(it.q), o:shuffle([{t:a.t,ok:true},{t:d.t,w:'Có được nhắc tới, nhưng rồi bị sửa hoặc bỏ'},{t:n.t,w:'Bài nghe không nói như vậy'}]), why:escHtml(it.y||''), hint:sgHintAt(it.e.slice(-1))}]; },
-  pred:it=>{ const gap = escHtml(it.q).replace('___','<u class="gap">&emsp;?&emsp;</u>'), a = [].concat(it.a)[0]; return [{k:'ch', ev:1, quote:gap, q:'Chỗ trống này có thể điền được gì?', rq:`Đoán trước: ${escHtml(it.q)}`, o:sgOpts(it.o), why:escHtml(it.h), hint:'Nhìn những từ đứng ngay trước và sau chỗ trống.'}, {k:'ty', a:it.a, line:escHtml(it.q), say:sgCut(it.r), q:'Giờ nghe đoạn ngắn này và điền thông tin thật.', rq:escHtml(it.q), why:`${escHtml(it.y||'')} ${sgQuote(it.e)}`, hint:/\d/.test(a)?`Bắt đầu bằng số ${a[0]}.`:`Bắt đầu bằng chữ “${a[0]}”, có ${a.length} chữ cái.`}]; },
-  mce:(it,X)=>{ if(X.S==='L') return [{k:'ch', say:sgCut(it.r), o:sgOpts(it.o,it.w), rd:10, q:escHtml(it.q), hint:sgHintAt(it.e), why:escHtml(it.y||'')}];
-    const court = X.id==='11', r = sgWin(it.e, court||it.e.length>1?3:2), S = sgSeen(r), e = it.e.filter(i=> i>=r[0]&&i<=r[1]), cand = []; for(let i=r[0];i<=r[1];i++) cand.push(i); const b = {k:'ch', ...S, o:sgOpts(it.o,it.w), q:escHtml(it.q), hint:sgHintAt(it.e), why:escHtml(it.y||'')};
-    return court ? [b, {k:'ev', ev:1, e, cand, rd:S.rd/2, q:'Câu nào chứng minh cho câu trả lời đó? Bấm vào câu ấy.', rq:`Bằng chứng: ${escHtml(it.q)}`, hint:sgHalf(cand,e)}] : [b]; },
-  span:it=>{ const r = sgWin(it.e, 4, 1), cand = []; for(let i=r[0];i<=r[1];i++) cand.push(i); const e = it.e.filter(i=>cand.includes(i)); return [{k:'ev', e, cand, rd:sgSeen(r).rd, q:escHtml(it.q), rq:escHtml(it.q), why:escHtml(it.y||''), hint:sgHalf(cand,e)}]; },
-  claim:it=>{ const key = 'YT'.includes(it.a) ? 0 : it.a==='G'||(!it.yn&&it.a==='N') ? 2 : 1, S = sgSeen(sgWin(it.e, it.e.length>1?3:2)); return [{k:'ch', lab:it.yn?['Y','N','?']:['T','F','?'], ...S, q:`“${escHtml(it.q)}”`, rq:escHtml(it.q), o:(it.yn?['Yes','No','Not Given']:['True','False','Not Given']).map((t,i)=>({t, ok:i===key})), why:escHtml(it.y||''), hint:key===2?'Đoạn này có thật sự nói tới điều đó không? Đừng tự suy ra.':sgHintAt(it.e)}]; },
-  head:(it,X,j)=>{ const p = sgParas(X.U)[j], h = it.h[j], all = [...it.h, ...it.d]; return [{k:'ch', ...sgSeen([p[0],p[p.length-1]]), q:'Tiêu đề nào hợp với cả đoạn?', rq:`Tiêu đề cho đoạn “${escHtml(X.U.s[p[0]].t.slice(0,60))}…”`, o:shuffle([{t:h,ok:true}, ...shuffle(all.filter(x=>x!==h)).slice(0,2).map(t=>({t}))])}]; },
-  audit:(it,X)=>{ const S = sgSeen(it.r), o = [{t:'Khớp, cho in',ok:!!it.ok},{t:'Sai, phải sửa',ok:!it.ok}], b = {k:'ch', lab:['✓','✗'], ...S, q:`Bản tóm tắt viết: “${escHtml(it.t)}”`, rq:escHtml(it.t), o, why:it.ok?'':escHtml(it.y||''), hint:'So từng từ: ai làm, bao nhiêu, khi nào, chắc chắn đến đâu.'}; return it.ok ? [b] : [b, {k:'ch', ...S, q:`Sửa câu “<s>${escHtml(it.t)}</s>” thế nào cho đúng?`, rq:`Sửa: ${escHtml(it.t)}`, o:sgOpts(it.o)}]; },
-  map:it=>{ const L = Object.keys(SG_MAPS[it.m||'fernhill'].L); return it.it.map(x=>{ const e = x[2].split(',').map(n=>+n-1); return {k:'ch', lab:L, say:sgCut([e[0],e[e.length-1]]), o:L.map(k=>({t:k, h:' ', ok:k===x[1]})), q:`<b class="in">${escHtml(x[0])}</b> nằm ở biển nào? Bấm biển trên bản đồ hoặc chữ cái bên dưới.`, rq:escHtml(x[0]), why:sgQuote(e), hint:()=>`Lời chỉ đường: “${escHtml(e.map(i=>SGX.U.s[i].t).join(' '))}”`}; }); },
-  dia:(it,X)=> shuffle(it.it.slice()).slice(0,5).map(x=>{ const L = window.EX_DIA[it.m].p.map((_,i)=>String(i+1)), base = it.c ? {say:sgCut(x[2])} : sgSeen(x[2]); return {k:'ch', lab:L, ...base, o:L.map((t,i)=>({t, h:' ', ok:i===x[1]-1})), q:`<b class="in">${escHtml(x[0])}</b> là số mấy trên hình?`, rq:escHtml(x[0]), why:it.c?sgQuote([x[2][0]]):'', hint:()=>{ const w = L.map((_,i)=>i).filter(i=>i!==x[1]-1), k = shuffle(w).slice(0,Math.ceil(w.length/2)); k.forEach(i=>{ const e = document.querySelector(`#sgBody .vg-o[data-v="${i}"]`); if(e){ e.disabled = true; e.classList.add('dim'); } }); return `Không phải số ${k.map(i=>i+1).sort().join(', ')}.`; }}; }),
-  steps:it=> [{k:'or', say:sgCut(it.c), c:it.it.map(x=>x[1]), ic:it.it.map(x=>x[0]), go:'Xong', q:'Nghe rồi xếp các bước cho đúng thứ tự', rq:'Xếp các bước', why:sgQuote([it.c[0]]), hint:`Bước đầu tiên là: ${it.it[0][0]} ${escHtml(it.it[0][1])}.`}],
-  sw:it=> [{k:'ch', say:sgCut(it.c), q:escHtml(it.q), rq:escHtml(it.q), o:shuffle(it.o.map((c,i)=>({t:it.n[i], ok:!i, h:c[0]==='#'?`<em class="sg-sw" style="background:${c}"></em>`:`<svg class="sg-sw" viewBox="0 0 100 100" stroke="#7A4B2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${SG_ART[c]}</svg>`}))), why:sgQuote([it.c[1]])}]
-};
-/* gợi ý cho kiểu bấm câu: loại bớt một nửa số câu sai */
-const sgHalf = (cand,e)=> ()=>{ const w = shuffle(cand.map((_,j)=>j).filter(j=>!e.includes(cand[j]))).slice(0,2); w.forEach(j=>{ const x = document.querySelector(`#sgBody .vg-sn[data-v="${j}"]`); if(x){ x.disabled = true; x.classList.add('dim'); } }); return 'Hai câu mờ đi là câu không đúng.'; };
-
-/* bản đồ cho game đi theo lời chỉ đường: toạ độ 0-100 (ngang) và 0-72 (dọc, 72 là phía nam) */
-const SG_MAPS = {
-  fernhill:{start:[50,66], L:{A:[15,44],B:[32,51],C:[68,37],D:[68,51],E:[88,44],F:[18,10],G:[50,10],H:[84,10]}, water:[[50,26,6,4]], paths:[[[50,66],[50,44]],[[50,44],[15,44]],[[50,44],[88,44]],[[50,44],[50,33]],[[50,33],[41,30],[41,22],[50,19]],[[50,33],[59,30],[59,22],[50,19]],[[50,19],[34,18],[18,12]],[[50,19],[66,18],[84,12]]], trees:[[8,24],[28,30,1],[72,24],[92,26,1],[8,62],[24,64],[76,63],[94,60,1],[34,8]], names:[[50,70,'Entrance'],[50,26,'Pond'],[95,70,'▲ N']]},
-  farley:{start:[46,67], L:{A:[62,60],B:[36,45.5],C:[54,51],D:[37,30],E:[47,17.5],F:[78,24],G:[63,14],H:[22,4]}, water:[[82,38,9,10],[72,8,5,3.500]], build:[[41,47,.62,0,'#7A5BC7'],[48,49,.5,0,'#7A5BC7'],[47,26,1,0,'#3F8EDB']], paths:[[[46,67],[46,54]],[[46,58],[30,56],[28,40],[28,22]],[[28,22],[22,6]],[[28,22],[10,14],[4,10]],[[46,58],[62,54],[70,40],[72,28],[78,25]]], trees:[[13,8,1],[11,3,1],[16,14,1],[8,19,1],[12,22,1],[6,28],[94,12],[95,58,1],[90,64],[10,62],[16,50],[60,36]], names:[[46,71,'Car park'],[82,38,'Larger lake'],[72,8,'Smaller lake'],[47,25,'House',1.7],[43,46,'Stables',1.2],[95,70,'▲ N']]}
+  pred:it=>{ const gap = escHtml(it.q).replace('___','<u class="gap">&emsp;?&emsp;</u>'), a = [].concat(it.a)[0]; return [{k:'ch', ev:1, quote:gap, q:'Chỗ trống này có thể điền được gì?', rq:`Đoán trước: ${escHtml(it.q)}`, o:sgOpts(it.o,it.w), why:escHtml(it.h), hint:it.n||'Nhìn những từ đứng ngay trước và sau chỗ trống.'}, {k:'ty', a:it.a, line:escHtml(it.q), say:sgCut(it.r), q:'Giờ nghe đoạn ngắn này và điền thông tin thật.', rq:escHtml(it.q), why:`${escHtml(it.y||'')} ${sgQuote(it.e)}`, hint:/\d/.test(a)?`Bắt đầu bằng số ${a[0]}.`:`Bắt đầu bằng chữ “${a[0]}”, có ${a.length} chữ cái.`}]; }
 };
 addEventListener('keydown', e=>{ if(!SGX || SGX.done || /INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')) return; const i = '12345678'.indexOf(e.key); if(i<0) return; const b = document.querySelectorAll('#sgBody .vg-o')[i]; if(b && !b.disabled) b.click(); });
