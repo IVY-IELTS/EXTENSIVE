@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IVY IELTS Extensive</title>
+<meta name="description" content="Từ vựng, game, bài luyện, bài Pre và Post cho khoá IELTS Extensive của IVY IELTS.">
+<link rel="icon" href="pics/open-book.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hoc.css">
+<link rel="stylesheet" href="them.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="ivy-logo" aria-label="IVY IELTS"><span class="box">IVY</span><span class="ielts">IELTS</span></div><div class="ivy-slogan">Follow leaders, lead the future!</div>
+      <span class="tag">Extensive · Đầu vào 5.5, đầu ra 6.5+</span>
+    </div>
+    <div class="stats-strip">
+      <div class="level-chip"><span class="lv-num" id="levelNum">1</span> Level <div class="xp-mini-track"><div class="xp-mini-fill" id="xpMiniFill"></div></div></div>
+      <div><span class="streak-flame">●</span> Streak <b id="streakCount">0</b> ngày</div>
+      <div>Điểm <b id="totalScore">0</b></div>
+      <div>Đã thuộc <b id="masteredCount">0</b>/<span id="totalWords">0</span></div>
+      <span class="student-chip" id="studentChip" title="Đổi học sinh">👤 Đăng nhập</span>
+      <button class="hdr-btn" id="btnReviewToday">📅 Ôn tập <span class="due-badge" id="dueBadge"></span></button>
+      <button class="hdr-btn primary" id="btnReport">📤 Nộp kết quả</button>
+      <button class="hdr-btn" id="btnSound" onclick="soundToggle()">🔊 Âm thanh</button>
+    </div>
+  </header>
+
+  <!-- ============ TOPIC SELECTION SCREEN ============ -->
+  <section id="topicScreen">
+    <div class="topic-intro">
+      <p class="eyebrow" id="topicIntroEyebrow">Chọn chủ đề</p>
+      <h1 id="topicIntroTitle">Từ vựng học thuật theo chủ đề IELTS Reading</h1>
+      <p id="topicIntroDesc">Mỗi chủ đề là một hành trình từ vựng (Word Journey) — đi qua từng từ theo chuỗi liên hoàn, có thú cưng đồng hành, điểm và sao thưởng. Chọn một chủ đề để bắt đầu.</p>
+    </div>
+    <div class="level-nav" id="levelNav"></div>
+    <div id="reviewBanner"></div>
+    <div class="topic-grid" id="topicGrid"></div>
+  </section>
+
+  <!-- ============ INSIDE A TOPIC ============ -->
+  <section id="topicWorkspace" style="display:none;">
+    <div class="crumb show" id="backToTopics">← Quay lại danh sách</div>
+    <div class="topic-header">
+      <div class="mascot" id="topicHeaderMascot"></div>
+      <div>
+        <h2 id="topicHeaderTitle">Environment</h2>
+        <p id="topicHeaderDesc">Từ vựng học thuật về môi trường thường gặp trong IELTS Reading</p>
+      </div>
+    </div>
+
+    <nav class="sections">
+      <button class="active" data-panel="learn"><span class="num">01</span>Learn<span class="sec-pct" id="pct-learn">0%</span></button>
+      <button data-panel="game"><span class="num">02</span>Game<span class="sec-pct" id="pct-game">0%</span></button>
+      <button data-panel="practice"><span class="num">03</span>Practice<span class="sec-pct" id="pct-practice">0%</span></button>
+      <button data-panel="review"><span class="num">04</span>Review<span class="sec-pct" id="pct-review">0%</span></button>
+      <button data-panel="pre"><span class="num">05</span><span class="tk-pre">Pre-Reading</span><span class="sec-pct" id="pct-pre">0%</span></button>
+      <button data-panel="post"><span class="num">06</span><span class="tk-post">Post-Reading</span><span class="sec-pct" id="pct-post">0%</span></button>
+    </nav>
+
+    <!-- ===================== LEARN (Word Journey) ===================== -->
+    <section class="panel active" id="panel-learn">
+      <div id="arcadeRoot"></div>
+      <div id="journeyArea" class="ar-journey-wrap" style="display:none;">
+      <div class="section-head" style="margin-top:4px;">
+        <p class="eyebrow">Học kỹ từng từ</p>
+        <h2>Hành trình 5 bước cho mỗi từ</h2>
+        <p>Khám phá → Chọn nghĩa → Nghe đoán nghĩa → Ghép chữ → Điền câu. Từ nào em đã thuộc thì bấm <b>⏭ Đã thuộc, bỏ qua</b> để sang từ tiếp theo, hoặc chọn bất kỳ từ nào trên bản đồ để học.</p>
+      </div>
+
+      <!-- Map view: shown when not inside an active word station -->
+      <div id="journeyMapView">
+        <div class="journey-companion-row">
+          <div class="comp-mascot" id="journeyMascot"></div>
+          <div class="comp-speech" id="journeySpeech">Chào bạn! Mình là bạn đồng hành — cùng nhau khám phá từ vựng chủ đề này nhé!</div>
+          <div class="comp-stars" id="journeyStarsTotal">★ 0 / 0</div>
+        </div>
+        <div class="journey-track" id="journeyTrack"></div>
+        <div class="journey-bonus-row">
+          <button class="pg-btn alt" id="mapBonusBtn">🎮 Trò chơi thưởng</button>
+        </div>
+      </div>
+
+      <!-- Station view: shown while learning one word through the chain -->
+      <div id="journeyStationView" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PRACTICE ===================== -->
+    <section class="panel" id="panel-practice">
+      <div class="pr-hero" id="practiceHero"></div>
+      <span id="practiceScoreBar" style="display:none"></span>
+      <div class="activity-grid" id="activityGrid"></div>
+      <div id="exerciseArea"></div>
+    </section>
+
+    <!-- ===================== USE ===================== -->
+    <!-- ===================== GAME ===================== -->
+    <section class="panel" id="panel-game">
+      <div id="gameRoot"></div>
+    </section>
+
+    <!-- ===================== REVIEW ===================== -->
+    <section class="panel" id="panel-review">
+      <div class="section-head">
+        <p class="eyebrow">Phần 04</p>
+        <h2>Ôn tập cách quãng</h2>
+        <p>Từ nào trả lời đúng sẽ được hẹn ôn lại sau 1 → 3 → 7 → 14 → 30 ngày; từ trả lời sai sẽ quay lại ngay để em luyện thêm.</p>
+      </div>
+      <div class="review-tiles">
+        <div class="r-tile"><div class="count" id="newTile">0</div><div class="lbl">New words</div></div>
+        <div class="r-tile"><div class="count" id="reviewTile">0</div><div class="lbl">Reviewing</div></div>
+        <div class="r-tile"><div class="count" id="masterTile">0</div><div class="lbl">Mastered</div></div>
+      </div>
+      <div id="topicReviewCta"></div>
+      <div class="notebook">
+        <h3>Sổ từ vựng cá nhân</h3>
+        <div id="notebookList"></div>
+        <h3 style="margin-top:22px;">Huy hiệu đã đạt được</h3>
+        <div class="badge-shelf" id="badgeShelf"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PRE / POST ===================== -->
+    <section class="panel" id="panel-pre"><div class="tk-wrap" id="tkWrap-pre"></div></section>
+    <section class="panel" id="panel-post"><div class="tk-wrap" id="tkWrap-post"></div></section>
+
+  </section>
+
+</div>
+
+<p style="text-align:center;font-size:11.5px;color:#9a8a78;margin:10px 0 24px;">Hình minh hoạ: Fluent Emoji 3D (Microsoft, giấy phép MIT).</p>
+<!-- Upgrade overlays -->
+<div class="rv-overlay" id="loginOverlay"><div class="rv-card" id="loginCard"></div></div>
+<div class="rv-overlay" id="reviewOverlay"><div class="rv-card" id="reviewCard"></div></div>
+<div class="rv-overlay" id="reportOverlay"><div class="rv-card" id="reportCard"></div></div>
+
+<!-- Level up modal -->
+<div class="levelup-overlay" id="levelupOverlay">
+  <div class="levelup-card">
+    <div class="lv-icon">🎉</div>
+    <h2 id="levelupTitle">Lên Level 2!</h2>
+    <p id="levelupDesc">Bạn đang học rất tốt, tiếp tục phát huy nhé!</p>
+    <button class="pg-btn go" id="levelupClose">Tuyệt vời, tiếp tục!</button>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/games-data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/test.js"></script>
+<script src="js/task.js"></script>
+<script src="js/games.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

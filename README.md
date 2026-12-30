@@ -1,0 +1,26 @@
+# IVY IELTS Extensive
+
+Web học khoá Extensive (đầu vào 5.5, đầu ra 6.5+). Web tĩnh, không cần cài đặt hay build.
+
+- `index.html`: Listening (11 unit) và Reading (10 unit): Learn, Game, Practice, Review, Pre, Post, Vocabulary Test
+- `writing.html`: Writing Task 1 (5 unit) và Task 2 (6 unit)
+
+## Sửa nội dung
+
+| Muốn sửa | Mở file |
+|---|---|
+| Từ vựng, Vocabulary Test, chant | `js/data.js` |
+| Bài Pre, Post của Listening, Reading | `data/L1-pre.json` … `data/R10-post.json` |
+| Đoạn đọc, đoạn nghe và câu hỏi trong game kỹ năng | `js/games-data.js` |
+| Từ vựng Writing | `js/writing-units.js` |
+| Bài Writing | `content/` |
+
+Trong file bài tập, `⟦0⟧` là ô trả lời số 0 và đáp án nằm ở mục `a` theo cùng thứ tự (đếm từ 0).
+
+## Lưu ý
+
+- Bài làm lưu trên trình duyệt của học viên. Học viên bấm "Nộp kết quả" rồi sao chép gửi cô.
+- Đáp án nằm trong các file dữ liệu để web tự chấm, nên người rành kỹ thuật có thể xem được.
+- Audio Listening phát từ Google Drive, cần giữ chế độ chia sẻ công khai. Audio Reading nằm trong `audio/`.
+- Muốn chạy thử trên máy: `python3 -m http.server` rồi mở `http://localhost:8000` (mở thẳng file sẽ không tải được bài Pre, Post).
+- Hình minh hoạ: Fluent Emoji 3D (Microsoft, giấy phép MIT).
