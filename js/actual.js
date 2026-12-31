@@ -61,21 +61,15 @@ NAV_SKILLS.pre.push({id:'actual', label:'Actual Test', icon:'🎯'});
     document.getElementById('reviewBanner').innerHTML = '';
     if(!AT_SKS.includes(storage.get('at_tab'))) storage.set('at_tab', 'listening');
     atTab = storage.get('at_tab');
-    const sk = atTab, all = atOf(sk), months = [...new Set(all.map(t=>t.m))].sort((a,b)=>b-a);
-    const st = t=> (state.actual||{})[atKey(t.id,sk)] ? 'done' : currentStudent && storage.get(atDraftKey(t.id,sk)) ? 'doing' : 'new';
-    let f = storage.get('at_f'); if(f!=='all' && f!=='mine' && !months.includes(+f)) f = months[0];
-    const show = all.filter(t=> f==='all' || (f==='mine' ? st(t)!=='new' : t.m===+f));
-    const chip = (v,l)=> `<button data-f="${v}" aria-pressed="${String(f)===String(v)}">${l}</button>`;
+    const sk = atTab, show = atOf(sk);
     grid.innerHTML = `<div class="at-tabs" role="tablist">${AT_SKS.map(k=>`<button role="tab" aria-selected="${k===sk}" data-tab="${k}">${k==='listening'?'🎧':'📖'} ${AT_NAME[k]} <small>${atOf(k).length} đề</small></button>`).join('')}</div>
-      <div class="at-ms" role="group" aria-label="Lọc đề theo tháng">${months.map(m=> chip(m, `Tháng ${m} <small>${all.filter(t=>t.m===m).length}</small>`)).join('')}${chip('all','Tất cả')}${chip('mine','Đề em đã làm')}</div>
-      ${show.length?'':'<p class="at-none">Em chưa làm đề nào ở phần này.</p>'}<div class="at-cards">${
+      <div class="at-cards">${
       show.map(t=>{
         const r = (state.actual||{})[atKey(t.id,sk)], d = currentStudent && storage.get(atDraftKey(t.id,sk));
         return `<div class="at-sk"><b>${escHtml(atTitle(t,sk))}</b><small>${t.note?escHtml(t.note)+' · ':''}40 câu · ${t[sk].min} phút</small>
           ${r ? `<p>Lần gần nhất: <b>${r.last.c}/40</b>, band <b>${r.last.b.toFixed(1)}</b>${r.n>1?`<br>Cao nhất: ${r.best.c}/40, band ${r.best.b.toFixed(1)}`:''}</p>` : `<p>${d?'Em đang làm dở.':'Em chưa làm bài này.'}</p>`}
           <div class="at-acts"><button class="pg-btn go" data-go="${t.id}|${sk}">${d?'Làm tiếp':r?'Làm lại':'Vào thi'}</button>${r?`<button class="pg-btn" data-res="${t.id}|${sk}">Xem kết quả</button>`:''}</div></div>`;
       }).join('')}</div>`;
-    grid.querySelectorAll('[data-f]').forEach(b=> b.onclick = ()=>{ storage.set('at_f', b.dataset.f); renderTopicGrid(); });
     grid.querySelectorAll('[data-tab]').forEach(b=> b.onclick = ()=>{ storage.set('at_tab', b.dataset.tab); renderTopicGrid(); });
     grid.querySelectorAll('[data-go]').forEach(b=> b.onclick = ()=> requireLogin(()=> atOpen(...b.dataset.go.split('|'))));
     grid.querySelectorAll('[data-res]').forEach(b=> b.onclick = ()=> requireLogin(()=>{ const [id,sk] = b.dataset.res.split('|'); atResult(id, sk, state.actual[atKey(id,sk)].last); }));

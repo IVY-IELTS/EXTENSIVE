@@ -109,7 +109,6 @@ html.at-on,html.at-on body{overflow:hidden}
 body:has(#panel-game.active #vgSheet:not([hidden])) .home-fab:not(.ask),body:has(#panel-game.active #vgQ:not([hidden])) .home-fab:not(.ask){display:none}
 .vg-card header{gap:8px}.vg-hm{flex:none}
 
-.at-ms{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}.at-ms button{border:1.5px solid var(--rule);background:#fff;border-radius:99px;padding:8px 14px;font-size:14.5px;font-weight:600;color:#29334d;cursor:pointer}.at-ms button small{font-weight:500;color:#6b7280}.at-ms button[aria-pressed="true"]{background:#29334d;border-color:#29334d;color:#fff}.at-ms button[aria-pressed="true"] small{color:#d5d8e0}.at-none{color:#6b7280}
 .at-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;background:#29334d;color:#fff;border-radius:10px;padding:11px 18px;font-size:15px;max-width:calc(100vw - 32px)}
 .at-pass .at-pic img{max-width:100%}
 
