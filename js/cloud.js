@@ -90,10 +90,17 @@ async function clEnter(uid){
   const {info, changed} = await clPull(uid), cls = info.clsName, same = currentStudent && currentStudent.id===uid;
   CLOUD.pulled = true;
   if(!same || changed || currentStudent.cls!==cls || currentStudent.name!==info.name){ if(same) currentStudent = null; loginAs({id:uid, name:info.name, cls, cid:info.cls||'', cloud:true}); }
-  try{ localStorage.setItem('ivyx_uid', uid); }catch(e){}
+  try{ localStorage.setItem('ivyx_uid', uid); localStorage.removeItem('ivyx_gv'); }catch(e){}
   clAssigns(); cloudSchedulePush(1500);
 }
-function clOut(msg){ clPush(); const u = currentStudent; currentStudent = null; storage.set('last', null); CLOUD.snap = null; CLOUD.pulled = false; try{ localStorage.removeItem('ivyx_uid'); }catch(e){}
+/* giáo viên vào trang học để xem: tiến độ chỉ lưu trên máy, không gửi đi đâu */
+function clTeacher(u){
+  if(!currentStudent || currentStudent.id!=='gv-'+u.uid || clLocked()) loginAs({id:'gv-'+u.uid, name:(u.email||'').split('@')[0], cls:'Giáo viên', staff:true});
+  try{ localStorage.setItem('ivyx_gv', '1'); localStorage.removeItem('ivyx_uid'); }catch(e){}
+}
+const CL_NOT = 'Tài khoản này chưa được cấp quyền vào web Extensive. Em nhắn cô nhé.';
+const clLocked = ()=> document.body.classList.contains('locked');
+function clOut(msg){ document.body.classList.add('locked'); if(typeof AT!=='undefined' && document.getElementById('at')){ atSave(); if(typeof rvOff==='function') rvOff(); atClose(); } goHome(); clPush(); const u = currentStudent; currentStudent = null; storage.set('last', null); CLOUD.snap = null; CLOUD.pulled = false; try{ localStorage.removeItem('ivyx_uid'); localStorage.removeItem('ivyx_gv'); }catch(e){}
   document.getElementById('studentChip').textContent = '👤 Đăng nhập'; if(u) document.getElementById('clAsg')?.remove(); showLogin(); if(msg) document.getElementById('loginErr').textContent = msg; }
 async function clCheck(){ try{ await fbMe(currentStudent.id); }catch(e){ if(e.kind){ CLOUD.typing = 1; await FB.auth.signOut(); CLOUD.typing = 0; clOut('Tài khoản này đang bị khoá. Em nhắn cô nhé.'); } } }
 
@@ -118,12 +125,12 @@ function clAsgDraw(L){
 /* ---------- đăng nhập ---------- */
 if(FB.on){
   const _show = showLogin, _login = loginAs, _save = saveProgress;
-  loginAs = function(s){ if(currentStudent && currentStudent.cloud && currentStudent.id!==s.id) clPush(); CLOUD.snap = null; if(!s.cloud) CLOUD.pulled = false; _login(s); if(s.cloud) CLOUD.snap = clIndex(); };
+  loginAs = function(s){ if(currentStudent && currentStudent.cloud && currentStudent.id!==s.id) clPush(); CLOUD.snap = null; if(!s.cloud) CLOUD.pulled = false; document.body.classList.toggle('locked', !(s.cloud || s.staff)); _login(s); if(s.cloud) CLOUD.snap = clIndex(); };
   saveProgress = function(){ if(clOn() && CLOUD.snap) try{ clScan(); }catch(e){ console.warn(e); } _save(); if(clOn()) cloudSchedulePush(45000); };
   showLogin = function(){
     clearAllTimers(); const ov = document.getElementById('loginOverlay'), me = currentStudent;
-    document.getElementById('loginCard').innerHTML = me && me.cloud ? `
-      <button class="rv-close" id="loginClose" title="Đóng">✕</button><h2>${escHtml(me.name)}</h2><p class="rv-lead">Lớp: <b>${escHtml(me.cls)}</b>. Tiến độ của em tự lưu vào tài khoản, đổi máy vẫn học tiếp được.</p>
+    document.getElementById('loginCard').innerHTML = me && (me.cloud || me.staff) ? `
+      <button class="rv-close" id="loginClose" title="Đóng">✕</button><h2>${escHtml(me.name)}</h2><p class="rv-lead">${me.staff ? 'Thầy cô đang xem trang học. Bài làm thử chỉ lưu trên máy này, không vào báo cáo. <a href="teacher.html">Sang trang giáo viên</a>' : `Lớp: <b>${escHtml(me.cls)}</b>. Tiến độ của em tự lưu vào tài khoản, đổi máy vẫn học tiếp được.`}</p>
       <div class="login-err" id="loginErr"></div><div class="pg-actions"><button class="pg-btn alt" id="loginOut">Đăng xuất</button></div>` : `
       <button class="rv-close" id="loginClose" title="Đóng">✕</button><h2>Chào em! 👋</h2>
       <p class="rv-lead">Em đăng nhập bằng email hoặc mã học viên, và mật khẩu cô gửi. Tiến độ tự lưu vào tài khoản, đổi máy vẫn học tiếp được.</p>
@@ -132,24 +139,27 @@ if(FB.on){
       <label class="cl-see"><input type="checkbox" id="loginSee"> Hiện mật khẩu</label>
       <div class="login-err" id="loginErr" role="alert"></div>
       <div class="pg-actions"><button class="pg-btn go" id="loginGo" style="font-size:15px;padding:12px 28px;">Đăng nhập →</button></div></form>
-      <p class="cl-sub"><button type="button" id="loginTry" class="cl-try">Chưa có tài khoản, học thử trên máy này</button><br>Quên mật khẩu thì em nhắn cô nhé. · <a href="teacher.html">Dành cho giáo viên</a></p>`;
+      <p class="cl-sub">Chưa có tài khoản hoặc quên mật khẩu thì em nhắn cô nhé. · <a href="teacher.html">Dành cho giáo viên</a></p>`;
     ov.classList.add('show'); const $ = i=> document.getElementById(i);
     $('loginClose').onclick = ()=> ov.classList.remove('show');
     if($('loginOut')) return $('loginOut').onclick = async()=>{ $('loginOut').disabled = true; saveProgress(); await clPush(); await FB.auth.signOut(); clOut(); };
-    $('loginTry').onclick = ()=>{ if(!currentStudent || currentStudent.cloud) loginAs({id:'hoc-thu', name:'Học thử', cls:'lưu trên máy này'}); ov.classList.remove('show'); };
     $('loginSee').onchange = e=> $('loginPass').type = e.target.checked ? 'text' : 'password';
     $('loginF').onsubmit = async ev=>{ ev.preventDefault(); const g = $('loginGo'), er = t=> $('loginErr') && ($('loginErr').textContent = t); er('');
       const m = $('loginName').value.trim().toLowerCase(), p = $('loginPass').value.trim(); if(!m || !p) return er('Em nhập đủ email (hoặc mã học viên) và mật khẩu nhé.');
       g.disabled = true; g.textContent = 'Đang vào…'; CLOUD.typing = 1;
-      try{ if(!await FB.ready) throw {code:'unavailable'}; CLOUD.db = FB.db; const c = await FB.auth.signInWithEmailAndPassword(fbStuMail(m), p); await clEnter(c.user.uid); }
-      catch(e){ if(e.kind){ FB.auth.signOut(); er(e.kind==='off' ? 'Tài khoản này đang bị khoá. Em nhắn cô nhé.' : 'Đây không phải tài khoản học sinh. Thầy cô vào trang giáo viên nhé.'); } else er(fbErr(e)); g.disabled = false; g.textContent = 'Đăng nhập →'; }
+      try{ if(!await FB.ready) throw {code:'unavailable'}; CLOUD.db = FB.db; 
+        /* học sinh gõ email hoặc mã; thầy cô gõ email giáo viên thì thử vào bằng chính email đó */
+        let c; try{ c = await FB.auth.signInWithEmailAndPassword(fbStuMail(m), p); }
+        catch(e){ if(!m.includes('@') || !/invalid-credential|wrong-password|user-not-found|invalid-login/.test(String(e.code))) throw e; c = await FB.auth.signInWithEmailAndPassword(m, p); }
+        if(fbIsStu(c.user)) await clEnter(c.user.uid); else if(await fbStaff(c.user)) clTeacher(c.user); else throw {kind:'none'}; }
+      catch(e){ if(e.kind){ FB.auth.signOut(); er(e.kind==='off' ? 'Tài khoản này đang bị khoá. Em nhắn cô nhé.' : CL_NOT); } else er(fbErr(e)); g.disabled = false; g.textContent = 'Đăng nhập →'; }
       CLOUD.typing = 0; };
     setTimeout(()=> $('loginName') && $('loginName').focus(), 50);
   };
   FB.ready.then(ok=>{ if(!ok) return; CLOUD.db = FB.db;
     FB.auth.onAuthStateChanged(async u=>{ if(CLOUD.typing) return;
-      if(!u){ if(currentStudent && currentStudent.cloud) clOut(); return; }
-      try{ await clEnter(u.uid); }catch(e){ if(e.kind){ CLOUD.typing = 1; await FB.auth.signOut(); CLOUD.typing = 0; clOut('Tài khoản này đang bị khoá. Em nhắn cô nhé.'); } else CLOUD.retry = 1; } }); });
+      if(!u){ if(currentStudent && (currentStudent.cloud || currentStudent.staff)) clOut(); return; }
+      try{ if(fbIsStu(u)) await clEnter(u.uid); else if(await fbStaff(u)) clTeacher(u); else throw {kind:'none'}; }catch(e){ if(e.kind){ CLOUD.typing = 1; await FB.auth.signOut(); CLOUD.typing = 0; clOut(e.kind==='off' ? 'Tài khoản này đang bị khoá. Em nhắn cô nhé.' : CL_NOT); } else CLOUD.retry = 1; } }); });
   /* phút học: chỉ tính khi trang đang mở và em có thao tác hoặc đang nghe */
   ['pointerdown','keydown','scroll','touchstart'].forEach(e=> addEventListener(e, ()=> CLOUD.lastAct = Date.now(), {passive:true, capture:true}));
   setInterval(()=>{ if(!clOn() || document.visibilityState!=='visible') return; if([...document.querySelectorAll('audio')].some(a=>!a.paused)) CLOUD.lastAct = Date.now(); if(Date.now()-CLOUD.lastAct<90000){ clDayQ().m += .25; } }, 15000);

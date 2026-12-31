@@ -19,8 +19,11 @@ FB.ready.then(ok=>{ if(!ok) return; let uid = null, tm = null, busy = false, sna
     busy = false; ss(qk(), Q); }
   const note = (h)=>{ let e = document.getElementById('wcl'); if(!e){ e = document.createElement('p'); e.id = 'wcl'; e.className = 'wcl'; document.getElementById('app').before(e); } e.innerHTML = h; };
   FB.auth.onAuthStateChanged(async u=>{
-    if(!u){ uid = null; note('Em chưa đăng nhập nên bài chỉ lưu trên máy này. <a href="index.html">Đăng nhập ở trang chủ</a>'); try{ if(localStorage.getItem('ivyx_uid')){ localStorage.removeItem('ivyx_uid'); location.reload(); } }catch(e){} return; }
-    try{ let d; try{ d = await fbMe(u.uid); }catch(e){ if(!e.kind) throw e; note('Tài khoản này chưa dùng được để lưu bài. Em nhắn cô nhé.'); return; }
+    const lock = on=> document.body.classList.toggle('locked', on);
+    if(!u){ uid = null; lock(true); try{ localStorage.removeItem('ivyx_gv'); }catch(e){} try{ if(localStorage.getItem('ivyx_uid')){ localStorage.removeItem('ivyx_uid'); location.reload(); } }catch(e){} return; }
+    try{ if(!fbIsStu(u)){ const ok = await fbStaff(u); lock(!ok); if(ok){ localStorage.setItem('ivyx_gv','1'); note('Thầy cô đang xem trang học. Bài làm thử chỉ lưu trên máy này.'); } return; }
+      let d; try{ d = await fbMe(u.uid); }catch(e){ if(!e.kind) throw e; lock(true); note('Tài khoản này chưa dùng được để lưu bài. Em nhắn cô nhé.'); return; }
+      lock(false);
       if(!WR.KEY.endsWith('_'+u.uid)){ localStorage.setItem('ivyx_uid', u.uid); return location.reload(); }
       const b = fbBlobOf(d.raw, 'w'), sy = ls(sk())||{}, dirty = fbHash(str())!==sy.h && Object.keys(WR.S.a).length+Object.keys(WR.S.w).length>0;
       if(b && b.at!==sy.at){ WR.put(dirty ? fbMerge(JSON.parse(str()), b.data) : b.data); ss(sk(), {at:b.at, h:fbHash(JSON.stringify(b.data))}); }

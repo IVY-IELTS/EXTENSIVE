@@ -47,6 +47,12 @@ const fbStu = uid=> FB.db.collection('students').doc(uid), fbCls = c=> FB.db.col
 /* học sinh gõ email thật; trong Firebase tên tài khoản được đổi sang dạng tài khoản học sinh của IVY để không đụng tài khoản giáo viên */
 const fbStuMail = m=>{ m = m.trim().toLowerCase().replace(/^(\d{8,})@gmail\.com$/, '$1'); /* mã HV gõ có hay không có @gmail.com đều vào cùng một tài khoản */ return `ext.${m.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)}-${(parseInt(fbHash(m).split('_')[1],10)>>>0).toString(36)}@hocsinh.ivy-word-quest.app`; };
 const fbIsStu = u=> /@hocsinh\./.test((u&&u.email)||'');
+/* có phải giáo viên không: có tên trong danh sách nhân sự của web Vocab, hoặc là quản lí */
+async function fbStaff(u){
+  if(!u || fbIsStu(u)) return false; const m = (u.email||'').toLowerCase(), C = FB.db.collection('staff'), no = e=>{ if(/permission/.test(String(e.code))) return null; throw e; };
+  const d = await C.doc(m).get().catch(no); if(d && d.exists) return d.data().active!==false;
+  const o = await C.doc('_owner').get().catch(no); return !!o && (!o.exists || String(o.data().email).toLowerCase()===m);
+}
 const fbJ = s=>{ try{ return JSON.parse(s||'null'); }catch(e){ return null; } };
 /* hồ sơ Firestore → dạng trang web dùng */
 function fbRead(d){ const x = d.x||{}, days = {}; Object.entries(x.days||{}).forEach(([k,v])=>{ const ev = {}; Object.entries(v.ev||{}).forEach(([i,s])=>{ const e = fbJ(s); if(e) ev[i] = e; }); days[k] = {date:k, m:v.m||0, ev}; });

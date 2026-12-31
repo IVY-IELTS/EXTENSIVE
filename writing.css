@@ -108,3 +108,8 @@ dialog label{display:block;font-weight:600;margin:12px 0}dialog input,dialog tex
 .home-fab{position:fixed;left:16px;bottom:18px;z-index:60;display:flex;align-items:center;gap:7px;background:#fff;color:#A8001C;border:1.5px solid #A8001C;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;box-shadow:0 6px 18px #0003}.home-fab:hover{background:#FDF0F0}
 @media(max-width:760px){.home-fab{left:10px;bottom:12px;padding:10px 12px}.home-fab b{display:none}}
 @media print{.home-fab{display:none}}
+
+/* ===== khoá trang khi chưa đăng nhập ===== */
+.gate{display:none}
+body.locked .gate{display:grid;place-items:center;min-height:62vh;padding:24px 16px}.gate>div{background:#fff;border-radius:18px;box-shadow:0 10px 34px #1b25401f;padding:34px 30px;max-width:460px;text-align:center;color:#29334d}.gate-i{font-size:46px;line-height:1}.gate h1{font-size:25px;margin:12px 0 10px}.gate p{font-size:16.5px;line-height:1.6;margin:0 0 20px}.gate .gate-s{font-size:14.5px;color:#5d6577;margin:20px 0 0}.gate-b,.gate .pg-btn{display:inline-block;background:#A8001C;color:#fff;border:0;border-radius:999px;padding:13px 30px;font-size:16.5px;font-weight:700;text-decoration:none;cursor:pointer}
+body.locked #app,body.locked .strip,body.locked .home-fab,body.locked dialog,body.locked .wcl{display:none!important}

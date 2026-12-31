@@ -10,8 +10,9 @@ Web học khoá Extensive (đầu vào 5.5, đầu ra 6.5+). Web tĩnh, không c
 
 - Bật bằng cách dán cấu hình Firebase vào `js/firebase-config.js`. Để `null` thì web chạy không cần tài khoản, tiến độ chỉ lưu trên máy.
 - Lớp, tài khoản và điểm lưu ở Firebase chung với web IVY Vocab. Quyền xem do Rules của Firebase đó quyết định; web này không cần sửa Rules. Cách lưu ghi ở phần giữa `js/fb.js`. Lớp Extensive có mã bắt đầu bằng `EXT-`.
+- Cả web bị khoá cho đến khi đăng nhập (`<body class="locked">`): học sinh dùng tài khoản cô cấp ở `teacher.html`, giáo viên dùng email giáo viên của web Vocab. Đây là khoá ở giao diện; repo và các tệp dữ liệu vẫn công khai với người biết địa chỉ tệp.
 - Giáo viên đăng nhập bằng tài khoản giáo viên của web Vocab. Thêm hoặc khoá giáo viên: làm ở mục Quản trị của trang giáo viên Vocab.
-- `js/teacher-demo.js`: lớp mẫu với dữ liệu bịa, mở từ màn hình đăng nhập giáo viên.
+- `js/teacher-demo.js`: lớp mẫu với dữ liệu bịa, mở bằng địa chỉ `teacher.html#mau`.
 - `js/cloud.js` đăng nhập học sinh, đồng bộ tiến độ, ghi nhật ký học; `js/cloud-writing.js` cho trang Writing; `js/teacher.js` và `js/teacher-report.js` cho trang giáo viên.
 
 ## Sửa nội dung
@@ -23,6 +24,8 @@ Web học khoá Extensive (đầu vào 5.5, đầu ra 6.5+). Web tĩnh, không c
 | Bối cảnh, đoạn đọc, đoạn nghe và câu hỏi trong game | `js/games-data.js` |
 | Đề Actual Test: danh sách, tên, tháng | `js/actual-data.js` |
 | Đề Actual Test: câu hỏi, bài đọc, đáp án (`key`) | `actual/data/<id>-listening.json`, `actual/data/<id>-reading.json`; hình ở `actual/img/`, audio ở `actual/audio/` |
+| Actual Test: lời giải (`ex`), chỗ có đáp án trong bài (`ev`), lời thoại kèm giây (`tr`) | `actual/ex/<id>-listening.json`, `actual/ex/<id>-reading.json`; trang hiển thị `js/actual-review.js` |
+| Ẩn hoặc hiện một đề Actual Test | thêm hoặc bỏ `"hide": 1` ở `js/actual-data.js` (đề hiện ra phải có tệp trong `actual/ex/`) |
 | Lời giải thích sau mỗi câu của Ai nói dối và các game Xưởng | `js/play-why.js` |
 | Bảng quy đổi band | đầu file `js/actual.js` (`AT_LV`) |
 - `js/post-exam.js`: các bài Post nhóm Further practice thuộc dạng đề IELTS, mở bằng giao diện của Actual Test (dữ liệu vẫn ở `data/<unit>-post.json`)

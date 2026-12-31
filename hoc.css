@@ -1386,3 +1386,8 @@ a.never{background:var(--ivy-red) !important;border:none !important;color:#fff !
 .sh-stage .sh-q{background:rgba(20,6,32,.72);color:#fff;border:0;border-top:2px solid #FFD86B;border-bottom:2px solid #FFD86B;border-radius:14px;padding:14px 18px;margin:4px auto 16px;text-shadow:0 1px 2px #000}
 .sh-stage .sh-q *{color:inherit}.sh-stage .sh-gap{color:#FFE9B0}
 .cl-try{background:none;border:0;padding:8px 4px;font:inherit;font-weight:700;color:#1F5FA8;text-decoration:underline;cursor:pointer}
+
+/* ===== khoá trang khi chưa đăng nhập ===== */
+.gate{display:none}
+body.locked .gate{display:grid;place-items:center;min-height:62vh;padding:24px 16px}.gate>div{background:#fff;border-radius:18px;box-shadow:0 10px 34px #1b25401f;padding:34px 30px;max-width:460px;text-align:center;color:#29334d}.gate-i{font-size:46px;line-height:1}.gate h1{font-size:25px;margin:12px 0 10px}.gate p{font-size:16.5px;line-height:1.6;margin:0 0 20px}.gate .gate-s{font-size:14.5px;color:#5d6577;margin:20px 0 0}.gate-b,.gate .pg-btn{display:inline-block;background:#A8001C;color:#fff;border:0;border-radius:999px;padding:13px 30px;font-size:16.5px;font-weight:700;text-decoration:none;cursor:pointer}
+body.locked #topicScreen,body.locked #topicWorkspace,body.locked .stats-strip,body.locked .home-fab,body.locked #reviewOverlay,body.locked #reportOverlay{display:none!important}

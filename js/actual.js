@@ -8,7 +8,8 @@ const AT_LV = {
 };
 const AT_AZ = 'ABCDEFGHIJKLMNO';
 const AT_NAME = {listening:'Listening', reading:'Reading'}, AT_SKS = ['listening','reading'];
-const atOf = sk=> EX_ACTUAL.filter(t=>t[sk]), atTitle = (t,sk)=> AT_NAME[sk]+' '+t.title;
+/* đề có hide là đề đang tạm ẩn vì chưa đủ lời giải; vẫn nằm trong danh sách để báo cáo cũ còn tên */
+const atOf = sk=> EX_ACTUAL.filter(t=>t[sk] && !t.hide), atTitle = (t,sk)=> AT_NAME[sk]+' '+t.title;
 let atTab = 'listening';
 /* tải câu hỏi của một đề khi cần; mỗi đề chỉ tải một lần */
 let atWait = '';
@@ -49,7 +50,7 @@ NAV_SKILLS.pre.push({id:'actual', label:'Actual Test', icon:'🎯'});
     if(navSel.skill!=='actual') return;
     document.getElementById('topicIntroEyebrow').textContent = 'Chọn đề';
     document.getElementById('topicIntroTitle').textContent = 'Actual Test · Listening và Reading';
-    document.getElementById('topicIntroDesc').textContent = 'Làm đề như thi máy: có đồng hồ, phần Listening chỉ nghe một lần. Nộp bài xong em thấy số câu đúng, band ước tính và đáp án.';
+    document.getElementById('topicIntroDesc').textContent = 'Làm đề như thi máy: có đồng hồ, phần Listening chỉ nghe một lần. Nộp bài xong em thấy số câu đúng, band ước tính và xem được lời giải từng câu.';
   };
   const _grid = renderTopicGrid;
   renderTopicGrid = function(){
@@ -405,7 +406,7 @@ function atGrade(S, a){
 function atSubmit(){
   if(!AT || AT.fin) return; if(AT.px) return AT.px.submit(); AT.fin = true;
   const {id, sk, S, a} = AT, r = atGrade(S, a), c = Object.values(r).filter(x=>x===1).length;
-  const res = {c, b:atBand(sk,c), a:Object.assign({}, a), t:Math.round(S.min*60-AT.left), at:Date.now()};
+  const res = {c, b:atBand(sk,c), a:Object.assign({}, a), nt:AT.hl.filter(h=> h.t==='n' && (h.x||'').trim()).slice(0,20).map(h=>({p:h.p, q:h.q.slice(0,80), x:h.x.trim().slice(0,400)})), t:Math.round(S.min*60-AT.left), at:Date.now()};
   state.actual = state.actual || {};
   const o = state.actual[atKey(id,sk)] || {n:0, first:res, best:res};
   o.n++; o.last = res; if(c>o.best.c) o.best = res;
@@ -420,7 +421,6 @@ async function atResult(id, sk, res){
   const t = EX_ACTUAL.find(x=>x.id===id), S = t[sk], r = atGrade(S, res.a), V = Object.values(r);
   const ok = V.filter(x=>x===1).length, no = V.filter(x=>x===0).length, sk0 = 40-ok-no;
   const ty = {}; S.parts.forEach(p=> p.groups.forEach(g=>{ const o = ty[g.t] = ty[g.t]||[0,0,0,0]; for(let n=g.r[0];n<=g.r[1];n++){ o[0]++; o[r[n]===1?1:r[n]===0?2:3]++; } }));
-  const show = (g,n,v)=>{ if(!v) return ''; if(g.k==='mcq') return g.val ? v : (()=>{ const o = g.items.find(q=>q.n===n).o[AT_AZ.indexOf(v)]; return `${v}. ${o}`; })(); if(g.k==='many') return `${v}. ${g.o[AT_AZ.indexOf(v)]}`; if(g.k==='drag') return (g.opts.find(o=>o[0]===v)||['',v])[1]; return v; };
   const ring = 2*Math.PI*52, seg = (n,off,c)=> n?`<circle cx="60" cy="60" r="52" stroke="${c}" stroke-dasharray="${ring*n/40} ${ring}" stroke-dashoffset="${-ring*off/40}"/>`:'';
   const el = atShell(); el.classList.remove('nt','nohl');
   el.innerHTML = `<div class="at-res"><div class="at-res-in">
@@ -430,15 +430,10 @@ async function atResult(id, sk, res){
       <div class="at-kq"><div class="at-kqh"><h2>Kết quả làm bài</h2><p>Thời gian làm bài<b>${atTime(res.t)}</b></p></div>
         <div class="at-ring"><div class="at-rw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#e4e6ec"/>${seg(ok,0,'#1fa34a')}${seg(no,ok,'#e8453c')}</svg><p><b>${ok}/40</b>câu đúng</p></div>
         <ul><li><i style="background:#1fa34a"></i>Đúng: <b>${ok} câu</b></li><li><i style="background:#e8453c"></i>Sai: <b>${no} câu</b></li><li><i style="background:#d5d8e0"></i>Bỏ qua: <b>${sk0} câu</b></li></ul></div>
-        <div class="at-acts"><button class="pg-btn go" id="atSee">Xem đáp án</button><button class="pg-btn" id="atAgain">Làm lại đề</button></div></div></div>
+        <div class="at-acts"><button class="pg-btn go" id="atSee">Xem giải thích</button><button class="pg-btn" id="atAgain">Làm lại đề</button></div></div></div>
     <div class="at-box"><h2>Bảng dữ liệu chi tiết</h2><div class="at-tw"><table class="at-dt"><thead><tr><th>Loại câu hỏi</th><th>Số câu hỏi</th><th class="g">Đúng</th><th>Sai</th><th>Bỏ qua</th></tr></thead><tbody>${Object.entries(ty).map(([k,o])=>`<tr><th>${k}</th><td>${o[0]}</td><td><i class="g">${o[1]}</i></td><td><i class="r">${o[2]}</i></td><td><i>${o[3]}</i></td></tr>`).join('')}</tbody></table></div></div>
-    <div class="at-box" id="atKeys"><h2>Đáp án</h2>${S.parts.map((p,i)=>`<h3>Part ${i+1}${p.title?' · '+escHtml(p.title):''}</h3><ol class="at-key">${p.groups.map(g=>{
-      if(g.k==='many'){ const ks = g.n.map(n=>S.key[n][0]), mine = g.n.map(n=>res.a[n]).filter(Boolean).sort();
-        const q = g.n.map(n=>r[n]), right = q.filter(x=>x===1).length;
-        return `<li class="${right===g.n.length?'ok':mine.length?'no':'sk'}"><b>${g.n[0]}–${g.n[g.n.length-1]}</b><div><span>${mine.length?mine.map(v=>`<em class="${ks.includes(v)?'ok':'no'}">${escHtml(show(g,0,v))}</em>`).join('<br>'):'Bỏ qua'}</span><span class="k">Đáp án (thứ tự nào cũng được): ${ks.map(v=>escHtml(show(g,0,v))).join('; ')}</span></div><i>${right}/${g.n.length}</i></li>`; }
-      const out = []; for(let n=g.r[0];n<=g.r[1];n++) out.push(`<li class="${r[n]===1?'ok':r[n]===0?'no':'sk'}"><b>${n}</b><div><span>${r[n]===-1?'Bỏ qua':escHtml(show(g,n,res.a[n]))}</span>${r[n]===1?'':`<span class="k">Đáp án: ${S.key[n].map(v=>escHtml(show(g,n,v))).join(' hoặc ')}</span>`}</div><i>${r[n]===1?'✓':r[n]===0?'✗':'–'}</i></li>`); return out.join(''); }).join('')}</ol>`).join('')}</div>
   </div></div>`;
   el.scrollTop = 0;
-  atEl('#atHome').onclick = atClose; atEl('#atSee').onclick = ()=> atEl('#atKeys').scrollIntoView({behavior:'smooth'});
+  atEl('#atHome').onclick = atClose; { const x = atEl('#atSee'); if(t.hide) x.remove(); else x.onclick = ()=> atReview(id, sk, res); }
   atEl('#atAgain').onclick = ()=>{ AT = null; storage.set(atDraftKey(id,sk), null); atOpen(id, sk); };
 }

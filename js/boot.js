@@ -22,7 +22,9 @@ function requireLogin(go){ if(currentStudent) return go(); afterLogin = go; show
   if(NAV_SKILLS.pre.some(s=>s.id===h)) navSel = {level:'pre', skill:h};
   renderTopicGrid(); updateHeaderStats(); renderBadgeShelf();
   const s = (storage.get('students')||[]).find(x=>x.id===storage.get('last'));
-  if(s && (FB.on || !s.cloud)) loginAs(s.cloud ? {id:s.id, name:s.name, cls:s.cls, cid:s.cid, cloud:true} : {id:s.id, name:s.name, cls:s.cls});
+  /* chỉ tài khoản cô cấp (hoặc giáo viên) mới mở khoá trang; Firebase kiểm tra lại ngay sau đó */
+  if(s && s.cloud) loginAs({id:s.id, name:s.name, cls:s.cls, cid:s.cid, cloud:true}); else if(s && s.staff) loginAs({id:s.id, name:s.name, cls:s.cls, staff:true});
+  document.getElementById('gateGo').onclick = ()=> showLogin();
 })();
 
 /* ---------- Nút Trang chủ: có ở mọi màn hình ---------- */
