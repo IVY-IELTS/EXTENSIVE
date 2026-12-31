@@ -10,9 +10,9 @@ FB.ready = !FB.on ? Promise.resolve(false) : (async()=>{
 const fbDay = (d)=>{ d = d ? new Date(d) : new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 function fbErr(e){
   const c = String((e&&e.code)||'');
-  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'Email hoặc mật khẩu chưa đúng.';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'Tên đăng nhập hoặc mật khẩu chưa đúng.';
   if(/invalid-email/.test(c)) return 'Email chưa đúng dạng.';
-  if(/email-already/.test(c)) return 'Email này đã có tài khoản.';
+  if(/email-already/.test(c)) return 'Email hoặc mã HV này đã có tài khoản.';
   if(/too-many/.test(c)) return 'Nhập sai nhiều lần quá. Chờ vài phút rồi thử lại nhé.';
   if(/network|unavailable/.test(c)) return 'Mạng đang yếu, chưa kết nối được. Thử lại nhé.';
   if(/permission-denied/.test(c)) return 'Tài khoản này không có quyền làm việc đó.';

@@ -125,8 +125,8 @@ if(FB.on){
       <button class="rv-close" id="loginClose" title="Đóng">✕</button><h2>${escHtml(me.name)}</h2><p class="rv-lead">Lớp: <b>${escHtml(me.cls)}</b>. Tiến độ của em tự lưu vào tài khoản, đổi máy vẫn học tiếp được.</p>
       <div class="login-err" id="loginErr"></div><div class="pg-actions"><button class="pg-btn alt" id="loginOut">Đăng xuất</button></div>` : `
       <button class="rv-close" id="loginClose" title="Đóng">✕</button><h2>Chào em! 👋</h2>
-      <p class="rv-lead">Em đăng nhập bằng email và mật khẩu cô gửi. Tiến độ tự lưu vào tài khoản, đổi máy vẫn học tiếp được.</p>
-      <form id="loginF"><label class="login-field"><span>Email</span><input id="loginName" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80"></label>
+      <p class="rv-lead">Em đăng nhập bằng email hoặc mã học viên, và mật khẩu cô gửi. Tiến độ tự lưu vào tài khoản, đổi máy vẫn học tiếp được.</p>
+      <form id="loginF"><label class="login-field"><span>Email hoặc mã học viên</span><input id="loginName" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80"></label>
       <label class="login-field"><span>Mật khẩu</span><input id="loginPass" type="password" autocomplete="current-password" autocapitalize="off" maxlength="60"></label>
       <label class="cl-see"><input type="checkbox" id="loginSee"> Hiện mật khẩu</label>
       <div class="login-err" id="loginErr" role="alert"></div>
@@ -138,7 +138,7 @@ if(FB.on){
     $('loginTry').onclick = ()=>{ if(!currentStudent || currentStudent.cloud) loginAs({id:'hoc-thu', name:'Học thử', cls:'lưu trên máy này'}); ov.classList.remove('show'); };
     $('loginSee').onchange = e=> $('loginPass').type = e.target.checked ? 'text' : 'password';
     $('loginF').onsubmit = async ev=>{ ev.preventDefault(); const g = $('loginGo'), er = t=> $('loginErr') && ($('loginErr').textContent = t); er('');
-      const m = $('loginName').value.trim().toLowerCase(), p = $('loginPass').value.trim(); if(!m || !p) return er('Em nhập đủ email và mật khẩu nhé.');
+      const m = $('loginName').value.trim().toLowerCase(), p = $('loginPass').value.trim(); if(!m || !p) return er('Em nhập đủ email (hoặc mã học viên) và mật khẩu nhé.');
       g.disabled = true; g.textContent = 'Đang vào…'; CLOUD.typing = 1;
       try{ if(!await FB.ready) throw {code:'unavailable'}; CLOUD.db = FB.db; const c = await FB.auth.signInWithEmailAndPassword(fbStuMail(m), p); await clEnter(c.user.uid); }
       catch(e){ if(e.kind){ FB.auth.signOut(); er(e.kind==='off' ? 'Tài khoản này đang bị khoá. Em nhắn cô nhé.' : 'Đây không phải tài khoản học sinh. Thầy cô vào trang giáo viên nhé.'); } else er(fbErr(e)); g.disabled = false; g.textContent = 'Đăng nhập →'; }
