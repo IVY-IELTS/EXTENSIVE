@@ -22,6 +22,7 @@ Web học khoá Extensive (đầu vào 5.5, đầu ra 6.5+). Web tĩnh, không c
 | Bài Pre, Post của Listening, Reading | `data/L1-pre.json` … `data/R10-post.json` |
 | Bối cảnh, đoạn đọc, đoạn nghe và câu hỏi trong game | `js/games-data.js` |
 | Đề Actual Test, đáp án (`key`) | `js/actual-data.js`, audio và hình ở `actual/` |
+| Lời giải thích sau mỗi câu của Ai nói dối và các game Xưởng | `js/play-why.js` |
 | Bảng quy đổi band | đầu file `js/actual.js` (`AT_LV`) |
 - `js/post-exam.js`: các bài Post nhóm Further practice thuộc dạng đề IELTS, mở bằng giao diện của Actual Test (dữ liệu vẫn ở `data/<unit>-post.json`)
 | Từ vựng Writing | `js/writing-units.js` |

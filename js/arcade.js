@@ -6,7 +6,7 @@
 /* đồng hồ của một câu: thanh chạy + số giây; hết giờ gọi out() */
 function arClock(sec, out){
   const u = document.getElementById('acBar'), n = document.getElementById('acSec'); let left = sec, last = Date.now(); clearInterval(AR.clk); if(!u) return;
-  const g = AR.g; AR.clk = setInterval(()=>{ if(!u.isConnected || AR.g!==g || g.dead) return clearInterval(AR.clk); const now = Date.now(); if(!document.hidden) left -= (now-last)/1000; last = now; u.style.width = Math.max(0,left/sec*100)+'%'; n.textContent = Math.max(0,Math.ceil(left)); u.parentElement.classList.toggle('low', left<=5); if(left<=0){ clearInterval(AR.clk); out(); } }, 100);
+  const g = AR.g; AR.clk = setInterval(()=>{ if(!u.isConnected || AR.g!==g || g.dead) return clearInterval(AR.clk); const now = Date.now(); if(!document.hidden) left -= (now-last)/1000; last = now; u.style.width = Math.max(0,left/sec*100)+'%'; n.textContent = Math.max(0,Math.ceil(left)); sfxTick(left); u.parentElement.classList.toggle('low', left<=5); if(left<=0){ clearInterval(AR.clk); out(); } }, 100);
 }
 const arClockStop = ()=> clearInterval(AR.clk);
 const AC_CLOCK = '<div class="ac-clock"><i><u id="acBar"></u></i><b id="acSec"></b></div>';

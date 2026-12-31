@@ -375,7 +375,7 @@ function sxTrueFalse(){
     document.getElementById('sxStop').onclick = ()=>{ clearInterval(timer); qs.length = i; next(); };
     document.getElementById('sxT').onclick = ()=> answer(true);
     document.getElementById('sxF').onclick = ()=> answer(false);
-    timer = setInterval(()=>{ left -= 0.1; const bar = document.getElementById('sxBar'); if(!bar){ clearInterval(timer); return; } bar.style.width = Math.max(0,left/T*100)+'%'; if(left<=0) answer(null); }, 100);
+    timer = setInterval(()=>{ left -= 0.1; const bar = document.getElementById('sxBar'); if(!bar){ clearInterval(timer); return; } bar.style.width = Math.max(0,left/T*100)+'%'; sfxTick(left); if(left<=0) answer(null); }, 100);
     function answer(v){
       clearInterval(timer);
       const ok = v===q.truth; sc.push(ok); sxLive('struefalse', sc, qs.length);

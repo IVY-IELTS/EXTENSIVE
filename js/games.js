@@ -230,7 +230,7 @@ function sgStep(){
   vgFit(); sgRadioBind(b); SG_UI[b.k].bind(b, r=> sgJudge(b, r)); q.scrollTop = 0;
   if(b.say){ b.wait = true; setTimeout(()=>{ if(SGX===X && X.beats[X.i]===b && b.play && !b.r && !b.pl) b.play(); }, 420); }
   let left = b.t; const u = sgEl('vgTm'), sec = sgEl('vgSec');
-  X.tm = setInterval(()=>{ if(document.hidden || b.wait || !u.isConnected) return; left -= .1; u.style.width = Math.max(0,left/b.t*100)+'%'; const n = Math.max(0,Math.ceil(left)); sec.textContent = '⏱ '+n; sec.classList.toggle('low', n<=5); if(left<=0){ clearInterval(X.tm); if(!b.r) sgJudge(b, {sc:0, tot:1, mine:'(hết giờ)', right:SG_UI[b.k].key?SG_UI[b.k].key(b):'', v:null, out:1}); } }, 100);
+  X.tm = setInterval(()=>{ if(document.hidden || b.wait || !u.isConnected) return; left -= .1; u.style.width = Math.max(0,left/b.t*100)+'%'; const n = Math.max(0,Math.ceil(left)); sec.textContent = '⏱ '+n; sfxTick(left); sec.classList.toggle('low', n<=5); if(left<=0){ clearInterval(X.tm); if(!b.r) sgJudge(b, {sc:0, tot:1, mine:'(hết giờ)', right:SG_UI[b.k].key?SG_UI[b.k].key(b):'', v:null, out:1}); } }, 100);
 }
 /* chấm một nhịp: r = {sc, tot, mine, right, v} */
 function sgJudge(b, r){

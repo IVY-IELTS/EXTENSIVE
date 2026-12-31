@@ -2768,6 +2768,13 @@ function sfxBoom(){ const c = sndCtx(); if(!c || !SND.on) return; const t = c.cu
 function sfxLaser(){ const c = sndCtx(); if(!c || !SND.on) return; osc('square', 1400, c.currentTime, 0.18, 0.06, null, 180); }
 function sfxWhoosh(){ const c = sndCtx(); if(!c || !SND.on) return; noise(c.currentTime, 0.3, 0.15, 'bandpass', 700, 0.5); }
 function sfxBuzz(){ const c = sndCtx(); if(!c || !SND.on) return; osc('sawtooth', 110, c.currentTime, 0.5, 0.12); osc('square', 116, c.currentTime, 0.5, 0.06); }
+/* tích tắc của đồng hồ đếm ngược: mỗi giây một tiếng, 5 giây cuối to và dồn hơn; im khi đang phát bài nghe */
+let tickAt = null;
+function sfxTick(left){
+  if(left<=0 || document.hidden) return; const k = left<=5 ? Math.ceil(left*2)/2 : Math.ceil(left); if(k===tickAt) return; tickAt = k;
+  if(!SND.on || (typeof TTS!=='undefined' && TTS.on)) return; const c = sndCtx(); if(!c) return;
+  const t = c.currentTime, hi = left<=5 ? (k*2)%2===0 : k%2===0, v = left<=5 ? .34 : left<=10 ? .22 : .13; noise(t, .035, v, 'bandpass', hi?2600:1700, 5); osc('sine', hi?1500:1050, t, .04, v*.3);
+}
 function sfxDing(){ const c = sndCtx(); if(!c || !SND.on) return; const t = c.currentTime; osc('sine', 1318, t, 0.5, 0.15); osc('sine', 1760, t+0.08, 0.6, 0.12); }
 function sfxCelebrate(stars){
   if(stars>=3){ sfxFanfare(); setTimeout(()=>{ sfxApplause(3.2, 1.3); sfxCheer(); }, 500); }

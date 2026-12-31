@@ -41,7 +41,11 @@ function pips(){const n=G.q.length;el('#pgP').innerHTML=G.q.map((q,i)=>`<i class
 function turn(){clearInterval(G.tm);G.T.forEach(clearTimeout);G.T=[];if(G.n>=G.q.length)return end();pips();const q=G.q[G.n],y=q.y,m=y[0]==='lk'?'':q.m||(!G.boss&&G.p.img)||'';q.lock=0;
 el('#pgB').innerHTML=`<div class="pg-play k-${y[0]}${m?' has-m':''}"><div class="pg-sc" id="pgC"></div>${m?`<div class="pg-mm" id="pgI">${MINI.html(m)}</div>`:''}<div class="pg-pn"><div class="pg-bar"><span class="pg-ck" id="pgT"></span><button type="button" class="pg-hint" id="pgH">💡 Gợi ý</button></div>${G.boss?`<div class="pg-boss">${sp('m-boss-a')}<span>${Array.from({length:8},(_,i)=>i<G.hp?'❤️':'🖤').join('')}</span></div>`:''}<div id="pgQ"></div><div class="pg-fb" id="pgF" role="status"></div></div></div>`;
 if(m)el('#pgI').onclick=e=>{if(e.target.tagName==='IMG'&&e.target.classList.contains('pg-img'))e.target.classList.toggle('zoom')};R[y[0]](y,q);el('#pgB').scrollTop=0}
-function clock(s){const t0=Date.now(),t=el('#pgT');clearInterval(G.tm);const f=()=>{const l=Math.max(0,s-(Date.now()-t0)/1000);t.innerHTML=`<i style="width:${l/s*100}%" class="${l<5?'lo':''}"></i><b>${Math.ceil(l)}</b>`;if(l<=0){clearInterval(G.tm);G.late&&G.late()}};f();G.tm=setInterval(f,250)}
+/* tích tắc của đồng hồ đếm ngược */
+let tkC=null,tkN=null;
+function tick(l){const k=l<=5?Math.ceil(l*2)/2:Math.ceil(l);if(l<=0||k===tkN||document.hidden)return;tkN=k;if(S().mute||speechSynthesis.speaking)return;try{tkC=tkC||new (window.AudioContext||window.webkitAudioContext)();if(tkC.state==='suspended')tkC.resume();
+const o=tkC.createOscillator(),g=tkC.createGain(),t=tkC.currentTime;o.type='triangle';o.frequency.value=(l<=5?(k*2)%2:k%2)?1050:1500;g.gain.setValueAtTime(l<=5?.16:l<=10?.1:.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g);g.connect(tkC.destination);o.start(t);o.stop(t+.06)}catch(e){}}
+function clock(s){const t0=Date.now(),t=el('#pgT');clearInterval(G.tm);const f=()=>{const l=Math.max(0,s-(Date.now()-t0)/1000);t.innerHTML=`<i style="width:${l/s*100}%" class="${l<5?'lo':''}"></i><b>${Math.ceil(l)}</b>`;tick(l);if(l<=0){clearInterval(G.tm);G.late&&G.late()}};f();G.tm=setInterval(f,250)}
 const secs=(t,b)=>Math.round((b||14)+String(t).split(/\s+/).length*.9);
 const hint=f=>{const b=el('#pgH');b.onclick=()=>{b.disabled=true;f()}};
 /* kết quả một câu. good: làm đúng ngay · html: đáp án, giải thích */

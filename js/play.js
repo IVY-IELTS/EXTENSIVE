@@ -11,7 +11,7 @@ const PX = {
   lab:{t:'Xưởng chế tạo', ic:'⚙️', d:'Xếp các bước lên băng chuyền rồi bật máy. Đúng thứ tự thì ra thành phẩm, sai thì ra đồ hỏng, có khi nổ tung cả xưởng. Cẩn thận: bước nói trước chưa chắc đã làm trước!'},
   catch:{t:'Trạm thu ý', ic:'📡', d:'Người nói đi tới đâu, em bắt bong bóng mang ý đó. Có bong bóng nói sai, có bong bóng chưa tới lượt. Cuối cùng chọn quả to nhất: cả bài nói về điều gì?'},
   domino:{t:'Domino kể chuyện', ic:'🎲', d:'Xếp các quân domino để chuyện này kéo theo chuyện kia, rồi đẩy một cái. Sai một quân là cả hàng đứng khựng lại.'},
-  train:{t:'Bẻ ghi tàu', ic:'🚂', d:'Mỗi chuyến tàu chở một câu nói. Bẻ ghi cho tàu vào đúng ga trước khi tới chỗ rẽ.'},
+  train:{t:'Bẻ ghi tàu', ic:'🚂', d:'Mỗi chuyến tàu chở một câu nói. Chạm vào ga nào là tàu chạy thẳng tới ga đó, nên nghĩ kỹ rồi hãy chạm. Đừng để tàu tới chỗ rẽ mà chưa chọn!'},
   board:{t:'Bảng tin làng', ic:'📌', d:'Mỗi người tới bảng tin với một chuyện riêng. Tìm giúp họ đúng tờ cần đọc trước khi họ mất kiên nhẫn. Có người chẳng tờ nào hợp cả!'},
   liar:{t:'Ai nói dối?', ic:'🕵️', d:'Ba người cùng kể lại một mẩu tin, một người nói ngược lại sự thật. Bắt đúng người. Người nói chuyện không có trong bài thì chỉ là chưa đủ bằng chứng, đừng bắt oan!'},
   fix:{t:'Soát báo', ic:'🖍️', d:'Bản tóm tắt sắp lên máy in mà có 3 chỗ sai. Chạm vào chỗ sai rồi thay bằng từ đúng, trước khi cả làng cười tờ báo.'}
@@ -44,7 +44,7 @@ function pxHint(fn){ const b = pxE('pxHt'); if(!b) return; b.disabled = false; b
 /* đồng hồ: đứng lại khi đang phát lần đầu hoặc khi đang chấm */
 function pxClock(sec, out, tick){
   const u = pxE('acBar'), n = pxE('acSec'), g = AR.g; if(!u) return; clearInterval(AR.clk); g.left = sec; g.sec = sec; let last = Date.now();
-  const f = ()=>{ if(AR.g!==g || g.dead || !u.isConnected) return clearInterval(AR.clk); const now = Date.now(), dt = (now-last)/1000; last = now; if(!document.hidden && !g.hold && !g.lock) g.left -= dt; u.style.width = Math.max(0,g.left/sec*100)+'%'; n.textContent = Math.max(0,Math.ceil(g.left)); u.parentElement.classList.toggle('low', g.left<=5); if(tick) tick(1-g.left/sec); if(g.left<=0 && !g.lock){ clearInterval(AR.clk); out(); } };
+  const f = ()=>{ if(AR.g!==g || g.dead || !u.isConnected) return clearInterval(AR.clk); const now = Date.now(), dt = (now-last)/1000; last = now; if(!document.hidden && !g.hold && !g.lock) g.left -= dt; u.style.width = Math.max(0,g.left/sec*100)+'%'; n.textContent = Math.max(0,Math.ceil(g.left)); u.parentElement.classList.toggle('low', g.left<=5); if(!g.hold && !g.lock) sfxTick(g.left); if(tick) tick(1-g.left/sec); if(g.left<=0 && !g.lock){ clearInterval(AR.clk); out(); } };
   f(); if(AR.g===g) AR.clk = setInterval(f, 60);
 }
 /* phát thoại; lần đầu thì giữ đồng hồ. Máy không đọc được thì hiện chữ. */
@@ -58,6 +58,16 @@ function pxFin(g){
   if(AR.g!==g || g.dead) return; ttsStop(); clearInterval(AR.clk); const R = g.rev; g.ended = 1;
   arFinish('x:'+g.k, Math.round(g.ok), g.tot, [], {line:g.line ? g.line() : undefined, title:g.title});
   const p = document.querySelector('#arStage .ar-result .ar-row'); if(p && R.length) p.insertAdjacentHTML('beforebegin', `<details class="px-rev"><summary>Xem lại (${R.length})</summary>${R.map(x=>`<div>${x}</div>`).join('')}</details>`);
+}
+/* phần giải thích sau mỗi câu: không tự trôi, đọc xong bấm nút mới sang câu tiếp */
+function pxMark(t, L){
+  const R = []; L.forEach(([q,c,n])=>{ if(!q) return; const i = t.indexOf(q); if(i<0 || R.some(r=> i<r.b && i+q.length>r.a)) return; R.push({a:i, b:i+q.length, c, n}); });
+  let o = '', p = 0; R.sort((x,y)=>x.a-y.a).forEach(r=>{ o += pxH(t.slice(p,r.a))+`<mark class="${r.c}">${r.n?`<b>${r.n}</b>`:''}${pxH(t.slice(r.a,r.b))}</mark>`; p = r.b; }); return o+pxH(t.slice(p));
+}
+function pxWhy(html, tip, fn, wait){
+  const g = AR.g; arT(()=>{ const B = pxE('pxB'); if(AR.g!==g || g.dead || g.ended || !B) return; const last = g.n>=(g.rounds||g.tot), d = document.createElement('div'); d.className = 'px-why'; d.innerHTML = `${html}${tip?`<p class="wy-t"><b>💡 Lưu ý khi làm bài:</b> ${pxH(tip)}</p>`:''}<div class="ar-row"><button class="ar-btn big" id="wyN">${last?'Xem kết quả':'Câu tiếp theo'} ▸</button></div>`; B.appendChild(d); pxE('pxHt').disabled = true;
+    pxE('wyN').onclick = ()=>{ if(AR.g!==g || g.dead) return; ttsStop(); g.lock = 0; g.hold = 0; fn(); const s = pxE('pxN'); if(s && s.scrollIntoView) s.scrollIntoView({block:'center'}); };
+    d.querySelectorAll('[data-say]').forEach(b=> b.onclick = ()=> pxSay([g.L[+b.dataset.say]], false)); d.scrollIntoView({block:'start', behavior:'smooth'}); }, wait||0);
 }
 const pxPop = (el,c)=>{ if(!el) return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 const pxHero = p=> g3Hero(p||'idle');
@@ -116,7 +126,12 @@ pxRun.lab = D=>{
   const g = pxOpen('lab', D.r.length*2); let R, L, sel, cards, tries, T1; const key = k=> `${pxU()}-${g.n}-${k}`, url = k=> `g3/l/${key(k)}.webp`, scn = k=>{ const i = new Image(); i.src = url(k); }, pic = i=> `<img class="lb-i" src="${url(i<0?'d'+(-i):i+1)}" alt="" draggable="false">`;
   /* màn hình lớn của xưởng: chiếu cảnh đang làm */
   function scr(k, cap, c){ const S = pxE('lbO'); if(!S) return; S.className = 'lb-sc '+(c||''); S.innerHTML = k==null ? `<div class="lb-q"><b>?</b></div>` : `<img src="${url(k)}" alt="">`; const p = pxE('lbCap'); p.innerHTML = cap||''; p.hidden = !cap; }
-  g.line = ()=> `${g.good||0}/${D.r.length} món ra lò đạt chuẩn`; round();
+  g.line = ()=> `${g.good||0}/${D.r.length} món ra lò đạt chuẩn`; g.rounds = D.r.length; round();
+  /* từng bước nằm ở đâu trong bài nghe, bài đọc */
+  function why(n, wait){
+    const r = D.r[n], W = (((window.EX_WHY||{}).lab||{})['PRE-'+pxU()]||[])[n]; if(!W) return pxGo(round, 2600+wait); g.L = r.l ? r.l.map(x=>pxL(x,r.au)) : null;
+    pxWhy(`<h4>${L?'Mỗi bước nằm ở đâu trong bài nghe?':'Mỗi bước nằm ở đâu trong bài đọc?'}</h4>${r.x?`<p class="wy-x">${pxMark(r.x, W.s.map((s,j)=>[s[1],'T',j+1]))}</p>`:''}<ol class="wy-s">${r.s.map((s,j)=>`<li><b>${pxH(s[1])}</b>${g.L?`<p class="wy-q"><button class="ar-btn sm" data-say="${W.s[j][0]}" aria-label="Nghe câu này">🔊</button><span>“${pxMark(g.L[W.s[j][0]].t, [[W.s[j][1],'T']])}”</span></p>`:`<p class="wy-q"><span>“${pxH(W.s[j][1])}”</span></p>`}<p>${pxH(W.s[j][2])}</p></li>`).join('')}</ol>${(r.d||[]).map((d,j)=>`<p class="wy-d"><b>✕ ${pxH(d[1])}</b> ${pxH(W.d[j])}</p>`).join('')}`, W.n, round, wait);
+  }
   function round(){
     if(g.n>=D.r.length) return pxFin(g); R = D.r[g.n]; L = R.l ? R.l.map(x=>pxL(x,R.au)) : null; sel = []; tries = 0; g.lock = 0;
     cards = shuffle(R.s.map((s,i)=>({i, ic:s[0], t:s[1]})).concat((R.d||[]).map((s,i)=>({i:-1-i, ic:s[0], t:s[1]})))); T1 = L ? 60 : pxTime(pxW(R.x,cards.map(c=>c.t)),45,95); scn('f1'); R.s.forEach((x,i)=>{ scn(i+1); if(i) scn('f'+i); }); pxE('pxN').textContent = `Món ${g.n+1}/${D.r.length}`;
@@ -137,14 +152,14 @@ pxRun.lab = D=>{
     for(let j=0;j<ok;j++) arT(()=>{ if(!B[j]) return; B[j].classList.add('ok'); scr(j+1, `${j+1}. ${nm(sel[j])}`, 'in'); sfx('flip'); }, 250+j*ST);
     arT(()=>{
       C.classList.remove('on');
-      if(w<0){ g.good = (g.good||0)+1; pxAdd(g, tries===1?2:1); C.classList.add('win'); scr(R.s.length, `${R.p} ${pxH(R.g)}`, 'in'); sfx('good'); pxFx(C,'star'); fireConfetti(18); pxMsg(`<b>Thành phẩm đây rồi: ${pxH(R.g)}!</b>`,'ok'); g.n++; return pxGo(round, 2600); }
+      if(w<0){ g.good = (g.good||0)+1; pxAdd(g, tries===1?2:1); C.classList.add('win'); scr(R.s.length, `${R.p} ${pxH(R.g)}`, 'in'); sfx('good'); pxFx(C,'star'); fireConfetti(18); pxMsg(`<b>Thành phẩm đây rồi: ${pxH(R.g)}!</b>`,'ok'); g.n++; return why(g.n-1, 1900); }
       const no = w>=sel.length, d = !no && sel[w]<0 ? R.d[-1-sel[w]] : R.s[w], tx = no ? 'Hết giờ mà băng chuyền còn trống. Máy chạy không tải!' : d[2], em = no ? '🫥' : d[3], big = d[4] && !no;
       if(B[w]) B[w].classList.add('no'); C.classList.add(big?'boom':'bad'); if(no) scr(null,'Hết giờ!','bad'); else scr(sel[w]<0?'d'+(-sel[w]):'f'+Math.min(w+1,R.s.length-1), `✕ ${nm(sel[w])}`, 'in bad');
       if(big){ sfxBoom(); pxFx(C,'boom',18); arT(()=> pxFx(C,'boom',10),260); g3Shake(pxE('arPanel')); } else { sfx('bad'); pxFx(C,'smoke'); g3Shake(C); }
       if(tries<2 && !late){ pxMsg(`${em} ${tx} <b>Làm lại nào!</b>`,'no'); pxGo(()=>{ C.className = 'lb-mc'; sel = sel.slice(0,w); draw(); scr(); pxClock(Math.round(T1*.65), ()=> run(1)); }, 4600); return; }
       g.rev.push(`<b>${pxH(R.g)}</b><p>${R.s.map(s=>s[0]+' '+pxH(s[1])).join(' → ')}</p>`); pxMsg(`${em} ${tx} <b>Xem lại quy trình đúng nhé.</b>`,'no');
-      arT(()=>{ C.className = 'lb-mc'; sel = R.s.map((_,i)=>i); draw(); pxE('lbG').disabled = true; R.s.forEach((x,j)=> arT(()=>{ const b = pxE('lbA') && pxE('lbA').children[j]; if(!b) return; b.classList.add('ok'); scr(j+1, `${j+1}. ${pxH(x[1])}`, 'in'); }, j*1300)); }, 2600);
-      g.n++; const m = g.n; pxGo(round, 3800+R.s.length*1300);
+      arT(()=>{ C.className = 'lb-mc'; sel = R.s.map((_,i)=>i); draw(); pxE('lbG').disabled = true; R.s.forEach((x,j)=> arT(()=>{ const b = pxE('lbA') && pxE('lbA').children[j]; if(!b) return; b.classList.add('ok'); scr(j+1, `${j+1}. ${pxH(x[1])}`, 'in'); }, j*900)); }, 2600);
+      g.n++; why(g.n-1, 3300+R.s.length*900);
     }, 300+ok*ST);
   }
 };
@@ -257,9 +272,14 @@ pxRun.liar = D=>{
   const B = j=> pxE('pxB') && pxE('pxB').querySelector(`[data-j="${j}"]`);
   function grab(j){
     if(g.lock) return; const k = O.findIndex(o=>o[1]===0), R = D.r[g.n];
-    if(j===k){ g.lock = 1; if(!two) pxAdd(g,1); else g.rev.push(rv(R,k)); B(k).classList.add('jail'); arT(()=> pxFx(B(k),'smoke',3,.9),260); g3Mood(B(k),'sad'); sfx('good'); pxMsg(`🚓 <b>Bắt được rồi!</b> ${pxH(O[k][2])}`,'ok'); g.n++; return pxGo(next, 3200); }
+    if(j===k){ g.lock = 1; if(!two) pxAdd(g,1); else g.rev.push(rv(R,k)); B(k).classList.add('jail'); arT(()=> pxFx(B(k),'smoke',3,.9),260); g3Mood(B(k),'sad'); sfx('good'); pxMsg('🚓 <b>Bắt được rồi!</b>','ok'); g.n++; return why(R, 1300); }
     if(j>=0){ B(j).disabled = true; B(j).classList.add('free'); sfx('bad'); g3Mood(B(j),'angry'); pxPop(B(j),'px-shake'); const t = O[j][1]===1 ? '😭 Oan quá! Bài có nói đúng như vậy.' : '🤷 Chưa đủ bằng chứng: bài không hề nhắc tới chuyện này.'; if(!two){ two = 1; return pxMsg(t+' Còn một lần nữa.','no'); } pxMsg(t,'no'); }
-    g.lock = 1; sfx('bad'); B(k).classList.add('run'); g3Mood(B(k),'joy'); pxE('pxM').insertAdjacentHTML('beforeend',` Kẻ nói dối chạy mất rồi: <b>“${pxH(O[k][0])}”</b> ${pxH(O[k][2])}`); g.rev.push(rv(R,k)); g.n++; pxGo(next, 6000);
+    g.lock = 1; sfx('bad'); B(k).classList.add('run'); g3Mood(B(k),'joy'); pxE('pxM').insertAdjacentHTML('beforeend',` Kẻ nói dối chạy mất rồi: <b>“${pxH(O[k][0])}”</b>`); g.rev.push(rv(R,k)); g.n++; why(R, 1700);
+  }
+  /* từng lời khai: TRUE, FALSE hay NOT GIVEN, vì chỗ nào trong bài */
+  function why(R, wait){
+    const W = (((window.EX_WHY||{}).liar||{})['PRE-'+pxU()]||[])[D.r.indexOf(R)]; if(!W) return pxGo(next, 4200); const V = [['F','FALSE'],['T','TRUE'],['N','NOT GIVEN']], ix = [0,1,2].sort((a,b)=> R[1][a][1]-R[1][b][1]);
+    pxWhy(`<h4>Vì sao?</h4><p class="wy-x">${pxMark(R[0], ix.filter(i=>R[1][i][1]<2).map(i=>[W[i][0], V[R[1][i][1]][0]]))}</p><ul class="wy-l">${ix.map(i=>{ const v = V[R[1][i][1]]; return `<li class="${v[0]}"><em>${v[1]}</em><div><b>“${pxH(R[1][i][0])}”</b>${W[i][0]?`<p class="wy-q"><span>Bài viết: “${pxH(W[i][0])}”</span></p>`:''}<p>${pxH(W[i][1])}</p></div></li>`; }).join('')}</ul>`, W[3], next, wait);
   }
   const rv = (R,k)=> `${pxH(R[0])}<br>Nói dối: <b>“${pxH(O[k][0])}”</b> ${pxH(O[k][2])}`;
 };
@@ -269,19 +289,19 @@ pxRun.train = D=>{
   const Q = shuffle(D.r), g = pxOpen('train', Q.length), Y = [52,150,248]; let q, sw, L; g.line = ()=> `${g.ok}/${g.tot} chuyến vào đúng ga`;
   const at = (x,y)=>{ const t = pxE('trT'); t.style.left = x/7.6+'%'; t.style.top = y/3+'%'; };
   const tr = j=>`M330 150C420 150 420 ${Y[j]} 520 ${Y[j]}H760`;
-  pxE('pxB').innerHTML = `<p class="tr-q">${pxH(D.q)}</p><div class="tr-s" id="trS"></div><div class="tr"><img class="tr-m" src="g3/b/map-train.webp" alt=""><svg viewBox="0 0 760 300" preserveAspectRatio="none" aria-hidden="true"><path id="trP" d="" fill="none" stroke="#F2A71B" stroke-width="9"/><circle cx="330" cy="150" r="13" fill="#BB0000" stroke="#fff" stroke-width="4"/></svg><div class="tr-t" id="trT">${g3Img('wagon')}${g3Img('loco')}</div>${D.b.map((b,j)=>`<button class="tr-g" data-j="${j}" style="top:${Y[j]/3}%">${pxH(b)}</button>`).join('')}</div>`;
-  pxE('pxB').querySelectorAll('.tr-g').forEach(b=> b.onclick = ()=>{ if(g.lock) return; const j = +b.dataset.j; if(sw===j && !g.hold){ g.left = Math.min(g.left,.4); return; } sw = j; sfx('flip'); show(); }); next();
+  pxE('pxB').innerHTML = `<p class="tr-q">${pxH(D.q)}</p><div class="tr-s" id="trS"></div><div class="tr-w"><div class="tr"><img class="tr-m" src="g3/b/map-train.webp" alt=""><svg viewBox="0 0 760 300" preserveAspectRatio="none" aria-hidden="true"><path id="trP" d="" fill="none" stroke="#F2A71B" stroke-width="9"/><circle cx="330" cy="150" r="13" fill="#BB0000" stroke="#fff" stroke-width="4"/></svg><div class="tr-t" id="trT">${g3Img('wagon')}${g3Img('loco')}</div>${Y.map((y,j)=>`<span class="tr-b b${j}" style="top:${y/3}%" aria-hidden="true">${j+1}</span>`).join('')}</div><div class="tr-gs">${D.b.map((b,j)=>`<button class="tr-g b${j}" data-j="${j}" style="top:${Y[j]/3}%"><i aria-hidden="true">${j+1}</i><span>${pxH(b)}</span></button>`).join('')}</div></div>`;
+  pxE('pxB').querySelectorAll('.tr-g').forEach(b=> b.onclick = ()=>{ if(g.lock) return; sw = +b.dataset.j; g.hold = 0; sfx('flip'); show(); go(); }); next();
   function show(){ pxE('trP').setAttribute('d', sw==null?'':tr(sw)); pxE('pxB').querySelectorAll('.tr-g').forEach((b,j)=> b.classList.toggle('on', j===sw)); }
   function next(){
     if(g.n>=Q.length) return pxFin(g); q = Q[g.n]; sw = null; g.lock = 0; pxE('pxN').textContent = `Chuyến ${g.n+1}/${Q.length}`; L = D.a ? [pxL(q[0])] : null; show(); pxE('pxB').querySelectorAll('.tr-g').forEach(b=>{ b.disabled = false; b.classList.remove('right','wrong','dim'); }); pxE('trT').className = 'tr-t'; at(-30,150);
-    pxE('trS').innerHTML = L ? `<span class="px-wave" id="pxW"><i></i><i></i><i></i><i></i></span><button class="ar-btn sm" id="trR">🔊 Nghe lại</button>` : `“${pxH(q[0])}”`; if(L) pxE('trR').onclick = ()=> !g.lock && pxSay(L,false); if(!g.n) pxMsg('Chọn ga để bẻ ghi. Chạm lại lần nữa thì tàu tăng tốc.'); else pxMsg('');
+    pxE('trS').innerHTML = L ? `<span class="px-wave" id="pxW"><i></i><i></i><i></i><i></i></span><button class="ar-btn sm" id="trR">🔊 Nghe lại</button>` : `“${pxH(q[0])}”`; if(L) pxE('trR').onclick = ()=> !g.lock && pxSay(L,false); pxMsg('');
     pxHint(()=>{ const j = [0,1,2].filter(j=>j!==q[1])[g.n%2], b = pxE('pxB').querySelector(`.tr-g[data-j="${j}"]`); b.disabled = true; b.classList.add('dim'); if(sw===j){ sw = null; show(); } pxMsg('💡 Một ga đã đóng cửa.'); });
     const s = L ? 14 : pxTime(pxW(q[0]),13,18); pxClock(s, go, p=> at(-30+360*Math.max(0,p),150)); if(L) pxSay(L,true);
   }
   function go(){
-    if(g.lock) return; g.lock = 1; ttsStop(); const ok = sw===q[1], t = pxE('trT'); if(sw!=null){ t.classList.add('go'); arT(()=> at(425,(150+Y[sw])/2), 20); arT(()=> at(545,Y[sw]), 420); } else t.classList.add('off'); g.n++;
+    if(g.lock) return; g.lock = 1; ttsStop(); clearInterval(AR.clk); const ok = sw===q[1], t = pxE('trT'); if(sw!=null){ t.classList.add('go'); arT(()=> at(330,150), 20); arT(()=> at(425,(150+Y[sw])/2), 300); arT(()=> at(545,Y[sw]), 520); } else t.classList.add('off'); g.n++;
     arT(()=>{ const G = pxE('pxB').querySelectorAll('.tr-g'); G[q[1]].classList.add('right'); if(sw!=null && !ok) G[sw].classList.add('wrong'); const tx = q[0][1] && Array.isArray(q[0]) ? q[0][1] : ''; if(tx) pxE('trS').innerHTML = `“${pxH(tx)}”`;
-      if(ok){ pxAdd(g,1); sfx('good'); pxFx(t,'star'); pxMsg(`Vào đúng ga! ${pxH(q[2])}`,'ok'); pxGo(next, 1900); } else { sfx('bad'); t.classList.remove('off'); t.classList.add('bad'); pxFx(t,'boom',10); g3Shake(document.querySelector('.tr')); g3Play('no',.8,1); g.rev.push(`“${pxH(tx||q[0])}” → <b>${pxH(D.b[q[1]])}</b>. ${pxH(q[2])}`); pxMsg(`${sw==null?'Không ai bẻ ghi, tàu trật bánh!':'Nhầm ga! Hành khách la ầm lên.'} Ga đúng: <b>${pxH(D.b[q[1]])}</b>. ${pxH(q[2])}`,'no'); pxGo(next, 5200); } }, 950);
+      if(ok){ pxAdd(g,1); sfx('good'); pxFx(t,'star'); pxMsg(`Vào đúng ga! ${pxH(q[2])}`,'ok'); pxGo(next, 1900); } else { sfx('bad'); t.classList.remove('off'); t.classList.add('bad'); pxFx(t,'boom',10); g3Shake(document.querySelector('.tr')); g3Play('no',.8,1); g.rev.push(`“${pxH(tx||q[0])}” → <b>${pxH(D.b[q[1]])}</b>. ${pxH(q[2])}`); pxMsg(`${sw==null?'Hết giờ mà chưa chọn ga, tàu trật bánh!':'Nhầm ga! Hành khách la ầm lên.'} Ga đúng: <b>${pxH(D.b[q[1]])}</b>. ${pxH(q[2])}`,'no'); pxGo(next, 5200); } pxE('pxM').scrollIntoView({block:'nearest',behavior:'smooth'}); }, sw==null?950:820);
   }
 };
 
