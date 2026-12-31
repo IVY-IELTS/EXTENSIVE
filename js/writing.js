@@ -6,7 +6,7 @@ const SK=[{id:'listening',ic:'🎧',t:'Listening',h:'index.html#listening',n:11}
 const TABS=[['vocab','Từ vựng'],['game','Trò chơi'],['pre','Pre'],['while','While'],['post','Post']];
 const W1T=[['learn','Learn'],['game','Game'],['practice','Practice'],['review','Review'],['pre','Pre'],['while','While'],['post','Post'],['test','Vocabulary Test']],W1I=['learn','game','practice','review','test'],NW=[31,30,32,31,31];
 const w1=u=>u.skill==='w1',w1p=(u,k)=>{try{return((JSON.parse(localStorage.getItem('ivyx_w1')||'{}')[u.n])||[])[W1I.indexOf(k)]||0}catch(e){return 0}},w1h=(u,k)=>'index.html#W'+u.n+'-'+k;
-const WHEN={w1:{pre:'Từ vựng và cấu trúc câu dùng cho cả unit.',while:'Cách viết từng phần, kèm bài tập viết riêng phần đó.',post:'Viết bài hoàn chỉnh. Mỗi bài khoảng 20 phút, tối thiểu 150 từ.'},w2:{pre:'Làm ở nhà, trước buổi học.',while:'Viết bài ở nhà theo template.',post:'Làm sau khi viết bài, để củng cố.'}};
+const WHEN={w1:{pre:'Từ vựng và cấu trúc câu dùng cho cả unit.',while:'Cách viết từng phần, kèm bài tập viết riêng phần đó.',post:'Chọn cách luyện rồi viết bài hoàn chỉnh. Nộp bài xong thì bài mẫu mở ra.'},w2:{pre:'Làm ở nhà, trước buổi học.',while:'Viết bài ở nhà theo template.',post:'Viết bài hoàn chỉnh, rồi đọc bài mẫu và củng cố.'}};
 /* ---- lưu trên máy ---- */
 let IUID='';try{IUID=window.IVY_FB&&localStorage.getItem('ivyx_uid')||''}catch(e){}
 const KEY='ivy-extensive-v1'+(IUID?'_'+IUID:'');let S={a:{},w:{},done:{},xp:0,days:[],me:{}};

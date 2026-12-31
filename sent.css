@@ -62,3 +62,8 @@
 .home-hero .hh-main{background:linear-gradient(140deg,#1F2B3A,#22344A 60%,#2E4763);color:#F6F1E6;border-radius:22px;padding:34px 34px 28px;position:relative;overflow:hidden;}
 .home-hero .hh-main::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#C0562C55,transparent 70%);}
 .sec-pct:empty{display:none!important}
+/* Practice theo khoá Extensive */
+.xp-c{color:#8a5b00;font-size:.88em}.xp-f{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.xp-f input{flex:1;min-width:200px;font:inherit;font-size:18px;padding:11px 14px;border:2px solid #d5dbe5;border-radius:12px}.xp-f input.ok{border-color:#2C8443;background:#DDF7E2}.xp-f input.no{border-color:#D63A68;background:#FFE0EA}
+.xp-u{text-decoration-color:#C0562B;text-decoration-thickness:3px;text-underline-offset:4px}.xp-w{display:block;font-weight:700;margin-top:8px}.xp-w .st-input{margin:4px 0;font-weight:400}.st-warn:empty{display:none}
+.xp-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:8px 0 14px}.xp-b{border:2px dashed #cfd6e0;border-radius:16px;padding:12px;min-height:104px;background:#fff}.xp-b.go{border-color:#6A48CC;background:#F8F5FF;cursor:pointer}.xp-b b{display:block;margin-bottom:6px;line-height:1.35}
+button.sx-tile{font:inherit;font-size:16px;text-align:left;min-height:40px;line-height:1.35}.sx-tile.ok{background:#DDF7E2;border-color:#2C8443}.sx-tile.no{background:#FFE0EA;border-color:#D63A68}.xp-k{margin:4px 0}

@@ -11,7 +11,7 @@ const clStr = uid=> JSON.stringify(clClean(storage.get('p_'+uid)||{}));
 /* ---------- đọc trạng thái hiện tại thành danh sách mốc, so với lần trước để biết em vừa làm gì ---------- */
 function clIndex(){
   const M = {}, put = (k,sig,ev)=> M[k] = {sig:String(sig), ev}, U = t=> tkUnit(t);
-  const act = id=> (ACTIVITIES.find(a=>a.id===id)||{}).title || ({use:'Sắp xếp câu', dictation:'Dictation', sentence:'Đặt câu theo biểu đồ', sscramble:'Ghép câu biểu đồ', sgap:'Điền từ biểu đồ', struefalse:'Đúng hay sai?', smatch:'Nối nửa câu'})[id] || id;
+  const act = id=> (window.EX_PRAC_NAME && EX_PRAC_NAME(id)) || (ACTIVITIES.find(a=>a.id===id)||{}).title || ({use:'Sắp xếp câu', dictation:'Dictation', sentence:'Đặt câu theo biểu đồ', sscramble:'Ghép câu biểu đồ', sgap:'Điền từ biểu đồ', struefalse:'Đúng hay sai?', smatch:'Nối nửa câu'})[id] || id;
   TOPICS.forEach(t=>{ const tid = t.id, u = U(tid);
     Object.entries(state.practiceScores[tid]||{}).forEach(([a,x])=> put(`pr|${u}|${a}`, x.at||x.n||1, {u, s:'practice', i:act(a), c:x.correct, n:x.total}));
     const us = (state.useScores||{})[tid], ds = (state.dictScores||{})[tid];
