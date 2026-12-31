@@ -1,14 +1,30 @@
 /* ===================================================================
    ACTUAL TEST: làm đề Listening và Reading như thi máy
-   Đề nằm ở js/actual-data.js. Kết quả lưu ở state.actual['<đề>|<kỹ năng>'].
+   Danh sách đề nằm ở js/actual-data.js, câu hỏi và đáp án ở actual/data/. Kết quả lưu ở state.actual['<đề>|<kỹ năng>'].
    =================================================================== */
 const AT_LV = {
   listening:[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[3,2],[1,1],[0,0]],
   reading:[[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[3,2],[1,1],[0,0]]
 };
+const AT_AZ = 'ABCDEFGHIJKLMNO';
 const AT_NAME = {listening:'Listening', reading:'Reading'}, AT_SKS = ['listening','reading'];
 const atOf = sk=> EX_ACTUAL.filter(t=>t[sk]), atTitle = (t,sk)=> AT_NAME[sk]+' '+t.title;
 let atTab = 'listening';
+/* tải câu hỏi của một đề khi cần; mỗi đề chỉ tải một lần */
+let atWait = '';
+async function atLoad(id, sk){
+  const S = EX_ACTUAL.find(x=>x.id===id)[sk]; if(S.parts) return true;
+  const me = atWait = id+sk+Date.now(); atToast('Đang mở đề…');
+  try{ const r = await fetch(`actual/data/${id}-${sk}.json`); if(!r.ok) throw 0; Object.assign(S, await r.json()); }
+  catch(e){ if(atWait===me) atToast('Chưa mở được đề. Em kiểm tra mạng rồi bấm lại nhé.', 4000); return false; }
+  if(atWait!==me) return false;
+  atToast(''); return true;
+}
+function atToast(s, ms){
+  let e = document.getElementById('atToast'); if(!s){ if(e) e.remove(); return; }
+  if(!e){ e = document.createElement('div'); e.id = 'atToast'; e.className = 'at-toast'; e.setAttribute('role','status'); document.body.appendChild(e); }
+  e.textContent = s; clearTimeout(atToast.t); if(ms) atToast.t = setTimeout(()=> atToast(''), ms);
+}
 const atBand = (sk, n)=> AT_LV[sk].find(x=> n>=x[0])[1];
 const atNorm = s=> String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[-–—]/g,' ').replace(/[.,;:!?]+(?=\s|$)/g,'').replace(/\s+/g,' ').trim();
 function atOk(ans, keys){
@@ -44,13 +60,21 @@ NAV_SKILLS.pre.push({id:'actual', label:'Actual Test', icon:'🎯'});
     document.getElementById('reviewBanner').innerHTML = '';
     if(!AT_SKS.includes(storage.get('at_tab'))) storage.set('at_tab', 'listening');
     atTab = storage.get('at_tab');
-    grid.innerHTML = `<div class="at-tabs" role="tablist">${AT_SKS.map(sk=>`<button role="tab" aria-selected="${sk===atTab}" data-tab="${sk}">${sk==='listening'?'🎧':'📖'} ${AT_NAME[sk]} <small>${atOf(sk).length} đề</small></button>`).join('')}</div><div class="at-cards">${
-      atOf(atTab).map(t=>{
-        const sk = atTab, r = (state.actual||{})[atKey(t.id,sk)], d = currentStudent && storage.get(atDraftKey(t.id,sk));
+    const sk = atTab, all = atOf(sk), months = [...new Set(all.map(t=>t.m))].sort((a,b)=>b-a);
+    const st = t=> (state.actual||{})[atKey(t.id,sk)] ? 'done' : currentStudent && storage.get(atDraftKey(t.id,sk)) ? 'doing' : 'new';
+    let f = storage.get('at_f'); if(f!=='all' && f!=='mine' && !months.includes(+f)) f = months[0];
+    const show = all.filter(t=> f==='all' || (f==='mine' ? st(t)!=='new' : t.m===+f));
+    const chip = (v,l)=> `<button data-f="${v}" aria-pressed="${String(f)===String(v)}">${l}</button>`;
+    grid.innerHTML = `<div class="at-tabs" role="tablist">${AT_SKS.map(k=>`<button role="tab" aria-selected="${k===sk}" data-tab="${k}">${k==='listening'?'🎧':'📖'} ${AT_NAME[k]} <small>${atOf(k).length} đề</small></button>`).join('')}</div>
+      <div class="at-ms" role="group" aria-label="Lọc đề theo tháng">${months.map(m=> chip(m, `Tháng ${m} <small>${all.filter(t=>t.m===m).length}</small>`)).join('')}${chip('all','Tất cả')}${chip('mine','Đề em đã làm')}</div>
+      ${show.length?'':'<p class="at-none">Em chưa làm đề nào ở phần này.</p>'}<div class="at-cards">${
+      show.map(t=>{
+        const r = (state.actual||{})[atKey(t.id,sk)], d = currentStudent && storage.get(atDraftKey(t.id,sk));
         return `<div class="at-sk"><b>${escHtml(atTitle(t,sk))}</b><small>${t.note?escHtml(t.note)+' · ':''}40 câu · ${t[sk].min} phút</small>
           ${r ? `<p>Lần gần nhất: <b>${r.last.c}/40</b>, band <b>${r.last.b.toFixed(1)}</b>${r.n>1?`<br>Cao nhất: ${r.best.c}/40, band ${r.best.b.toFixed(1)}`:''}</p>` : `<p>${d?'Em đang làm dở.':'Em chưa làm bài này.'}</p>`}
           <div class="at-acts"><button class="pg-btn go" data-go="${t.id}|${sk}">${d?'Làm tiếp':r?'Làm lại':'Vào thi'}</button>${r?`<button class="pg-btn" data-res="${t.id}|${sk}">Xem kết quả</button>`:''}</div></div>`;
       }).join('')}</div>`;
+    grid.querySelectorAll('[data-f]').forEach(b=> b.onclick = ()=>{ storage.set('at_f', b.dataset.f); renderTopicGrid(); });
     grid.querySelectorAll('[data-tab]').forEach(b=> b.onclick = ()=>{ storage.set('at_tab', b.dataset.tab); renderTopicGrid(); });
     grid.querySelectorAll('[data-go]').forEach(b=> b.onclick = ()=> requireLogin(()=> atOpen(...b.dataset.go.split('|'))));
     grid.querySelectorAll('[data-res]').forEach(b=> b.onclick = ()=> requireLogin(()=>{ const [id,sk] = b.dataset.res.split('|'); atResult(id, sk, state.actual[atKey(id,sk)].last); }));
@@ -94,7 +118,8 @@ const AT_I = {
   home:'<svg viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>',
   phone:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-4v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>'
 };
-function atOpen(id, sk){
+async function atOpen(id, sk){
+  if(!await atLoad(id, sk)) return;
   clearAllTimers();
   const t = EX_ACTUAL.find(x=>x.id===id), S = t[sk], d = storage.get(atDraftKey(id,sk));
   AT = {id, sk, t, S, a:(d&&d.a)||{}, mk:(d&&d.mk)||{}, left:d?d.left:S.min*60, pos:d?d.pos||0:0, part:d?d.part||0:0, cur:d?d.cur||1:1, hl:(d&&d.hl)||[], run:false, alert:true, fs:1, fin:false};
@@ -169,8 +194,8 @@ function atGroup(g){
   let h = `<section class="at-g"><h3>${b===a?'Question '+a:'Questions '+(b-a===1?a+' and '+b:a+'–'+b)}</h3>${g.ins.map(x=>`<p>${x}</p>`).join('')}`;
   if(g.img && g.k!=='grid') h += `<div class="at-pic"><img src="${g.img}" alt="Diagram for questions ${a} to ${b}"></div>`;
   if(g.k==='gap') h += `<div class="at-text ${g.box?'box':''}">${atGapHtml(g, g.html)}</div>`;
-  if(g.k==='mcq') h += g.items.map(q=>`<fieldset class="at-q" data-n="${q.n}"><legend><b class="no">${atNo(q.n)}</b><span>${escHtml(q.q)}</span></legend>${bm(q.n)}${q.o.map((o,i)=>{ const v = g.val?o:'ABCDEFGHI'[i]; return `<label><input type="radio" name="at${q.n}" data-rd="${q.n}" value="${v}" ${AT.a[q.n]===v?'checked':''}><span>${escHtml(o)}</span></label>`; }).join('')}</fieldset>`).join('');
-  if(g.k==='many') h += `<fieldset class="at-q" data-n="${g.n[0]}" data-many="${g.n.join(',')}"><legend><b class="no">${atNo(g.n[0])}–${atNo(g.n[g.n.length-1])}</b><span>${escHtml(g.q)}</span></legend>${bm(g.n[0])}${g.o.map((o,i)=>{ const v = 'ABCDEFGHI'[i]; return `<label><input type="checkbox" value="${v}" ${g.n.some(n=>AT.a[n]===v)?'checked':''}><span>${escHtml(o)}</span></label>`; }).join('')}</fieldset>`;
+  if(g.k==='mcq') h += g.items.map(q=>`<fieldset class="at-q" data-n="${q.n}"><legend><b class="no">${atNo(q.n)}</b><span>${escHtml(q.q)}</span></legend>${bm(q.n)}${q.o.map((o,i)=>{ const v = g.val?o:AT_AZ[i]; return `<label><input type="radio" name="at${q.n}" data-rd="${q.n}" value="${v}" ${AT.a[q.n]===v?'checked':''}><span>${escHtml(o)}</span></label>`; }).join('')}</fieldset>`).join('');
+  if(g.k==='many') h += `<fieldset class="at-q" data-n="${g.n[0]}" data-many="${g.n.join(',')}"><legend><b class="no">${atNo(g.n[0])}–${atNo(g.n[g.n.length-1])}</b><span>${escHtml(g.q)}</span></legend>${bm(g.n[0])}${g.o.map((o,i)=>{ const v = AT_AZ[i]; return `<label><input type="checkbox" value="${v}" ${g.n.some(n=>AT.a[n]===v)?'checked':''}><span>${escHtml(o)}</span></label>`; }).join('')}</fieldset>`;
   if(g.k==='grid') h += `<div class="at-map ${g.img?'':'txt'}">${g.img?`<img src="${g.img}" alt="Plan for questions ${a} to ${b}">`:''}<div class="at-tw"><table class="at-grid"><thead><tr><th></th>${g.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${g.items.map(q=>`<tr data-n="${q.n}"><th><b class="no">${atNo(q.n)}</b> ${escHtml(q.q)}</th>${g.cols.map(c=>`<td><label><input type="radio" name="at${q.n}" data-rd="${q.n}" value="${c}" aria-label="${atNo(q.n)} ${c}" ${AT.a[q.n]===c?'checked':''}></label></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   if(g.k==='drag') h += `<div class="at-dd ${g.wide?'wide':''}"><div class="at-text ${g.box?'box':''}">${atGapHtml(g, g.html)}</div><div class="at-opts"><b>${g.title}</b><small>Kéo đáp án thả vào ô trống, hoặc bấm chọn đáp án rồi bấm vào ô trống để điền.</small><div>${g.opts.map(o=>`<button class="at-opt" draggable="true" data-o="${o[0]}">${escHtml(o[1])}</button>`).join('')}</div></div></div>`;
   return h+'</section>';
@@ -202,21 +227,24 @@ function atBind(P){
   /* kéo thả hoặc bấm chọn */
   let pick = null, arm = 0;
   const wait = n=>{ arm = n; atAll('.at-drop').forEach(x=> x.classList.toggle('arm', +x.dataset.drop===n)); atAll('.at-opts').forEach(x=> x.classList.toggle('up', !!n)); };
-  const sel = o=>{ pick = o; atAll('.at-opt').forEach(x=> x.classList.toggle('on', x.dataset.o===o)); atAll('.at-drop').forEach(x=> x.classList.toggle('wait', !!o)); };
-  const put = (n,o)=>{ Object.keys(AT.a).forEach(k=>{ if(P.groups.some(g=>g.k==='drag'&&!g.rep&&k>=g.r[0]&&k<=g.r[1]) && AT.a[k]===o) AT.a[k] = ''; }); atCur(n); atSet(n, o); sel(null); wait(0); atDrops(P); };
-  atAll('.at-opt').forEach(b=>{ b.onclick = ()=> arm ? put(arm, b.dataset.o) : sel(pick===b.dataset.o?null:b.dataset.o); b.ondragstart = e=>{ e.dataTransfer.setData('text/plain', b.dataset.o); e.dataTransfer.effectAllowed = 'move'; }; });
+  /* mỗi nhóm có danh sách đáp án riêng: chữ cái giống nhau ở hai nhóm là hai đáp án khác nhau */
+  const grp = n=> P.groups.find(g=>g.k==='drag' && n>=g.r[0] && n<=g.r[1]), sec = b=> grp(+b.closest('.at-g').querySelector('.at-drop').dataset.drop);
+  let pg = null, drg = null;
+  const sel = (o,g)=>{ pick = o; pg = o ? g : null; atAll('.at-opt').forEach(x=> x.classList.toggle('on', !!o && x.dataset.o===o && sec(x)===g)); atAll('.at-drop').forEach(x=> x.classList.toggle('wait', !!o && grp(+x.dataset.drop)===g)); };
+  const put = (n,o)=>{ const g = grp(n); if(!g.opts.some(x=>x[0]===o)) return; if(!g.rep) for(let k=g.r[0];k<=g.r[1];k++) if(AT.a[k]===o) AT.a[k] = ''; atCur(n); atSet(n, o); sel(null); wait(0); atDrops(P); };
+  atAll('.at-opt').forEach(b=>{ const g = sec(b); b.onclick = ()=> arm && grp(arm)===g ? put(arm, b.dataset.o) : sel(pick===b.dataset.o && pg===g ? null : b.dataset.o, g); b.ondragstart = e=>{ drg = g; e.dataTransfer.setData('text/plain', b.dataset.o); e.dataTransfer.effectAllowed = 'move'; }; });
   atAll('.at-drop').forEach(b=>{
     const n = +b.dataset.drop;
-    b.onclick = ()=>{ atCur(n); if(pick) put(n, pick); else if(AT.a[n]){ atSet(n,''); atDrops(P); wait(0); } else wait(arm===n?0:n); };
+    b.onclick = ()=>{ atCur(n); if(pick && pg===grp(n)) put(n, pick); else if(AT.a[n]){ atSet(n,''); atDrops(P); wait(0); } else wait(arm===n?0:n); };
     b.ondragover = e=>{ e.preventDefault(); b.classList.add('over'); }; b.ondragleave = ()=> b.classList.remove('over');
-    b.ondrop = e=>{ e.preventDefault(); b.classList.remove('over'); const o = e.dataTransfer.getData('text/plain'); if(P.groups.some(g=>(g.opts||[]).some(x=>x[0]===o))) put(n, o); };
-    b.draggable = true; b.ondragstart = e=>{ if(!AT.a[n]) return e.preventDefault(); e.dataTransfer.setData('text/plain', AT.a[n]); };
+    b.ondrop = e=>{ e.preventDefault(); b.classList.remove('over'); const o = e.dataTransfer.getData('text/plain'); if(drg===grp(n)) put(n, o); };
+    b.draggable = true; b.ondragstart = e=>{ if(!AT.a[n]) return e.preventDefault(); drg = grp(n); e.dataTransfer.setData('text/plain', AT.a[n]); };
   });
 }
 function atDrops(P){
   P.groups.filter(g=>g.k==='drag').forEach(g=>{
     const used = {}; for(let n=g.r[0]; n<=g.r[1]; n++){ const o = g.opts.find(x=>x[0]===AT.a[n]), b = atEl(`[data-drop="${n}"]`); if(o) used[o[0]] = 1; b.textContent = o?o[1]:atNo(n); b.classList.toggle('full', !!o); b.setAttribute('aria-label', `Câu ${atNo(n)}: ${o?o[1]+', bấm để bỏ':'trống'}`); }
-    atAll('.at-opt').forEach(b=>{ if(g.opts.some(x=>x[0]===b.dataset.o)) b.classList.toggle('used', !g.rep && !!used[b.dataset.o]); });
+    atEl(`[data-drop="${g.r[0]}"]`).closest('.at-g').querySelectorAll('.at-opt').forEach(b=>{ if(g.opts.some(x=>x[0]===b.dataset.o)) b.classList.toggle('used', !g.rep && !!used[b.dataset.o]); });
   });
 }
 function atMarks(){ atAll('[data-bm]').forEach(b=> b.classList.toggle('on', !!AT.mk[b.dataset.bm])); }
@@ -387,11 +415,12 @@ function atSubmit(){
   atResult(id, sk, res);
 }
 function atMsg(b){ return b>=6.5 ? 'Tuyệt vời! Em đã chạm mục tiêu đầu ra của khoá.' : b>=5.5 ? 'Tốt lắm! Xem lại các câu sai để lên 6.5 nhé.' : 'Đề IELTS không dễ đâu, mình cứ luyện đều từng chút nhé!'; }
-function atResult(id, sk, res){
+async function atResult(id, sk, res){
+  if(!await atLoad(id, sk)) return;
   const t = EX_ACTUAL.find(x=>x.id===id), S = t[sk], r = atGrade(S, res.a), V = Object.values(r);
   const ok = V.filter(x=>x===1).length, no = V.filter(x=>x===0).length, sk0 = 40-ok-no;
   const ty = {}; S.parts.forEach(p=> p.groups.forEach(g=>{ const o = ty[g.t] = ty[g.t]||[0,0,0,0]; for(let n=g.r[0];n<=g.r[1];n++){ o[0]++; o[r[n]===1?1:r[n]===0?2:3]++; } }));
-  const show = (g,n,v)=>{ if(!v) return ''; if(g.k==='mcq') return g.val ? v : (()=>{ const o = g.items.find(q=>q.n===n).o['ABCDEFGHI'.indexOf(v)]; return `${v}. ${o}`; })(); if(g.k==='many') return `${v}. ${g.o['ABCDEFGHI'.indexOf(v)]}`; if(g.k==='drag') return (g.opts.find(o=>o[0]===v)||['',v])[1]; return v; };
+  const show = (g,n,v)=>{ if(!v) return ''; if(g.k==='mcq') return g.val ? v : (()=>{ const o = g.items.find(q=>q.n===n).o[AT_AZ.indexOf(v)]; return `${v}. ${o}`; })(); if(g.k==='many') return `${v}. ${g.o[AT_AZ.indexOf(v)]}`; if(g.k==='drag') return (g.opts.find(o=>o[0]===v)||['',v])[1]; return v; };
   const ring = 2*Math.PI*52, seg = (n,off,c)=> n?`<circle cx="60" cy="60" r="52" stroke="${c}" stroke-dasharray="${ring*n/40} ${ring}" stroke-dashoffset="${-ring*off/40}"/>`:'';
   const el = atShell(); el.classList.remove('nt','nohl');
   el.innerHTML = `<div class="at-res"><div class="at-res-in">
