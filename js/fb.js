@@ -45,7 +45,7 @@ const fbHash = s=>{ let h = 5381; for(let i=0;i<s.length;i++) h = (h*33 ^ s.char
    students/{uid}             hồ sơ của em; mọi thứ của Extensive nằm trong ô x: sum, sw, seen, dev, days, p (tiến độ), w (bài Writing) */
 const fbStu = uid=> FB.db.collection('students').doc(uid), fbCls = c=> FB.db.collection('classes').doc(c);
 /* học sinh gõ email thật; trong Firebase tên tài khoản được đổi sang dạng tài khoản học sinh của IVY để không đụng tài khoản giáo viên */
-const fbStuMail = m=>{ m = m.trim().toLowerCase(); return `ext.${m.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)}-${(parseInt(fbHash(m).split('_')[1],10)>>>0).toString(36)}@hocsinh.ivy-word-quest.app`; };
+const fbStuMail = m=>{ m = m.trim().toLowerCase().replace(/^(\d{8,})@gmail\.com$/, '$1'); /* mã HV gõ có hay không có @gmail.com đều vào cùng một tài khoản */ return `ext.${m.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)}-${(parseInt(fbHash(m).split('_')[1],10)>>>0).toString(36)}@hocsinh.ivy-word-quest.app`; };
 const fbIsStu = u=> /@hocsinh\./.test((u&&u.email)||'');
 const fbJ = s=>{ try{ return JSON.parse(s||'null'); }catch(e){ return null; } };
 /* hồ sơ Firestore → dạng trang web dùng */
