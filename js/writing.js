@@ -54,7 +54,7 @@ B.querySelectorAll('.les textarea,.les input').forEach(f=>{if(f.type==='checkbox
  const cnt=()=>{if(w)w.textContent=(f.value.trim().match(/\S+/g)||[]).length+' từ'};cnt();
  f.addEventListener('input',()=>{const v=f.type==='checkbox'?f.checked:f.value;if(v&&String(v).trim())S.a[f.id]=v;else delete S.a[f.id];save();cnt();paint()})});
 B.querySelectorAll('.sample summary').forEach(x=>x.insertAdjacentHTML('beforeend',' <span class="note">Chỉ mở khi em đã viết xong đề này</span>'));
-$('#cp').onclick=()=>copyBox('Bài làm của em',work(u,s));keys(B,c.key||{})}
+$('#cp').onclick=()=>copyBox('Bài làm của em',work(u,s));keys(B,c.key||{});if(window.LES)LES.go(u,s,B,c.key||{},F)}
 /* ---- đáp án: chỉ hiện cho ô em đã làm. x = chấm đúng/sai, s = câu mẫu để so, n = gợi ý trả lời ---- */
 const nz=t=>String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,;:!?"“”]/g,' ').replace(/\s+/g,' ').trim();
 const same=(v,a)=>a.split(' / ').some(z=>{const r=nz(z).split(/\s*\(([^)]*)\)\s*/).map((q,i)=>i%2?`(?:${q}|my|your|his|her|our|their)?`:q.replace(/[.*+?^${}|[\]\\]/g,'\\$&')).join('\\s*');return new RegExp('^'+r+'$').test(nz(v).replace(/ (?= )/g,''))});
