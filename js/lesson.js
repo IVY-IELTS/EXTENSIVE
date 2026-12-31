@@ -47,15 +47,17 @@ function writer(u,x,C,onDone){const e=x.e,two=u.skill==='w2',n=+(x.b.match(/\d+/
 if(two){const L=frames(C.while,n===1?[7,8,9,10]:[11]),g=T(L.map(l=>`<div class="wf ${kind(l[0])}"><small>${H(l[0])}</small><p lang="en">${H(l[1]).replace(/\[(.*?)\]/g,'<i>$1</i>')}</p></div>`).join(''),'wfs');guide=[g];const P=window.PREUI&&PREUI.plan(u.id).find(p=>p.k===n);
 plan=P?P.c.map(c=>`<p><b>${H(c[0])}</b>: ${c.slice(1).filter(Boolean).map(H).join('; ')}</p>`).join('')+(P.ex?`<p><b>Ví dụ</b>: ${H(P.ex)}</p>`:''):`<p>Em chơi point "ba lô ý" trong Pre để có dàn ý cho đề này. <a href="#${u.id}-pre">Mở Pre</a></p>`;
 const ids=[...T(C.while).querySelectorAll('textarea')].map(f=>f.id).filter(z=>n===1?/-while-(7|8|9|10)-/.test(z):/-while-11-/.test(z));before=ids.length>0&&ids.every(z=>(wh[z]||'').trim())}
-else{const K=[...e.children],a=K.findIndex(k=>/^(Hướng dẫn chia body|Tips for)/.test(txt(k))),z=K.findIndex(k=>k===F[0]||k.contains(F[0]));if(a>=0)guide=K.slice(a,z).filter(k=>k.tagName!=='BR')}
+else{const K=[...e.children],a=K.findIndex(k=>/^(Hướng dẫn chia body|Tips for)/.test(txt(k))),z=K.findIndex(k=>k===F[0]||k.contains(F[0]));if(a>=0)guide=K.slice(a,z).filter(k=>k.tagName!=='BR');if(C.frame){const g=T('<p><b>Khung bài viết</b></p>'+C.frame);[...g.querySelectorAll('table')].forEach(info);guide.unshift(g)}}
 const given=/đã viết sẵn/.test(e.textContent),goal=two?250:given?100:150;
-const M=WMODE.mount({id,sec:e,fields:F,goal,min:two?40:20,need:two?170:given?70:100,guide,plan,sample:(C.sm||{})[x.b]||'',before,tip,onDone,win:f=>{if(f&&!before)WR.xp(20);boom(80);snd('thang')}});x.done=M.done;x.open=M.open;return M}
-function go(u,s,B,K,done){const C=WR.content(u.id)||{};const A=B.querySelector('.les'),two=u.skill==='w2',key=u.id+'-'+s,st=get(key),hero='g3/s/h-'+HR[u.n%6]+'-';if(!A)return;
+const M=WMODE.mount({id,sec:e,fields:F,goal,min:two?40:20,need:two?170:given?70:100,guide,plan,sample:(C.sm||{})[x.b]||'',before,top:!two,tip,onDone,win:f=>{if(f&&!before)WR.xp(20);boom(80);snd('thang')}});x.done=M.done;x.open=M.open;return M}
+function go(u,s,B,K,done){const C=WR.content(u.id)||{};const A=B.querySelector('.les'),two=u.skill==='w2',key=u.id+'-'+s+(s==='post'&&!two?'2':''),st=get(key),hero='g3/s/h-'+HR[u.n%6]+'-';if(!A)return;
 /* gom thành các bước */
 const steps=[];let hold=[],intro=null;[...A.children].forEach(e=>{if(two&&e.tagName==='SECTION'&&!e.className&&!steps.length&&!hold.length&&!intro){intro=e;return}const h=e.querySelector('h2,h3,summary');if(e.tagName==='SECTION'&&!h&&!e.classList.contains('ex')){hold.push(e);return}
 const b=e.querySelector('h3 b'),ty=e.classList.contains('ex')?'ex':e.tagName==='DETAILS'?'sm':e.querySelector('.ck')?'ck':'th';let t=h?txt(h).replace('Chỉ mở khi em đã viết xong đề này','').trim():'';const d=T('','ls-s');hold.concat(e).forEach(x=>d.append(x));hold=[];steps.push({d,e,ty,t,b:b?txt(b):''})});
 if(hold.length&&steps.length)hold.forEach(x=>steps[steps.length-1].d.append(x));if(steps.length<2)return;
-steps.forEach(x=>A.append(x.d));
+/* Post Task 1: vào là chọn cách luyện ngay, khung bài viết chuyển vào phần template */
+if(!two&&s==='post'){const f=steps.findIndex(x=>/^Task \d/.test(x.b)&&(C.sm||{})[x.b]);if(f>0)C.frame=steps.splice(0,f).map(x=>[...x.e.querySelectorAll('table')].map(t=>t.outerHTML).join('')).join('')}
+A.replaceChildren();steps.forEach(x=>A.append(x.d));
 /* nội dung sinh động hơn */
 const essay=[];steps.forEach(x=>{const e=x.e,num=+(x.b.match(/\d+/)||[0])[0];if(x.ty==='th')chunks(e);if(two&&s==='while'&&num===6)pick(e,K);
 [...e.querySelectorAll('table')].forEach(t=>{const[h,R]=cells(t),ta=t.querySelector('textarea');if(!ta){if(/^(Bước|Đoạn|Câu|Nhiệm vụ|Thông tin)$/.test(h[0])&&!t.querySelector('img,input'))info(t);return}

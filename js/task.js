@@ -12,7 +12,7 @@ function tkUnit(tid){ return tid.replace('PRE-',''); }
 function tkSkill(tid){ return /^PRE-L/.test(tid) ? 'Listening' : 'Reading'; }
 function tkLoad(tid, part){
   const k = tkUnit(tid)+'-'+part;
-  if(!TK_CACHE[k]) TK_CACHE[k] = fetch(`data/${k}.json`).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).catch(e=>{ delete TK_CACHE[k]; throw e; });
+  if(!TK_CACHE[k]) TK_CACHE[k] = fetch(`data/${k}.json`,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).catch(e=>{ delete TK_CACHE[k]; throw e; });
   return TK_CACHE[k];
 }
 function tkStore(tid, part, i, create){

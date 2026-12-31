@@ -42,7 +42,7 @@ app.innerHTML=`<a class="back" href="#${u.skill}">← ${K.t}</a><div class="uh">
 const on=$('.tabs .on'),n=$('.tabs');n.scrollLeft=on.offsetLeft-n.offsetLeft-60;
 const B=$('#body');if(tab==='vocab')return vocab(u,B);if(tab==='game')return games(u,B);
 B.innerHTML='<p class="muted">Đang tải bài…</p>';
-try{C[u.id]=C[u.id]||await fetch('content/'+u.id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){if(my===tick)B.innerHTML='<div class="empty"><b>Chưa tải được bài</b>Em kiểm tra mạng rồi tải lại trang nhé.</div>';return}
+try{C[u.id]=C[u.id]||await fetch('content/'+u.id+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){if(my===tick)B.innerHTML='<div class="empty"><b>Chưa tải được bài</b>Em kiểm tra mạng rồi tải lại trang nhé.</div>';return}
 if(my===tick)tab==='pre'&&window.PREUI&&PREUI.has(u.id)?PREUI.road(u.id,B):lesson(u,tab,B)}
 function lesson(u,s,B){const c=C[u.id],i=TABS.findIndex(t=>t[0]===s),nx=TABS[i+1],nu=U[U.indexOf(u)+1],dk=u.id+'-'+s;
 B.innerHTML=`<div class="when"><span><b>${TABS[i][1]}.</b> ${WHEN[u.skill][s]}</span><span>${u.st[s][1]} bài tập</span></div><article class="les">${c.intro?`<section>${c.intro}</section>`:''}${c[s]}</article>

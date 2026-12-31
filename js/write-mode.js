@@ -8,7 +8,7 @@ const live=new Set(),LOCK=()=>[...live].some(x=>x.isConnected);
 /* o: {id, sec, fields, goal, min, need, guide:[phần tử], sample, before, onDone, fx} */
 function mount(o){const{sec,fields,goal,min,need,id}=o;let iv=null;const F=fields,total=()=>F.reduce((a,f)=>a+words(f.value),0),val=()=>F.map(f=>f.value.trim()).filter(Boolean).join('\n\n');
 const box=T('','wm-x'),side=T('','wm-g'),main=T('','wm-w'),work=T('','wm-r'),smp=T('','wm-s'),pick=T('','wm-p');
-const anchor=F[0].closest('.scroll')||F[0];sec.append(pick,work,smp);work.append(side,main);
+const anchor=F[0].closest('.scroll')||F[0];sec.append(pick,work,smp);if(o.top)sec.querySelector('h3').after(pick);work.append(side,main);
 const bar=T(`<b class="wm-m"></b><span class="wm-t" role="timer"></span><button type="button" class="btn ghost" data-x="quit"></button>`,'wm-b1'),cnt=T('<div class="wm-b"><i></i></div><span></span>','wm'),act=T(`<button type="button" class="btn" data-x="send">Nộp bài</button><span class="note">Bài tự lưu nháp khi em viết.</span>`,'row');
 main.append(bar,anchor,...F.filter(f=>!anchor.contains(f)&&f!==anchor),cnt,act);
 if(o.guide.length){const g=T('<summary>🧩 Template và mẫu câu</summary>','','details');g.open=true;g.append(...o.guide);side.append(g)}if(o.plan){const p=T(`<summary>🎒 Dàn ý gợi ý</summary>${o.plan}`,'','details');side.append(p)}
