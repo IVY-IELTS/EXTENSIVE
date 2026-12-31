@@ -4,7 +4,8 @@
    Câu game: ['nb',nửa đầu,nửa sau đúng,sai,sai] nối toa tàu · ['xc',câu có ___,đúng,sai,sai] xây cầu · ['sx',nghĩa,'mảnh|mảnh','mảnh thừa|…'] xếp gạch
    ['bl','câu có *chỗ sai*',sửa đúng,sai,sai,giải thích] bắt lỗi · ['pl',[thùng],[thẻ,số thùng]…] phân loại · ['dt',câu,'UuFdDW'] dắt đường
    ['rn',câu,[từ,đến]] rót nước · ['bd',bản đồ,câu,[ô đúng],hình] đặt công trình · ['dc',tên,[bước…]] dây chuyền
-   ['yt',đề,nhóm A,[ý],nhóm B,[ý]] và ['yp',đề,nhóm A,nhóm B,[[ý A,ý B]…],[thứ tự ô]] chọn ý, lưu vào ô t2-uX-pre-5-* */
+   ['yt',đề,nhóm A,[ý],nhóm B,[ý]] và ['yp',đề,nhóm A,nhóm B,[[ý A,ý B]…],[thứ tự ô]] chọn ý, lưu vào ô t2-uX-pre-5-*
+   ['lk',hình,câu đúng,sai,sai] nhìn hình chọn câu. Hình của từng câu Task 1: js/pre-charts.js, cách vẽ: js/mini.js */
 (()=>{
 const D=window.PRE||{},E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=s=>E(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -30,16 +31,16 @@ function shell(t){close(1);const d=document.createElement('div');d.id='pg';d.tab
 function close(q){if(G){clearInterval(G.tm);G.T.forEach(clearTimeout);G=null}try{speechSynthesis.cancel()}catch(e){}const d=el('#pg');if(d)d.remove();document.documentElement.classList.remove('pg-on');if(!q&&d)WR.redraw()}
 const wait=(f,ms)=>{const g=G;G.T.push(setTimeout(()=>{if(G===g)f()},ms))};
 function open_(u,i){const L=D[u],boss=i===L.length,p=boss?null:L[i];shell(boss?'👾 Cửa ải cuối':`${p.i} ${E(p.t)}`);G={u,i,k:boss?'boss':'p'+i,h:hero(u),T:[],p:p||{},q:[],n:0,ok:0,tot:0,boss};
-if(boss){const all=L.flatMap(x=>x.g.filter(y=>['nb','xc','sx','bl','dt','rn'].includes(y[0])).map(y=>[y,x.img])),pick=sh(all).slice(0,8);G.q=pick.map(([y,m])=>({y,m}));return card([['n','Cửa ải trộn các point vừa học. Mỗi câu đúng làm quái mất một tim, mỗi câu sai quái đánh trả.']])}
-G.q=p.g.flatMap(y=>y[0]==='pl'?[{y:['pl',y[1]],set:sh(y.slice(2))}]:[{y}]);card(p.l)}
+if(boss){const all=L.flatMap(x=>x.g.filter(y=>['nb','xc','sx','bl','dt','rn','lk'].includes(y[0])).map(y=>[y,y.m||x.img])),pick=sh(all).slice(0,8);G.q=pick.map(([y,m])=>({y,m}));return card([['n','Cửa ải trộn các point vừa học. Mỗi câu đúng làm quái mất một tim, mỗi câu sai quái đánh trả.']])}
+G.q=p.g.flatMap(y=>y[0]==='pl'?[{y:['pl',y[1]],m:y.m,set:sh(y.slice(2))}]:[{y,m:y.m}]);card(p.l)}
 function card(l){const h=l.map(x=>x[0]==='v'?`<button type="button" class="lc v" data-s="${E(x[1])}"><span class="lc-i" aria-hidden="true">${x[3]}</span><span><b lang="en">${E(x[1])}</b><small>${E(x[2])}</small></span><i aria-hidden="true">🔊</i></button>`:x[0]==='s'?`<div class="lc s"><div class="lc-f">${fml(x[1])}</div><p lang="en">${md(x[2])}</p>${x[3]?`<small>💡 ${E(x[3])}</small>`:''}</div>`:x[0]==='q'?`<div class="lc q"><b>${E(x[1])}</b><p>${E(x[2])}</p></div>`:`<div class="lc n">💡 ${E(x[1])}</div>`).join('');
 el('#pgB').innerHTML=`<div class="pg-learn"><div class="lcs">${h}</div><div class="pg-go">${man('idle')}<button class="btn big" id="pgG" type="button">Chơi luôn ▶</button></div></div>`;el('#pgB').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>say(b.dataset.s));el('#pgG').onclick=()=>{G.tot=G.q.reduce((a,q)=>a+(q.set?q.set.length:1),0);G.hp=G.q.length;turn()}}
 /* tô màu công thức: S, V, N… */
 const fml=t=>E(t).replace(/\b(S1|S2|S|O)\b/g,'<i class="fS">$1</i>').replace(/(V-ing|V\(s\/es\)|\bV2\b|\bV3\b|\bto V\b|\bV\b)/g,'<i class="fV">$1</i>').replace(/\b(adj-est|adj|adv|N1|N2|N)\b/g,'<i class="fN">$1</i>');
 function pips(){const n=G.q.length;el('#pgP').innerHTML=G.q.map((q,i)=>`<i class="${i<G.n?(q.r?'ok':'no'):i===G.n?'on':''}"></i>`).join('')+`<b>${Math.min(G.n+1,n)}/${n}</b>`}
-function turn(){clearInterval(G.tm);G.T.forEach(clearTimeout);G.T=[];if(G.n>=G.q.length)return end();pips();const q=G.q[G.n],y=q.y,m=q.m||(!G.boss&&G.p.img)||'';q.lock=0;
-el('#pgB').innerHTML=`<div class="pg-play k-${y[0]}"><div class="pg-sc" id="pgC"></div><div class="pg-pn"><div class="pg-bar"><span class="pg-ck" id="pgT"></span><button type="button" class="pg-hint" id="pgH">💡 Gợi ý</button></div>${G.boss?`<div class="pg-boss">${sp('m-boss-a')}<span>${Array.from({length:8},(_,i)=>i<G.hp?'❤️':'🖤').join('')}</span></div>`:''}${m?`<img class="pg-img" id="pgI" src="img/${m}.webp" alt="Hình của bài">`:''}<div id="pgQ"></div><div class="pg-fb" id="pgF" role="status"></div></div></div>`;
-if(m)el('#pgI').onclick=e=>e.target.classList.toggle('zoom');R[y[0]](y,q);el('#pgB').scrollTop=0}
+function turn(){clearInterval(G.tm);G.T.forEach(clearTimeout);G.T=[];if(G.n>=G.q.length)return end();pips();const q=G.q[G.n],y=q.y,m=y[0]==='lk'?'':q.m||(!G.boss&&G.p.img)||'';q.lock=0;
+el('#pgB').innerHTML=`<div class="pg-play k-${y[0]}${m?' has-m':''}"><div class="pg-sc" id="pgC"></div>${m?`<div class="pg-mm" id="pgI">${MINI.html(m)}</div>`:''}<div class="pg-pn"><div class="pg-bar"><span class="pg-ck" id="pgT"></span><button type="button" class="pg-hint" id="pgH">💡 Gợi ý</button></div>${G.boss?`<div class="pg-boss">${sp('m-boss-a')}<span>${Array.from({length:8},(_,i)=>i<G.hp?'❤️':'🖤').join('')}</span></div>`:''}<div id="pgQ"></div><div class="pg-fb" id="pgF" role="status"></div></div></div>`;
+if(m)el('#pgI').onclick=e=>{if(e.target.tagName==='IMG'&&e.target.classList.contains('pg-img'))e.target.classList.toggle('zoom')};R[y[0]](y,q);el('#pgB').scrollTop=0}
 function clock(s){const t0=Date.now(),t=el('#pgT');clearInterval(G.tm);const f=()=>{const l=Math.max(0,s-(Date.now()-t0)/1000);t.innerHTML=`<i style="width:${l/s*100}%" class="${l<5?'lo':''}"></i><b>${Math.ceil(l)}</b>`;if(l<=0){clearInterval(G.tm);G.late&&G.late()}};f();G.tm=setInterval(f,250)}
 const secs=(t,b)=>Math.round((b||14)+String(t).split(/\s+/).length*.9);
 const hint=f=>{const b=el('#pgH');b.onclick=()=>{b.disabled=true;f()}};
@@ -53,6 +54,11 @@ const pose=(p,h)=>{const m=el('#pgC .pg-man');if(m)m.src=`g3/s/h-${G.h}-${p}.web
 const opts=(a,c,lang)=>`<div class="pg-op ${c}">${a.map((o,i)=>`<button type="button" class="po" data-j="${i}"${lang?' lang="en"':''}><span>${E(o)}</span></button>`).join('')}</div>`;
 const each=(s,f)=>el('#pgQ').querySelectorAll(s).forEach((b,i)=>b.onclick=()=>f(b,+b.dataset.j));
 const R={
+/* nhìn hình, chọn câu tả đúng */
+lk(y,q){const O=sh(y.slice(2,5));el('#pgC').innerHTML=`<div class="lk-b">${MINI.html(y[1])}</div>${man('idle','lk-m')}`;
+el('#pgQ').innerHTML=`<p class="pg-task">Nhìn hình. Câu nào tả đúng?</p>${opts(O,'lks',1)}`;
+const fin=(b,o)=>{if(q.lock)return;q.lock=1;clearInterval(G.tm);const ok=o===y[2];if(b)b.classList.add(ok?'ok':'no');el('#pgQ').querySelectorAll('.po').forEach(x=>{if(O[+x.dataset.j]===y[2])x.classList.add('ok')});if(ok){pose('cheer');fx('star',50,45);say(y[2])}else{pose('hurt');fx('smoke',50,55);el('#pgC .lk-b').classList.add('shk')}done(ok,ok?'':`<b lang="en">${E(y[2])}</b>`,2100)};
+each('.po',(b,j)=>fin(b,O[j]));G.late=()=>fin(null,'');hint(()=>cut(O.indexOf(sh([y[3],y[4]])[0])));clock(secs(O.join(' '),16))},
 /* nối toa tàu */
 nb(y,q){const O=sh(y.slice(2,5));el('#pgC').innerHTML=`<div class="tr-rail"></div><div class="tr-run" id="trR"><span class="tr-w sl" id="trW">${sp('wagon')}<b>?</b></span><span class="tr-l">${sp('loco')}</span></div>`;
 el('#pgQ').innerHTML=`<p class="pg-task">Toa nào nối được với đầu tàu?</p><div class="tr-head" lang="en">${E(y[1])} <u>…</u></div>${opts(O,'wag',1)}`;
@@ -130,5 +136,5 @@ const n=el('#pgN');if(n){n.onclick=()=>open_(u,i+1);n.focus({preventScroll:true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el('#pg'))close()});addEventListener('hashchange',()=>close(1));
 /* dàn ý đã chọn, để hiện lại lúc viết */
 const plan=u=>{const a=S().a,g=n=>a[u+'-pre-5-'+n];if(!D[u]||u[1]!=='2')return[];return[1,2].map(k=>{const o=k-1,L=D[u].flatMap(p=>p.g).find(y=>(y[0]==='yt'||y[0]==='yp')&&y[1]===k),v=[0,2,4,6].map(n=>g(n+o));if(!L||!v.some(Boolean))return null;const c=L[0]==='yt'?[[L[2],v[0],v[1]],[L[4],v[2],v[3]]]:L[5][1]===1?[[L[2]+' 1',v[0],v[1]],[L[2]+' 2',v[2],v[3]]]:[[L[2],v[0],v[1]],[L[3],v[2],v[3]]];return{k,c,ex:g(7+k)}}).filter(Boolean)};
-window.PREUI={has:u=>!!D[u],road,pct,plan,n:u=>N(u),_open:open_,_R:R,_g:()=>G,_fml:fml};
+window.PREUI={has:u=>!!D[u],road,pct,plan,n:u=>N(u),_open:open_,_R:R,_g:()=>G,_turn:turn,_fml:fml};
 })();

@@ -67,3 +67,6 @@
 .xp-u{text-decoration-color:#C0562B;text-decoration-thickness:3px;text-underline-offset:4px}.xp-w{display:block;font-weight:700;margin-top:8px}.xp-w .st-input{margin:4px 0;font-weight:400}.st-warn:empty{display:none}
 .xp-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:8px 0 14px}.xp-b{border:2px dashed #cfd6e0;border-radius:16px;padding:12px;min-height:104px;background:#fff}.xp-b.go{border-color:#6A48CC;background:#F8F5FF;cursor:pointer}.xp-b b{display:block;margin-bottom:6px;line-height:1.35}
 button.sx-tile{font:inherit;font-size:16px;text-align:left;min-height:40px;line-height:1.35}.sx-tile.ok{background:#DDF7E2;border-color:#2C8443}.sx-tile.no{background:#FFE0EA;border-color:#D63A68}.xp-k{margin:4px 0}
+
+/* hình nằm cạnh câu hỏi */
+.xp-2 .mini{flex:1 1 100%}@media(min-width:900px){.exercise-box:has(#xpA){max-width:1120px}.xp-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.xp-2>.wc-box{margin-top:0;position:sticky;top:12px}.xp-2 .wc-imgs img{max-height:420px}}
