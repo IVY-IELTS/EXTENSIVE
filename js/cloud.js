@@ -11,12 +11,13 @@ const clStr = uid=> JSON.stringify(clClean(storage.get('p_'+uid)||{}));
 /* ---------- đọc trạng thái hiện tại thành danh sách mốc, so với lần trước để biết em vừa làm gì ---------- */
 function clIndex(){
   const M = {}, put = (k,sig,ev)=> M[k] = {sig:String(sig), ev}, U = t=> tkUnit(t);
-  const act = id=> (ACTIVITIES.find(a=>a.id===id)||{}).title || ({use:'Sắp xếp câu', dictation:'Dictation'})[id] || id;
+  const act = id=> (ACTIVITIES.find(a=>a.id===id)||{}).title || ({use:'Sắp xếp câu', dictation:'Dictation', sentence:'Đặt câu theo biểu đồ', sscramble:'Ghép câu biểu đồ', sgap:'Điền từ biểu đồ', struefalse:'Đúng hay sai?', smatch:'Nối nửa câu'})[id] || id;
   TOPICS.forEach(t=>{ const tid = t.id, u = U(tid);
     Object.entries(state.practiceScores[tid]||{}).forEach(([a,x])=> put(`pr|${u}|${a}`, x.at||x.n||1, {u, s:'practice', i:act(a), c:x.correct, n:x.total}));
     const us = (state.useScores||{})[tid], ds = (state.dictScores||{})[tid];
     if(us) put(`pr|${u}|use`, us.at, {u, s:'practice', i:act('use'), c:us.correct, n:us.total});
     if(ds) put(`pr|${u}|dictation`, ds.at, {u, s:'practice', i:act('dictation'), c:Math.round(ds.avg*ds.done/100), n:ds.done, one:1});
+    const ss = (state.sentScores||{})[tid]; Object.entries(Object.assign({}, (state.sentX||{})[tid], ss?{sentence:ss}:{})).forEach(([a,x])=> put(`pr|${u}|${a}`, x.at, {u, s:'practice', i:act(a), c:Math.round(x.avg*x.done/100), n:x.done, one:1}));
     ['pre','post'].forEach(p=> Object.entries((((state.taskAns||{})[tid]||{})[p])||{}).forEach(([i,x])=>{ if(!x.f) return;
       const re = (x.n||1)>1, sc = re && TK && TK.st===x ? tkScore(TK.e, x) : null;
       put(`${p}|${u}|${i}`, (x.n||1)+'_'+x.f.sc, {u, s:p, x:+i, i:'Bài '+(+i+1), c:re?(sc?sc.sc:null):x.f.sc, n:re?(sc?sc.tot:null):x.f.tot, f:re?0:1}); }));

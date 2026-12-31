@@ -4,6 +4,8 @@ const $=s=>document.querySelector(s),app=$('#app'),U=window.UNITS,byId=Object.fr
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SK=[{id:'listening',ic:'🎧',t:'Listening',h:'index.html#listening',n:11},{id:'reading',ic:'📖',t:'Reading',h:'index.html#reading',n:10},{id:'w1',ic:'📊',t:'Writing Task 1',d:'Năm unit theo dạng biểu đồ. Học từ vựng và cấu trúc, tập viết từng phần, rồi viết bài hoàn chỉnh.'},{id:'w2',ic:'✍️',t:'Writing Task 2',d:'Sáu unit theo dạng đề, mỗi unit 16 bài tập và đi cùng một buổi học 105 phút.'}];
 const TABS=[['vocab','Từ vựng'],['game','Trò chơi'],['pre','Pre'],['while','While'],['post','Post']];
+const W1T=[['learn','Learn'],['game','Game'],['practice','Practice'],['review','Review'],['pre','Pre'],['while','While'],['post','Post'],['test','Vocabulary Test']],W1I=['learn','game','practice','review','test'],NW=[31,30,32,31,31];
+const w1=u=>u.skill==='w1',w1p=(u,k)=>{try{return((JSON.parse(localStorage.getItem('ivyx_w1')||'{}')[u.n])||[])[W1I.indexOf(k)]||0}catch(e){return 0}},w1h=(u,k)=>'index.html#W'+u.n+'-'+k;
 const WHEN={w1:{pre:'Từ vựng và cấu trúc câu dùng cho cả unit.',while:'Cách viết từng phần, kèm bài tập viết riêng phần đó.',post:'Viết bài hoàn chỉnh. Mỗi bài khoảng 20 phút, tối thiểu 150 từ.'},w2:{pre:'Làm ở nhà, trước buổi học.',while:'Viết bài ở nhà theo template.',post:'Làm sau khi viết bài, để củng cố.'}};
 /* ---- lưu trên máy ---- */
 let IUID='';try{IUID=window.IVY_FB&&localStorage.getItem('ivyx_uid')||''}catch(e){}
@@ -18,33 +20,33 @@ const streak=()=>{let n=0,i=S.days.includes(day())?0:-1;while(S.days.includes(da
 const STEP=[1,3,7,14,30],wk=(u,i)=>u.id+':'+u.words[i][0];
 const know=(k,ok)=>{const w=S.w[k]||{n:0};w.n=ok?Math.min(w.n+1,5):0;w.d=day(ok?STEP[w.n-1]:0);S.w[k]=w;save()};
 const learned=u=>u.words.filter((w,i)=>(S.w[wk(u,i)]||{}).n>0).length;
-const allW=U.flatMap(u=>u.words.map((w,i)=>({u,i,w,k:wk(u,i)})));
+const allW=U.filter(u=>!w1(u)).flatMap(u=>u.words.map((w,i)=>({u,i,w,k:wk(u,i)})));
 const due=()=>allW.filter(x=>S.w[x.k]&&S.w[x.k].d<=day());
-const stage=(u,s)=>{if(S.done[u.id+'-'+s])return 100;const p=u.id+'-'+s+'-';const n=Object.keys(S.a).filter(k=>k.startsWith(p)&&!k.includes('-ck-')&&S.a[k]).length;return Math.min(99,Math.round(n/Math.max(1,u.st[s][0])*100))};
-const pct=(u,t)=>t==='vocab'?Math.round(learned(u)/u.words.length*100):t==='game'?null:stage(u,t);
+const stage=(u,s)=>{if(s==='pre'&&window.PREUI&&PREUI.has(u.id))return PREUI.pct(u.id);if(S.done[u.id+'-'+s])return 100;const p=u.id+'-'+s+'-';const n=Object.keys(S.a).filter(k=>k.startsWith(p)&&!k.includes('-ck-')&&S.a[k]).length;return Math.min(99,Math.round(n/Math.max(1,u.st[s][0])*100))};
+const pct=(u,t)=>w1(u)&&(t==='vocab'||W1I.includes(t))?w1p(u,t==='vocab'?'learn':t):t==='vocab'?Math.round(learned(u)/u.words.length*100):t==='game'?null:stage(u,t);
 const total=u=>Math.round((pct(u,'vocab')+stage(u,'pre')+stage(u,'while')+stage(u,'post'))/4);
 function head(){const l=lvl(),a=50*(l-1)**2,b=50*l**2;$('#lv').textContent=l;$('#lvbar').style.width=(S.xp-a)/(b-a)*100+'%';$('#streak').textContent=streak();$('#score').textContent=S.xp;$('#known').textContent=allW.filter(x=>(S.w[x.k]||{}).n>0).length;$('#allw').textContent=allW.length;const d=due().length;$('#due').textContent=d||''}
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const say=t=>{try{const m=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,'').replace(/\//g,', '));m.lang='en-GB';m.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(m)}catch(e){}};
 /* ---- trang chủ ---- */
 function home(sk){sk=sk||S.sk||'w1';S.sk=sk;save();const K=SK.find(x=>x.id===sk),list=U.filter(u=>u.skill===sk),last=byId[S.last&&S.last[0]];
-app.innerHTML=`<section class="hero"><div><h1>Từ 5.5 lên <span class="nw">6.5+</span> trong 4 tháng</h1><p>Mỗi unit đi theo một đường: học từ vựng, chơi để nhớ, rồi làm Pre, While và Post ngay trên web.</p><div class="row">${last?`<a class="btn" href="#${S.last.join('-')}">Học tiếp: ${E(last.title)}</a>`:`<a class="btn" href="#t1-u1-vocab">Bắt đầu Unit 1</a>`}</div></div>
+app.innerHTML=`<section class="hero"><div><h1>Từ 5.5 lên <span class="nw">6.5+</span> trong 4 tháng</h1><p>Mỗi unit đi theo một đường: học từ vựng, chơi để nhớ, rồi làm Pre, While và Post ngay trên web.</p><div class="row">${last?`<a class="btn" href="#${S.last.join('-')}">Học tiếp: ${E(last.title)}</a>`:`<a class="btn" href="index.html#W1-learn">Bắt đầu Unit 1</a>`}</div></div>
 <svg viewBox="0 0 420 220" role="img" aria-label="Đường đi từ band 5.5 lên 6 đến 6.5 trong 4 tháng"><g stroke="#ffffff2e"><path d="M40 40H400M40 90H400M40 140H400M40 190H400"/></g><rect x="40" y="40" width="360" height="50" fill="#FFD16633"/><path d="M40 140C140 136 170 112 230 100S340 74 400 60V190H40Z" fill="#BB000088"/><path d="M40 140C140 136 170 112 230 100S340 74 400 60" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="140" r="9" fill="#fff"/><circle cx="398" cy="60" r="11" fill="#FFD166"/><g fill="#fff" font-family="inherit" font-weight="800" font-size="24"><text x="54" y="172">5.5</text><text x="298" y="34" fill="#FFD166">6.5+</text></g><g fill="#E3E1E6" font-size="14" text-anchor="middle"><text x="85" y="212">Tháng 1</text><text x="175" y="212">Tháng 2</text><text x="265" y="212">Tháng 3</text><text x="355" y="212">Tháng 4</text></g></svg></section>
 <nav class="chips" aria-label="Kỹ năng">${SK.map(x=>{const n=U.filter(u=>u.skill===x.id).length;return`<a href="${x.h||'#'+x.id}" class="${x.id===sk?'on':''}" ${x.id===sk?'aria-current="page"':''}>${x.ic} ${x.t} <small>${n?n:x.n} unit</small></a>`}).join('')}</nav>
 ${list.length?`<div class="intro"><h2>${K.t}</h2><p>${K.d}</p></div><div class="grid">${list.map(card).join('')}</div>`:`<div class="empty"><span>${K.ic}</span><b>${K.t} đang được soạn</b>Bài học sẽ hiện ở đây khi cô hoàn thành nội dung.</div>`}`}
-function card(u){return`<a class="card" href="#${u.id}-vocab"><div class="em"><span aria-hidden="true">${u.icon}</span><span class="wc">${u.words.length} từ</span></div><span class="u">Unit ${u.n}</span><h3>${E(u.title)}</h3><p>${E(u.desc)}</p><div class="bar" role="img" aria-label="Hoàn thành ${total(u)}%"><i style="width:${total(u)}%"></i></div><div class="mini">${TABS.filter(t=>t[0]!=='game').map(t=>{const p=pct(u,t[0]);return`<span class="${p===100?'full':''}">${t[1]} ${p}%</span>`}).join('')}</div></a>`}
+function card(u){return`<a class="card" href="${w1(u)?w1h(u,'learn'):`#${u.id}-vocab`}"><div class="em"><span aria-hidden="true">${u.icon}</span><span class="wc">${w1(u)?NW[u.n-1]:u.words.length} từ</span></div><span class="u">Unit ${u.n}</span><h3>${E(u.title)}</h3><p>${E(u.desc)}</p><div class="bar" role="img" aria-label="Hoàn thành ${total(u)}%"><i style="width:${total(u)}%"></i></div><div class="mini">${(w1(u)?W1T:TABS.filter(t=>t[0]!=='game')).map(t=>{const p=pct(u,t[0]);return`<span class="${p===100?'full':''}">${t[1]} ${p}%</span>`}).join('')}</div></a>`}
 /* ---- trong unit ---- */
 const C={};let tick=0;
 async function unit(u,tab){S.last=[u.id,tab];save();const my=++tick,K=SK.find(x=>x.id===u.skill);
-app.innerHTML=`<a class="back" href="#${u.skill}">← ${K.t}</a><div class="uh"><span class="em" aria-hidden="true">${u.icon}</span><div><h1>Unit ${u.n}. ${E(u.title)}</h1><p>${E(u.desc)}</p></div></div><nav class="tabs" aria-label="Các phần của unit">${TABS.map(([k,l])=>{const p=pct(u,k);return`<a href="#${u.id}-${k}" data-t="${k}" class="${k===tab?'on':''}" ${k===tab?'aria-current="page"':''}>${l}${p===null?'':`<small>${p}%</small>`}</a>`}).join('')}</nav><div id="body"></div>`;
+app.innerHTML=`<a class="back" href="#${u.skill}">← ${K.t}</a><div class="uh"><span class="em" aria-hidden="true">${u.icon}</span><div><h1>Unit ${u.n}. ${E(u.title)}</h1><p>${E(u.desc)}</p></div></div><nav class="tabs" aria-label="Các phần của unit">${(w1(u)?W1T:TABS).map(([k,l],i)=>{const p=pct(u,k);return`<a href="${w1(u)&&W1I.includes(k)?w1h(u,k):`#${u.id}-${k}`}" data-t="${k}" class="${k===tab?'on':''}" ${k===tab?'aria-current="page"':''}>${l}${p===null?'':`<small>${p}%</small>`}</a>`}).join('')}</nav><div id="body"></div>`;
 const on=$('.tabs .on'),n=$('.tabs');n.scrollLeft=on.offsetLeft-n.offsetLeft-60;
 const B=$('#body');if(tab==='vocab')return vocab(u,B);if(tab==='game')return games(u,B);
 B.innerHTML='<p class="muted">Đang tải bài…</p>';
 try{C[u.id]=C[u.id]||await fetch('content/'+u.id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){if(my===tick)B.innerHTML='<div class="empty"><b>Chưa tải được bài</b>Em kiểm tra mạng rồi tải lại trang nhé.</div>';return}
-if(my===tick)lesson(u,tab,B)}
+if(my===tick)tab==='pre'&&window.PREUI&&PREUI.has(u.id)?PREUI.road(u.id,B):lesson(u,tab,B)}
 function lesson(u,s,B){const c=C[u.id],i=TABS.findIndex(t=>t[0]===s),nx=TABS[i+1],nu=U[U.indexOf(u)+1],dk=u.id+'-'+s;
 B.innerHTML=`<div class="when"><span><b>${TABS[i][1]}.</b> ${WHEN[u.skill][s]}</span><span>${u.st[s][1]} bài tập</span></div><article class="les">${c.intro?`<section>${c.intro}</section>`:''}${c[s]}</article>
-<div class="foot"><div class="row"><button class="btn" id="fin" type="button"></button><button class="btn ghost" id="cp" type="button">📋 Chép bài làm</button></div>${nx?`<a class="btn ghost" href="#${u.id}-${nx[0]}">Sang ${nx[1]} →</a>`:nu&&nu.skill===u.skill?`<a class="btn ghost" href="#${nu.id}-vocab">Sang Unit ${nu.n} →</a>`:''}</div>`;
+<div class="foot"><div class="row"><button class="btn" id="fin" type="button"></button><button class="btn ghost" id="cp" type="button">📋 Chép bài làm</button></div>${nx?`<a class="btn ghost" href="#${u.id}-${nx[0]}">Sang ${nx[1]} →</a>`:nu&&nu.skill===u.skill?`<a class="btn ghost" href="${w1(nu)?w1h(nu,'learn'):`#${nu.id}-vocab`}">Sang Unit ${nu.n} →</a>`:''}</div>`;
 const F=$('#fin'),paint=()=>{const d=S.done[dk];F.textContent=d?'✓ Đã xong phần này':'Đánh dấu đã xong';F.classList.toggle('done',!!d);const t=$(`.tabs [data-t="${s}"] small`);if(t)t.textContent=stage(u,s)+'%'};paint();
 F.onclick=()=>{if(S.done[dk])delete S.done[dk];else{S.done[dk]=day();S.paid=S.paid||{};if(!S.paid[dk]){S.paid[dk]=1;xp(20)}}save();paint()};
 B.querySelectorAll('.les textarea,.les input').forEach(f=>{if(f.type==='checkbox')f.checked=!!S.a[f.id];else f.value=S.a[f.id]||'';
@@ -92,7 +94,7 @@ B.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const s=o.dataset.s;B.query
 const x=xs[+a.dataset.i],y=R[+b.dataset.i],r=x===y;[a,b].forEach(z=>{z.classList.remove('sel');z.classList.add(r?'ok':'no');if(r)z.disabled=true});if(r){know(x.k,!miss.has(x.k));if(!--left)setTimeout(()=>{if(B.isConnected&&B.querySelector('.pairs'))finish(B,n-miss.size,n,rec,back,again)},500)}else miss.add(x.k);a=b=null;head()})}
 /* ---- ôn tập ---- */
 function review(){const d=due(),l=allW.filter(x=>S.w[x.k]);app.innerHTML=`<a class="back" href="#home">← Trang chủ</a><div class="intro"><h2>Ôn tập từ vựng</h2><p>Từ trả lời đúng được hẹn ôn lại sau 1, 3, 7, 14 rồi 30 ngày. Từ sai quay lại ngay.</p></div><div id="body"></div>`;const B=$('#body');
-if(!d.length){const nx=l.map(x=>S.w[x.k].d).sort()[0];B.innerHTML=`<div class="empty"><span>📅</span><b>${l.length?'Hôm nay em đã ôn xong':'Chưa có từ nào để ôn'}</b>${l.length?'Lần ôn tiếp theo: '+nx.split('-').reverse().join('/'):'Em học thẻ từ hoặc chơi trò chơi trong một unit trước nhé.'}<p><a class="btn" href="#${S.last?S.last[0]:'t1-u1'}-vocab">Học từ vựng</a></p></div>`;return}
+if(!d.length){const nx=l.map(x=>S.w[x.k].d).sort()[0];B.innerHTML=`<div class="empty"><span>📅</span><b>${l.length?'Hôm nay em đã ôn xong':'Chưa có từ nào để ôn'}</b>${l.length?'Lần ôn tiếp theo: '+nx.split('-').reverse().join('/'):'Em học thẻ từ hoặc chơi trò chơi trong một unit trước nhé.'}<p><a class="btn" href="#${S.last?S.last[0]:'t2-u1'}-vocab">Học từ vựng</a></p></div>`;return}
 B.innerHTML=`<div class="stage"><div class="q">${d.length} từ cần ôn hôm nay<small>Mỗi lượt tối đa 10 từ</small></div><div class="row mid"><button class="btn" id="rq" type="button">⚡ Đoán nghĩa</button><button class="btn ghost" id="rt" type="button">⌨️ Gõ từ</button></div></div>`;
 $('#rq').onclick=()=>play('quiz',due(),B,null,review);$('#rt').onclick=()=>play('type',due(),B,null,review)}
 /* ---- nộp kết quả ---- */
@@ -103,8 +105,8 @@ $('#rf').onsubmit=e=>{e.preventDefault();S.me={n:$('#rn').value.trim(),c:$('#rc'
 U.forEach(u=>{if(total(u)||TABS.some(t=>pct(u,t[0])))L.push('',`${SK.find(x=>x.id===u.skill).t}, Unit ${u.n}. ${u.title}`,`Từ vựng ${pct(u,'vocab')}%, Pre ${stage(u,'pre')}%, While ${stage(u,'while')}%, Post ${stage(u,'post')}%`)});if(L.length===3)L.push('','Chưa bắt đầu unit nào.');copyBox('Báo cáo của em',L.join('\n'))}};
 /* ---- điều hướng ---- */
 let first=true;function go(){const h=location.hash.slice(1),m=h.match(/^(t\d-u\d)(?:-(\w+))?$/);try{speechSynthesis.cancel()}catch(e){}head();
-if(m&&byId[m[1]])unit(byId[m[1]],TABS.some(t=>t[0]===m[2])?m[2]:'vocab');else if(h==='review')review();else home(SK.some(x=>x.id===h)?h:null);
+if(m&&w1(byId[m[1]]||{})&&!['pre','while','post'].includes(m[2]))return location.replace(w1h(byId[m[1]],W1I.includes(m[2])?m[2]:'learn'));if(m&&byId[m[1]])unit(byId[m[1]],TABS.some(t=>t[0]===m[2])?m[2]:'vocab');else if(h==='review')review();else home(SK.some(x=>x.id===h)?h:null);
 if(!first&&!SK.some(x=>x.id===h))scrollTo(0,m?Math.min(scrollY,$('.uh')?$('.uh').offsetTop:0):0);first=false}
+window.WR={KEY,U,get S(){return S},put(x){S=Object.assign({a:{},w:{},done:{},xp:0,days:[],me:{}},x);save();go()},pct,learned,lvl,streak,save,xp,content:id=>C[id],redraw:()=>{go()}};
 addEventListener('hashchange',go);document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();go()}});go();
-window.WR={KEY,U,get S(){return S},put(x){S=Object.assign({a:{},w:{},done:{},xp:0,days:[],me:{}},x);save();go()},pct,learned,lvl,streak,save};
 }

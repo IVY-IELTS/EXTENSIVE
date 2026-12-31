@@ -18,7 +18,7 @@ const PX = {
 };
 const PX_ORDER = ['shoot','walk','order','lab','catch','domino','train','board','liar','fix'];
 const pxU = tid=> (tid||state.currentTopic).replace('PRE-','');
-const pxData = (tid,k)=> k==='shoot' ? {} : ((window.EX_PLAY||{})[tid||state.currentTopic]||{})[k];
+const pxData = (tid,k)=> k==='shoot' ? (window.EX_GAMES[pxU(tid)] ? {} : null) : ((window.EX_PLAY||{})[tid||state.currentTopic]||{})[k];
 const pxList = tid=> PX_ORDER.filter(k=> pxData(tid,k));
 const pxBest = (tid,k)=> ((state.gameBest||{})[tid]||{})['x:'+k];
 function pxInfo(k){ const D = pxData(null,k)||{}; return {t:D.t||PX[k].t, ic:PX[k].ic, d:D.ex||PX[k].d, st:pxBest(state.currentTopic,k), ar:'x:'+k, im:'x-'+(D.house?'house':D.town?'town':k)}; }

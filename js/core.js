@@ -1469,7 +1469,7 @@ function runCollocation(){
   /* mỗi lượt 8 cặp, ưu tiên cặp chưa gặp */
   const _all = COLLO_PAIRS_REF[state.currentTopic], _k = state.currentTopic, _seen = runCollocation.seen = runCollocation.seen || {};
   let _new = _all.filter(p=>!(_seen[_k]||[]).includes(p.l)); if(_new.length < 8){ _seen[_k] = []; _new = _all; }
-  const pairs = shuffle([..._new]).slice(0, 8); _seen[_k] = [...(_seen[_k]||[]), ...pairs.map(p=>p.l)];
+  const pairs = []; shuffle([..._new]).concat(shuffle([..._all])).forEach(p=>{ if(pairs.length<8 && !pairs.includes(p) && !(p.w && pairs.some(q=> tooClose(p.w, q.w)))) pairs.push(p); }); _seen[_k] = [...(_seen[_k]||[]), ...pairs.map(p=>p.l)];
   let selectedLeft = null;
   let matched = new Set();
   let mistakes = 0;
@@ -2033,6 +2033,7 @@ const CLOSE = [
   ['algorithm','artificial intelligence'],['outperform','thrive'],['evolve','innovate','revolution'],['workforce','occupation'],['neuroscience','critical analysis','intellectual'],['bacterial infection','viral infection','epidemic'],['impair','undermine'],['depression','anxiety','pessimism','psychological'],['medication','tranquilliser','prescription'],['fatal','premature death'],['chronic','hereditary'],['rampant','epidemic'],
   ['penniless','bankrupt','run up a debt'],['frugal','stingy','tight budget'],['deflation','recession','inflation'],['pioneer','entrepreneur'],['cost of living','expenditure','running costs'],['pay off','put down a deposit','mortgage'],['mimic','humanoid'],['genuine','transparent'],['ethical','morality'],['prototype','gadget'],['virtual reality','augmented reality'],['superhuman','capability'],['considerable','widespread'],['neural network','data mining']
 ];
+if(window.EX_CLOSE) CLOSE.push(...window.EX_CLOSE);
 const CLOSE_IX = (()=>{ const m = {}; CLOSE.forEach((g,i)=> g.forEach(x=> (m[x] = m[x]||[]).push(i))); return m; })();
 function tooClose(a, b){ a = a.toLowerCase(); b = b.toLowerCase(); if(a.includes(b) || b.includes(a)) return true; const x = CLOSE_IX[a], y = CLOSE_IX[b]; return !!(x && y && x.some(i=>y.includes(i))); }
 

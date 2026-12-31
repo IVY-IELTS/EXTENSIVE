@@ -17,7 +17,8 @@ const SG = {
     2:{t:'Context Detective', ic:'🏮', sc:'lantern', c:'#2EB5A5', d:'Một từ lạ giữa phố tối. Đoán nghĩa, tìm manh mối, và mỗi lần đúng một ngọn đèn sẽ sáng.'}
   }
 };
-SG.L.G = SG.R.G = {t:'Công phá lâu đài', ic:'💣', sc:'castle', c:'#B5523B', d:'Trả lời đúng, em ném lựu đạn sang lâu đài đối thủ. Trả lời sai, lựu đạn bị dội ngược lại lâu đài của em.'};
+SG.W = {1:SG.R[1]};
+SG.L.G = SG.R.G = SG.W.G = {t:'Công phá lâu đài', ic:'💣', sc:'castle', c:'#B5523B', d:'Trả lời đúng, em ném lựu đạn sang lâu đài đối thủ. Trả lời sai, lựu đạn bị dội ngược lại lâu đài của em.'};
 const SG_AR = {   // game chơi nhanh
   race:{ic:'🚤', d:'Bấm nút Bơi thật nhanh. Gặp chướng ngại vật thì trả lời đúng để vượt qua, sai thì thuyền đâm thủng.'}, memory:{ic:'🧩', d:'Hai thẻ lật ra cùng lúc. Chúng có khớp nghĩa không? Bấm ✗ hoặc ✓.'}, bee:{ic:'🍯', d:'Nghe từ rồi hái từng chữ cái trên tổ ong. Hái sai thì gấu sẽ tỉnh giấc.'},
   meteor:{ic:'☄️', d:'Gõ từ thật nhanh để bắn hạ thiên thạch.'}, show:{ic:'🎤', d:'Đố vui trên sân khấu làng, có trợ giúp 50:50.'}, arena:{ic:'⚔️', d:'Chọn tướng và hạ trùm bằng từ vựng và từ đồng nghĩa.'}
@@ -91,7 +92,7 @@ function vgInfo(id){ const tid = state.currentTopic, S = sgS(tid);
   if(id==='G') return Object.assign({}, SG[S].G, {st:(vgS().gd||{})[tid], im:'castle'});
   if(id.startsWith('x:')) return pxInfo(id.slice(2));
   if(id.startsWith('a:')){ const k = id.slice(2), m = AR_MODES.find(x=>x.id===k), a = SG_AR[k]; return {t:m.title, ic:a.ic, d:a.d, st:((state.gameBest||{})[tid]||{})[k], ar:k, im:'a-'+k}; }
-  const g = SG[S][id], r = sgRec(tid,id); return Object.assign({}, g, {st: r ? sgStarOf(sgPct(r.best)) : undefined, r, im:S+id}); }
+  const g = SG[S][id], r = sgRec(tid,id); return Object.assign({}, g, {st: r ? sgStarOf(sgPct(r.best)) : undefined, r, im:(S==='W'?'R':S)+id}); }
 const vgStars = n=> n==null ? '' : `<span class="vg-st" aria-label="${n} sao">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">★</i>`).join('')}</span>`;
 function vgNext(){ return vgStations(state.currentTopic).find(s=> vgInfo(s.id).st==null); }
 showGame = function(){

@@ -2,10 +2,10 @@
 const IV_SEC = {learn:'Learn', game:'Game', practice:'Practice', review:'Review', pre:'Pre', while:'While', post:'Post', test:'Vocabulary Test', actual:'Actual Test'};
 /* mức % coi là làm xong khi cô giao phần đó */
 const ivGoal = it=> ({learn:90, game:50, practice:70, review:50}[it.s] || 100);
-const ivUnit = u=> /^[LR]\d/.test(u) ? (u[0]==='L'?'Listening':'Reading')+' Unit '+u.slice(1) : /^t[12]-u/.test(u) ? `Writing Task ${u[1]} Unit ${u.slice(4)}` : /^AT-/.test(u) ? ivAct(u) : u ? u : 'Nhiều unit';
+const ivUnit = u=> /^[LR]\d/.test(u) ? (u[0]==='L'?'Listening':'Reading')+' Unit '+u.slice(1) : /^W\d/.test(u) ? 'Writing Task 1 Unit '+u.slice(1)+' (từ vựng)' : /^t[12]-u/.test(u) ? `Writing Task ${u[1]} Unit ${u.slice(4)}` : /^AT-/.test(u) ? ivAct(u) : u ? u : 'Nhiều unit';
 function ivAct(u){ const m = u.match(/^AT-(.*)-(listening|reading)$/); if(!m) return 'Actual Test'; const L = (window.EX_ACTUAL||[]).filter(x=>x[m[2]]), i = L.findIndex(x=>x.id===m[1]); return `${m[2]==='listening'?'Listening':'Reading'} ${i>=0 ? L[i].title : 'Actual Test'}`; }
 const ivItem = it=> it.s==='actual' ? ivUnit(it.u) : ivUnit(it.u)+' · '+(IV_SEC[it.s]||it.s);
-const ivSkill = u=> /^AT-/.test(u) ? (/listening$/.test(u)?'L':'R') : u[0]==='L' ? 'L' : u[0]==='R' ? 'R' : /^t1/.test(u) ? 'W1' : /^t2/.test(u) ? 'W2' : '';
+const ivSkill = u=> /^AT-/.test(u) ? (/listening$/.test(u)?'L':'R') : u[0]==='L' ? 'L' : u[0]==='R' ? 'R' : /^(t1|W\d)/.test(u) ? 'W1' : /^t2/.test(u) ? 'W2' : '';
 const ivDue = t=>{ const d = new Date(t); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`; };
 /* đổi số viết bằng số sang chữ khi so đáp án */
 function ivyNumW(n){

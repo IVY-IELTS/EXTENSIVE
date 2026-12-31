@@ -84,7 +84,7 @@ const mins = (uid, from, to)=> Object.keys(T.days[uid]||{}).filter(d=>d>=from&&d
 const SX = ['learn','game','practice','review','pre','post','test'], WX = ['learn','pre','while','post'];
 function pctOf(s, u, sec){
   if(/^AT-/.test(u)){ const k = u.replace(/^AT-(.*)-(listening|reading)$/, '$1|$2'), a = ((s.sum||{}).act||{})[k]; return a ? 100 : 0; }
-  if(/^t/.test(u)) return (((s.sw||{})[u])||[])[WX.indexOf(sec)]||0;
+  if(/^t/.test(u)) return Math.max((((s.sw||{})[u])||[])[WX.indexOf(sec)]||0, sec==='learn' && /^t1/.test(u) ? pctOf(s, 'W'+u.slice(4), 'learn') : 0);
   if(sec==='test') return (((s.sum||{}).sc||{})[u]||{}).test ? 100 : 0;
   return (((s.sum||{}).sec||{})[u]||[])[SX.indexOf(sec)]||0;
 }
@@ -182,7 +182,7 @@ function printCards(L){ dlg(`<div class="row np" style="margin-bottom:14px"><h2 
 
 /* ---------- Giao bài ---------- */
 const unitOpts = ()=> [...Object.keys(UL).map(u=>[u, `${ivUnit(u)}. ${UL[u].title}`]), ...window.UNITS.map(u=>[u.id, `${ivUnit(u.id)}. ${u.title}`]), ...window.EX_ACTUAL.flatMap(t=> ['listening','reading'].filter(k=>t[k]).map(k=>[`AT-${t.id}-${k}`, ivAct(`AT-${t.id}-${k}`)]))];
-const secOf = u=> /^AT/.test(u) ? ['actual'] : /^t/.test(u) ? WX : SX;
+const secOf = u=> /^AT/.test(u) ? ['actual'] : /^t/.test(u) ? WX : /^W/.test(u) ? SX.filter(k=> k!=='pre' && k!=='post') : SX;
 async function vAssign(){
   const cid = T.arg.c || R.cls1 || (T.cls[0]||{}).id; if(!cid || !clsOf(cid)) return $('app').innerHTML = '<h1>Giao bài</h1><p class="lead">Tạo lớp trước rồi quay lại đây giao bài.</p>'; R.cls1 = cid;
   $('app').innerHTML = `<h1>Giao bài</h1><p class="lead">Bài giao hiện ngay ở trang chủ của học sinh. Web tự ghi ai làm đúng hạn, ai trễ.</p><div class="bar"><label>Lớp ${pick('gc', cid, T.cls.map(c=>[c.id,c.name]))}</label><span class="sp"></span><button class="btn" id="ga">Giao bài mới</button></div><div id="gl"><p class="mut">Đang tải…</p></div>`;
